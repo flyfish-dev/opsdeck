@@ -12,7 +12,7 @@ portable/
 .env.*
 !.env.example
 .opsdeck/
-data/
+/data/
 *.ibiz9
 *.ibiz9enc
 *tax-template*.json

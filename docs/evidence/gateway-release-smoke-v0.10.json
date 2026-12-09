@@ -1,0 +1,17 @@
+{
+  "version": "0.10.0",
+  "checkedAt": "2026-12-09T08:22:32.417Z",
+  "node": "v24.22.3",
+  "mode": "built production HTTP server on loopback; credentials intentionally absent",
+  "checks": {
+    "html200": true,
+    "securityPolicyPresent": true,
+    "gatewayAvailable": true,
+    "credentialsConfigured": false,
+    "submissionEnabled": false,
+    "foreignOriginRejected": "CROSS_ORIGIN",
+    "noCsrfRejected": "SESSION_EXPIRED",
+    "unconfiguredPrepareRejected": "NOT_CONFIGURED"
+  },
+  "externalTaxCalls": 0
+}

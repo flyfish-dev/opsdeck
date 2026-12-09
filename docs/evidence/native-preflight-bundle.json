@@ -1,0 +1,52 @@
+{
+  "mode": "preflight",
+  "final_frontend_unchanged": true,
+  "final_native_sources_unchanged": true,
+  "project_version": "0.9.0",
+  "generated_unix": 1796788801.7083857,
+  "frontend": {
+    "dist/assets/index-9-DT7a9S.css": "a08a8236eeeac52e8d489beed17821ab7e93c872f20857fcfc5c0a2e5594c9f3",
+    "dist/assets/index-B3sJcF7W.js": "aaf93c9203161edc50db3c0b4324dfe5b294fa3ab6f066eaa8bada0951f3b86c",
+    "dist/assets/index-BHpJdDHk.js": "7c3082657289f85a8f4faa898d2b52115f9d523e7e8bfe73b65a263fd53d14c5",
+    "dist/assets/index-DydnshWJ.js": "394410f3a79cbd6d015f9454594db3d85298207168249200d4cbe7e6c813e734",
+    "dist/index.html": "f3cb5d158803c465c083801b5ce0edb0e32979cf70ff188ec7457ce06f12afff"
+  },
+  "native_sources": {
+    "package-lock.json": "3269b389569523abdd906357442e331bc53a1a0b2cf32d80858c3b9d442dc197",
+    "package.json": "6d117ff68a9917952ff01356d370617b586d6c320452e271e2252296e8026227",
+    "rust-toolchain.toml": "5821f85c4adb10bef333be317ab6919a51a8ac46888570525556c06c75f9083b",
+    "scripts/native-linux.desktop.hbs": "df9c893fc747d57e01cd4139b6c958aca3af24d7da53f6931420bb8919966d6d",
+    "src-tauri/Cargo.lock": "9bc44139ca406c1f5d4cbadc8892cab45e7ee52057cef911758c714532b30c85",
+    "src-tauri/Cargo.toml": "ac80403bd4f3a5aa9dfc62b31086b047694e325153a28614e2101dec3b19dccc",
+    "src-tauri/build.rs": "487059eaf8a947b80f20a9aacac038a5047b2ad69d2401b827376c67d6fe847f",
+    "src-tauri/src/accounting.rs": "34eb5ffedb76b506c33516db52986c51fc7f0b3b4c2c7b5e38d571b13d697193",
+    "src-tauri/src/attachments.rs": "0ea97369034f0f5bb985667f4114105206704d1d50125de93da5754134d7b47b",
+    "src-tauri/src/backup.rs": "2560b4eb5a7e26c974eed3ed98fb5277fb1b478d02768584fda60e5cb485d548",
+    "src-tauri/src/bank_import.rs": "14b80ed8dc992f07ae00cd2b1bc0559005afcfff7538538eb447e95683f54b1b",
+    "src-tauri/src/commands.rs": "6a030d8d0aaf9197706bafd7b26514b5eb5f1b4e806a8474bdb6f5371f09438e",
+    "src-tauri/src/db.rs": "560e6e628c61cf2a4f2cf585ec6196ff587ef4699992a76ca18a137c66d5371a",
+    "src-tauri/src/lib.rs": "8b8382ed81e59f2ffd10a85eec6228ce6acd1cd84bf771fb86845dedb6fe0201",
+    "src-tauri/src/main.rs": "f7475a635245b6db9f564954342c3809dac25b8611c56c6f0641c8f6fce87c94",
+    "src-tauri/src/matching.rs": "46df31497d59d78c521ad814043083aec4bd6b7b6167df8d4107216457112df7",
+    "src-tauri/src/models.rs": "956f4ef13dce4d1e422a31db7c6c40f17084faa6ce204f5c462108c3815b53e6",
+    "src-tauri/src/platform.rs": "afd375d5a56236f3a2b808af7e9637b1576b711e619af7ea0f60e46bb65a4eff",
+    "src-tauri/src/platform_store.rs": "49a0d510248b219c1c5cbd6a0d646168ae69cb6d5c0d7b9e54408122f49dfc73",
+    "src-tauri/src/professional.rs": "0f6c85756a8630c0d18711a8c86b788ed1c863b89a95a49e7b040a88fe9c7174",
+    "src-tauri/src/reminders.rs": "d8e37babe5c498d0e811929056c707e70d6c7dd144fab72d66db91e3a7d991a2",
+    "src-tauri/src/reports.rs": "537102f967d9ba75292eb4d60d95588383ff85e65386308b2ef4f87aadcae5ad",
+    "src-tauri/src/tax_engine.rs": "5ee6c5fa753059269fc2bee5131ead9c01c7543349a41511b27b9ae081bc5a58",
+    "src-tauri/src/tax_integration.rs": "57c4c5865a01fe72d6fa35f18d2412d8ef59367ce9b1b896eeeeaf98e899336b",
+    "src-tauri/tauri.conf.json": "0e6d55b38d89b45038bdf4f839a3bad69bf4417a75f996796fa8e67365dedc48",
+    "src-tauri/tauri.linux.conf.json": "5e5ae9a9147194ed4657c11110abe010b15a29de90850bc9de7ad7d2a3684a02"
+  },
+  "artifacts": [
+    {
+      "path": "/workspace/scratch/49d6bfac613e/native-verification-target/release/bundle/deb/indiebiz-manager_0.9.0_amd64.deb",
+      "bytes": 8542450,
+      "sha256": "011f294d67c3753bf05954ff8caf2fab4003bc83f2dc4221cda552e982a29a06",
+      "control": "Package: indiebiz-manager\nVersion: 0.9.0\nArchitecture: amd64\nInstalled-Size: 26192\nMaintainer: Wong Yu\nPriority: optional\nDepends: libc6 (>= 2.34), libgcc-s1, libdbus-1-3, liblzma5, libbz2-1.0, libwebkit2gtk-4.1-0, libgtk-3-0\nDescription: 个体管家：记账、发票、合同与报税准备\n (none)\n"
+    }
+  ],
+  "macos_verified": false,
+  "windows_verified": false
+}

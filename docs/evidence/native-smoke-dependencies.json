@@ -1,0 +1,44 @@
+[
+  {
+    "name": "xvfb",
+    "version": "2:21.1.16-1.3+deb13u4",
+    "url": "https://deb.debian.org/debian-security/pool/updates/main/x/xorg-server/xvfb_21.1.16-1.3+deb13u4_amd64.deb",
+    "sha256": "893d87bf159b6de077a929fc796a73c39f837d45310b2076e3eeebebb80552b6",
+    "path": "/workspace/scratch/49d6bfac613e/native-smoke-env/packages/xvfb_21.1.16-1.3+deb13u4_amd64.deb"
+  },
+  {
+    "name": "xserver-common",
+    "version": "2:21.1.16-1.3+deb13u4",
+    "url": "https://deb.debian.org/debian-security/pool/updates/main/x/xorg-server/xserver-common_21.1.16-1.3+deb13u4_all.deb",
+    "sha256": "94bc0dcceeefabd4f706af19b3424de7f827758d0ebad5c18c52e73365d7f3ab",
+    "path": "/workspace/scratch/49d6bfac613e/native-smoke-env/packages/xserver-common_21.1.16-1.3+deb13u4_all.deb"
+  },
+  {
+    "name": "xauth",
+    "version": "1:1.1.2-1.1",
+    "url": "https://deb.debian.org/debian/pool/main/x/xauth/xauth_1.1.2-1.1_amd64.deb",
+    "sha256": "14687bc8e3af350738f61e5a872bcdd83725694cb09d448d75077abd6249679a",
+    "path": "/workspace/scratch/49d6bfac613e/native-smoke-env/packages/xauth_1.1.2-1.1_amd64.deb"
+  },
+  {
+    "name": "libxfont2",
+    "version": "1:2.0.6-1+deb13u1",
+    "url": "https://deb.debian.org/debian-security/pool/updates/main/libx/libxfont/libxfont2_2.0.6-1+deb13u1_amd64.deb",
+    "sha256": "79a7f56e4a0c7b1defa706c7b1f3076f7d80aaeea9de253b2a87406253319681",
+    "path": "/workspace/scratch/49d6bfac613e/native-smoke-env/packages/libxfont2_2.0.6-1+deb13u1_amd64.deb"
+  },
+  {
+    "name": "libfontenc1",
+    "version": "1:1.1.8-1+b2",
+    "url": "https://deb.debian.org/debian/pool/main/libf/libfontenc/libfontenc1_1.1.8-1+b2_amd64.deb",
+    "sha256": "49f7330e1bbe3f48946fee5c07870df660374f9f77b378840d6edf1a3b3444cd",
+    "path": "/workspace/scratch/49d6bfac613e/native-smoke-env/packages/libfontenc1_1.1.8-1+b2_amd64.deb"
+  },
+  {
+    "name": "x11-xkb-utils",
+    "version": "7.7+9",
+    "url": "https://deb.debian.org/debian/pool/main/x/x11-xkb-utils/x11-xkb-utils_7.7+9_amd64.deb",
+    "sha256": "745e29c79bb435d057cdbf8bb59a35fa33e818e566cb754674f44d381ccd4317",
+    "path": "/workspace/scratch/49d6bfac613e/native-smoke-env/packages/x11-xkb-utils_7.7+9_amd64.deb"
+  }
+]

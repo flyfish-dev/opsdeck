@@ -1,0 +1,24 @@
+   Compiling indiebiz-manager v0.9.0 (/workspace/scratch/49d6bfac613e/indiebiz/indiebiz-manager-v0.8/src-tauri)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.71s
+     Running unittests src/lib.rs (/workspace/scratch/49d6bfac613e/native-verification-target/debug/build/indiebiz-manager/7a077659fdfeaa69/out/indiebiz_manager_lib-7a077659fdfeaa69)
+
+running 5 tests
+test platform_store::tests::persistence_and_cas ... ok
+test platform_store::tests::demo_isolation_and_schema_guard ... ok
+test platform_store::tests::attachments_roundtrip_and_hash_guards ... ok
+test platform_store::tests::posted_history_immutable ... ok
+test platform_store::tests::recovery_point_preserves_and_swaps_previous_document ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (/workspace/scratch/49d6bfac613e/native-verification-target/debug/build/indiebiz-manager/2dba9a9f9f4c4f93/out/indiebiz_manager-2dba9a9f9f4c4f93)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests indiebiz_manager_lib
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

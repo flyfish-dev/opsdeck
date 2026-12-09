@@ -1,0 +1,8 @@
+{
+  "status": 200,
+  "content_type": "text/html;charset=utf-8",
+  "local_page_contains_root": true,
+  "bind": "127.0.0.1:4187",
+  "outside_dist_status": 404,
+  "startup_output": "个体管家 v0.9 已启动，请在浏览器打开 http://127.0.0.1:4187/\n数据只保存在本机；关闭此窗口会停止服务。\n"
+}

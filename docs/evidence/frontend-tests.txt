@@ -1,0 +1,53 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> indiebiz-manager@0.9.0 test
+> node scripts/test.mjs
+
+✔ money uses integer fen, deterministic half-up rounding and strict precision (2.257391ms)
+✔ 2026 VAT threshold is strict < while education surcharge is <= (11.803825ms)
+✔ quarter threshold and period registration are enforced (1.697918ms)
+✔ ordinary and special invoices share threshold but special invoice still pays below it (8.256941ms)
+✔ business income bands and 2m benefit allocation are exact (0.337078ms)
+✔ official 2026 dates are loaded; later calendar is explicitly unknown (0.211749ms)
+✔ invoice plus matched receipt recognizes revenue once, supports partial payment (2.607499ms)
+✔ owner funds and loans are financing flows and never VAT/PIT revenue (4.092497ms)
+✔ duplicate invoice/CSV bank references reject atomically (1.293419ms)
+✔ posted vouchers immutable; correction appends reversal without modifying original (1.193358ms)
+✔ red invoice cannot exceed original and reduces sales/revenue once (1.397516ms)
+✔ VAT exemption, surcharge and PIT accrual settle without circular recalculation (1.886783ms)
+✔ YTD missing records, year-start gaps, unsupported taxpayer and migration block readiness (0.750851ms)
+✔ personal owner deduction is elected once and prorated in prepayment (1.776236ms)
+✔ individual movable goods sales not taxed as technical contracts; signed technical remains taxable (1.170323ms)
+✔ filing cannot jump states, stale draft rejected, receipts/payments are required (5.182439ms)
+✔ month close blocks writes and does not mutate posted originals (4.122462ms)
+✔ invalid restored state is rejected and demo never claims verified official records (8.708432ms)
+✔ late ordinary invoice links posted unbilled receipt without new revenue, VAT or cash (3.614236ms)
+✔ VAT grouped rounding reconciles the tax liability exactly (5.824056ms)
+✔ earlier exemption adjustments required; PIT cumulative accrual never duplicates unpaid prior tax (3.04579ms)
+✔ annual PIT return excludes VAT, respects prepayment and remains a separate evidence workflow (3.265209ms)
+✔ official submitted snapshot can be paid and archived after later business entries (1.61301ms)
+✔ signed contract may receive tax classification but signed terms remain immutable (0.45805ms)
+✔ business annual report has independent snapshot, year window, official receipt and archive (2.258773ms)
+✔ unclassified legacy transfers preserve facts without inventing income or capital (1.038314ms)
+✔ mid-year annual owner deduction requires separately confirmed amount and evidence (0.444349ms)
+✔ purchase assets require explicit classification, do not reduce PIT, and cash belongs to investing (1.938832ms)
+✔ known PIT payments prevent repeat prepayment and tax transactions discharge liability exactly once (3.25868ms)
+✔ tax adjustment, deductions and prepayment values are never reused across tax years (0.467355ms)
+✔ complete plaintext backup retains exact document and attachment bytes (11.035988ms)
+✔ encrypted backup decrypts only with correct password and rejects tampering (187.267596ms)
+✔ backup corruption, missing attachments and duplicate payloads cannot restore (1.946813ms)
+✔ CSV parser preserves commas, escaped quotes and embedded line breaks (0.674236ms)
+✔ transaction import validates dates and direction before any mutation (1.530586ms)
+✔ CSV upload produces stable import identities and duplicate upload stays atomic (5.96035ms)
+✔ real XLSX fixture follows the same strict transaction pipeline (80.237558ms)
+✔ exports preserve report arithmetic and neutralize spreadsheet formulas (24.438292ms)
+✔ legacy migration preserves transfer as unclassified and archives original tables (2.13069ms)
+✔ legacy invalid financial dates stop migration instead of inventing today (0.580084ms)
+ℹ tests 40
+ℹ suites 0
+ℹ pass 40
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 462.831651

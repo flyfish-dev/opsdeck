@@ -1,0 +1,96 @@
+.tax-api-shell { --tax-divider: #e3e8e7; }
+.tax-api-connection { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:18px; padding:18px 20px; margin-bottom:18px; align-items:center; }
+.tax-api-connection-title { display:flex; gap:11px; align-items:center; }
+.tax-api-connection-icon { display:grid; place-items:center; width:35px; height:35px; color:var(--ws-green); background:#edf4f0; border:1px solid #d7e5dc; border-radius:7px; flex-shrink:0; }
+.tax-api-connection h2 { font-size:14px; }
+.tax-api-connection p { font-size:12px; margin-top:3px; }
+.tax-api-connection-meta { display:flex; gap:17px; margin:13px 0 0 46px; font-size:12px; flex-wrap:wrap; }
+.tax-api-connection-meta > span { display:inline-flex; align-items:center; gap:6px; color:var(--ws-muted); }
+.tax-api-connection-meta strong { color:var(--ws-ink); font-weight:500; }
+.tax-api-counters { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); border:1px solid var(--tax-divider); background:white; border-radius:8px; margin-bottom:22px; }
+.tax-api-counter { padding:15px 19px; display:flex; gap:12px; align-items:center; }
+.tax-api-counter + .tax-api-counter { border-left:1px solid var(--tax-divider); }
+.tax-api-counter > svg { color:#8c9892; }
+.tax-api-counter strong { display:block; font-size:23px; line-height:1.15; font-weight:600; font-variant-numeric:tabular-nums; }
+.tax-api-counter small { display:block; color:var(--ws-muted); font-size:11px; margin-top:4px; }
+.tax-api-section { margin-bottom:22px; }
+.tax-api-inline-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:13px; }
+.tax-api-inline-head h2 { font-size:15px; }
+.tax-api-inline-head p { font-size:12px; margin-top:3px; }
+.tax-api-task-name { display:flex; gap:9px; align-items:center; }
+.tax-api-task-name > svg { color:#6c8076; flex-shrink:0; }
+.tax-api-task-name strong { font-weight:550; }
+.tax-api-task-name small { display:block; color:var(--ws-muted); margin-top:2px; }
+.tax-api-environment { display:inline-flex; align-items:center; gap:5px; border:1px solid #d4dfd9; color:#4e6c5e; background:#f5f8f5; padding:2px 6px; border-radius:4px; font-size:11px; white-space:nowrap; }
+.tax-api-environment.sandbox { color:#805e24; border-color:#e1d5ba; background:#fbf8f1; }
+.tax-api-environment svg { flex-shrink:0; }
+.tax-api-zero { font-variant-numeric:tabular-nums; color:var(--ws-muted); }
+.tax-api-setup-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:14px; }
+.tax-api-setup-card { padding:17px 18px; border:1px solid var(--tax-divider); border-radius:7px; background:white; }
+.tax-api-setup-card h3 { display:flex; gap:8px; align-items:center; font-size:13px; margin-bottom:6px; }
+.tax-api-setup-card p { font-size:12px; }
+.tax-api-setup-card a { display:inline-flex; gap:5px; align-items:center; font-size:12px; margin-top:10px; }
+.tax-api-checklist { margin:0; padding:0; list-style:none; }
+.tax-api-checklist li { display:flex; align-items:flex-start; gap:10px; padding:12px 0; border-top:1px solid var(--tax-divider); }
+.tax-api-checklist li:first-child { border-top:0; padding-top:0; }
+.tax-api-checklist li > svg { flex-shrink:0; margin-top:2px; color:var(--ws-muted); }
+.tax-api-checklist .good { color:var(--ws-green); }
+.tax-api-checklist .warn { color:var(--ws-amber); }
+.tax-api-checklist strong { display:block; font-size:13px; font-weight:550; }
+.tax-api-checklist p { font-size:12px; margin-top:3px; }
+.tax-api-checklist button { display:block; margin-top:5px; }
+.tax-api-flow { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); list-style:none; margin:0 0 22px; padding:0; border-bottom:1px solid var(--tax-divider); gap:10px; }
+.tax-api-flow li { padding:0 0 13px; color:#929d99; display:flex; flex-direction:column; gap:6px; position:relative; font-size:11px; }
+.tax-api-flow li.current:after { content:''; position:absolute; bottom:-1px; left:0; right:0; height:2px; background:var(--ws-green); }
+.tax-api-flow li.done { color:var(--ws-green); }
+.tax-api-flow li.current { color:var(--ws-ink); font-weight:550; }
+.tax-api-flow span { display:inline-grid; place-items:center; width:21px; height:21px; border-radius:50%; border:1px solid #d7dfdb; font-size:10px; }
+.tax-api-flow li.done span { border-color:#b8d3c4; background:#edf4f0; }
+.tax-api-flow li.current span { border-color:var(--ws-green); color:var(--ws-green); }
+.tax-api-drawer-section { margin:22px 0; }
+.tax-api-drawer-section > h3 { font-size:14px; margin-bottom:10px; }
+.tax-api-snapshot { display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:14px 16px; margin-bottom:18px; border:1px solid var(--tax-divider); border-radius:6px; background:#f8faf9; }
+.tax-api-snapshot dt { font-size:11px; color:var(--ws-muted); }
+.tax-api-snapshot dd { font-size:13px; margin:3px 0 0; word-break:break-word; }
+.tax-api-snapshot .wide { grid-column:1/-1; }
+.tax-api-review-check { display:flex; gap:9px; align-items:flex-start; font-size:12px; color:#4a5a52; padding:12px 13px; border:1px solid #dbe5df; border-radius:6px; margin:15px 0; background:#f7faf8; }
+.tax-api-review-check input { flex-shrink:0; margin-top:2px!important; }
+.tax-api-review-check strong { display:block; color:var(--ws-ink); margin-bottom:3px; }
+.tax-api-review-fields { border:1px solid var(--tax-divider); border-radius:6px; overflow:hidden; }
+.tax-api-review-field { display:grid; grid-template-columns:minmax(140px,1.3fr) minmax(0,1fr); padding:8px 12px; gap:12px; font-size:12px; }
+.tax-api-review-field:nth-child(even) { background:#f7f9f8; }
+.tax-api-review-field .value { font-variant-numeric:tabular-nums; text-align:right; overflow-wrap:anywhere; color:#32473b; }
+.tax-api-review-field .path { overflow-wrap:anywhere; color:#67756e; }
+.tax-api-json { border:1px solid var(--tax-divider); border-radius:6px; margin-top:13px; }
+.tax-api-json summary { font-size:12px; padding:10px 12px; cursor:pointer; color:var(--ws-muted); }
+.tax-api-json pre { max-height:260px; overflow:auto; padding:10px 12px; margin:0; font-size:11px; line-height:1.65; background:#f6f8f7; border-top:1px solid var(--tax-divider); tab-size:2; white-space:pre-wrap; overflow-wrap:anywhere; }
+.tax-api-event-list { list-style:none; padding:0 0 0 7px; margin:0; }
+.tax-api-event-list li { position:relative; padding:0 0 15px 20px; border-left:1px solid #dde5df; }
+.tax-api-event-list li:before { content:''; position:absolute; left:-3.5px; top:5px; width:6px; height:6px; border-radius:50%; background:#a3b9aa; }
+.tax-api-event-list li:last-child { padding-bottom:0; border-left-color:transparent; }
+.tax-api-event-list strong { font-size:12px; font-weight:500; }
+.tax-api-event-list p { font-size:11px; margin-top:3px; overflow-wrap:anywhere; }
+.tax-api-event-list time { display:block; font-size:10px; color:#929c97; font-variant-numeric:tabular-nums; margin-top:3px; }
+.tax-api-capability-table th { font-size:11px; }
+.tax-api-capability-table td { font-size:12px; vertical-align:top; }
+.tax-api-capability-table td:last-child { color:var(--ws-muted); white-space:normal; min-width:240px; }
+.tax-api-form-help { font-size:12px; color:var(--ws-muted); line-height:1.7; }
+.tax-api-divider { border:0; border-top:1px solid var(--tax-divider); margin:18px 0; }
+.tax-api-status-note { display:flex; gap:8px; align-items:flex-start; font-size:12px; color:var(--ws-muted); }
+.tax-api-status-note svg { flex-shrink:0; margin-top:1px; }
+.tax-api-submit-summary { border-left:3px solid var(--ws-green); padding:12px 15px; margin-bottom:15px; background:#f5f9f6; }
+.tax-api-submit-summary h3 { font-size:14px; margin-bottom:5px; }
+.tax-api-submit-summary p { font-size:12px; }
+.tax-api-external-link { display:inline-flex; gap:5px; align-items:center; font-size:12px; }
+.tax-api-error { margin-bottom:18px; }
+.tax-api-loading { min-height:190px; display:flex; align-items:center; justify-content:center; gap:10px; color:var(--ws-muted); font-size:13px; }
+.tax-api-offline { padding:20px; }
+.tax-api-offline .ws-action-row { margin-top:15px; }
+.tax-api-empty-info { font-size:12px; }
+.tax-api-import { min-height:120px!important; font-family:ui-monospace,SFMono-Regular,Consolas,monospace!important; font-size:11px!important; }
+@media(max-width:1100px) { .tax-api-connection { grid-template-columns:1fr; } .tax-api-connection > .ws-action-row { margin-left:46px; } }
+@media(max-width:820px) { .tax-api-setup-grid { grid-template-columns:1fr; } .tax-api-counters { grid-template-columns:repeat(2,minmax(0,1fr)); } .tax-api-counter:nth-child(3) { border-left:0; } .tax-api-counter:nth-child(3),.tax-api-counter:nth-child(4) { border-top:1px solid var(--tax-divider); } }
+@media(max-width:520px) { .tax-api-connection-meta,.tax-api-connection > .ws-action-row { margin-left:0; } .tax-api-snapshot { grid-template-columns:1fr; } .tax-api-review-field { grid-template-columns:1fr; gap:3px; } .tax-api-review-field .value { text-align:left; } .tax-api-counter { padding:12px; gap:8px; } .tax-api-flow { gap:6px; } }
+@media(prefers-reduced-motion:reduce) { .tax-api-shell *, .tax-api-shell *:before, .tax-api-shell *:after { animation:none!important; transition:none!important; } }
+
+.tax-api-shell .ws-drawer>footer { flex-wrap:wrap; }

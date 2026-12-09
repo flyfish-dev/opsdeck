@@ -1,0 +1,250 @@
+{
+  "checked_at": "2026-12-09T05:03:46.652698+00:00",
+  "delivery_path": "/workspace/scratch/49d6bfac613e/deliverables/IndieBiz-Manager-v0.9-Linux-amd64.deb",
+  "bytes": 8546650,
+  "sha256": "b6fd90a8c015c8e188e44b2a41711d72bce2addd8b0492f1db55e71463c86861",
+  "package": "indiebiz-manager",
+  "version": "0.9.0",
+  "architecture": "amd64",
+  "entry_bundle": "index-D0bd4Up-.js",
+  "frontend_files": [
+    "dist/assets/index-9-DT7a9S.css",
+    "dist/assets/index-D0bd4Up-.js",
+    "dist/assets/index-Df4riRM0.js",
+    "dist/assets/index-DydnshWJ.js",
+    "dist/index.html"
+  ],
+  "frontend_unchanged_since_build": true,
+  "native_sources_unchanged_since_build": true,
+  "test_harness_excluded": true,
+  "control_parse_valid": true,
+  "package_extract_valid": true,
+  "desktop_display_name": "个体管家",
+  "executable_mode_valid": true,
+  "all_shared_libraries_resolved_on_build_host": true,
+  "direct_required_glibc_versions": [
+    "GLIBC_2.29",
+    "GLIBC_2.2.5",
+    "GLIBC_2.3",
+    "GLIBC_2.3.4",
+    "GLIBC_2.9",
+    "GLIBC_2.14",
+    "GLIBC_2.15",
+    "GLIBC_2.16",
+    "GLIBC_2.17",
+    "GLIBC_2.28",
+    "GLIBC_2.32",
+    "GLIBC_2.33",
+    "GLIBC_2.34",
+    "GLIBC_2.3"
+  ],
+  "native_unit_tests_passed": 5,
+  "native_tests_rerun_for_display_only_change": false,
+  "native_gui_verified": false,
+  "system_install_verified": false,
+  "macos_verified": false,
+  "windows_verified": false,
+  "signed": false,
+  "binary_sha256": "20736dcf65bf781fa5837ed84173a1b19f1a1d361104fce44d6f3af00f003197"
+}
+
+Package: indiebiz-manager
+Version: 0.9.0
+Architecture: amd64
+Installed-Size: 26194
+Maintainer: Wong Yu
+Priority: optional
+Depends: libc6 (>= 2.34), libgcc-s1, libdbus-1-3, liblzma5, libbz2-1.0, libwebkit2gtk-4.1-0, libgtk-3-0
+Description: 个体管家：记账、发票、合同与报税准备
+ (none)
+
+drwxr-xr-x 0/0               0 2026-12-09 14:03 usr
+drwxr-xr-x 0/0               0 2026-12-09 14:03 usr/share
+drwxr-xr-x 0/0               0 2026-12-09 14:03 usr/share/icons
+drwxr-xr-x 0/0               0 2026-12-09 14:03 usr/share/icons/hicolor
+drwxr-xr-x 0/0               0 2026-12-09 14:03 usr/share/icons/hicolor/128x128@2
+drwxr-xr-x 0/0               0 2026-12-09 14:03 usr/share/icons/hicolor/128x128@2/apps
+-rw-r--r-- 0/0            3994 2026-12-09 14:03 usr/share/icons/hicolor/128x128@2/apps/indiebiz-manager.png
+drwxr-xr-x 0/0               0 2026-12-09 14:03 usr/share/icons/hicolor/1024x1024
+drwxr-xr-x 0/0               0 2026-12-09 14:03 usr/share/icons/hicolor/1024x1024/apps
+-rw-r--r-- 0/0            8417 2026-12-09 14:03 usr/share/icons/hicolor/1024x1024/apps/indiebiz-manager.png
+drwxr-xr-x 0/0               0 2026-12-09 14:03 usr/share/icons/hicolor/128x128
+drwxr-xr-x 0/0               0 2026-12-09 14:03 usr/share/icons/hicolor/128x128/apps
+-rw-r--r-- 0/0            3994 2026-12-09 14:03 usr/share/icons/hicolor/128x128/apps/indiebiz-manager.png
+drwxr-xr-x 0/0               0 2026-12-09 14:03 usr/share/icons/hicolor/32x32
+drwxr-xr-x 0/0               0 2026-12-09 14:03 usr/share/icons/hicolor/32x32/apps
+-rw-r--r-- 0/0            1265 2026-12-09 14:03 usr/share/icons/hicolor/32x32/apps/indiebiz-manager.png
+drwxr-xr-x 0/0               0 2026-12-09 14:03 usr/share/applications
+-rw-r--r-- 0/0             292 2026-12-09 14:03 usr/share/applications/indiebiz-manager.desktop
+drwxr-xr-x 0/0               0 2026-12-09 14:03 usr/bin
+-rwxr-xr-x 0/0        26743832 2026-12-09 14:03 usr/bin/indiebiz-manager
+
+[Desktop Entry]
+Name=个体管家
+Name[en]=IndieBiz Manager
+GenericName=财务与经营管理
+Comment=本地记账、发票、合同、报表与报税准备
+Exec=indiebiz-manager
+Icon=indiebiz-manager
+Categories=Office;Finance;
+Terminal=false
+Type=Application
+StartupWMClass=indiebiz-manager
+
+/workspace/scratch/49d6bfac613e/native-release-extracted/usr/bin/indiebiz-manager: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, for GNU/Linux 3.2.0, BuildID[sha1]=f20c46834715aba14f0ad6f13ae90d53d4db936d, not stripped
+
+	linux-vdso.so.1 (0x00007f9105fa2000)
+	liblzma.so.5 => /lib/x86_64-linux-gnu/liblzma.so.5 (0x00007f9105f46000)
+	libbz2.so.1.0 => /lib/x86_64-linux-gnu/libbz2.so.1.0 (0x00007f9105f33000)
+	libgdk-3.so.0 => /lib/x86_64-linux-gnu/libgdk-3.so.0 (0x00007f9104af0000)
+	libgdk_pixbuf-2.0.so.0 => /lib/x86_64-linux-gnu/libgdk_pixbuf-2.0.so.0 (0x00007f9105f05000)
+	libcairo.so.2 => /lib/x86_64-linux-gnu/libcairo.so.2 (0x00007f91049a2000)
+	libgobject-2.0.so.0 => /lib/x86_64-linux-gnu/libgobject-2.0.so.0 (0x00007f9105ea0000)
+	libglib-2.0.so.0 => /lib/x86_64-linux-gnu/libglib-2.0.so.0 (0x00007f9104849000)
+	libdbus-1.so.3 => /lib/x86_64-linux-gnu/libdbus-1.so.3 (0x00007f91047f2000)
+	libwebkit2gtk-4.1.so.0 => /lib/x86_64-linux-gnu/libwebkit2gtk-4.1.so.0 (0x00007f90feb1e000)
+	libgtk-3.so.0 => /lib/x86_64-linux-gnu/libgtk-3.so.0 (0x00007f90fe320000)
+	libsoup-3.0.so.0 => /lib/x86_64-linux-gnu/libsoup-3.0.so.0 (0x00007f90fe280000)
+	libgio-2.0.so.0 => /lib/x86_64-linux-gnu/libgio-2.0.so.0 (0x00007f90fe088000)
+	libjavascriptcoregtk-4.1.so.0 => /lib/x86_64-linux-gnu/libjavascriptcoregtk-4.1.so.0 (0x00007f90fc0dc000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007f90fc0af000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007f90fbfbf000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f90fbdcb000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007f9105fa4000)
+	libpango-1.0.so.0 => /lib/x86_64-linux-gnu/libpango-1.0.so.0 (0x00007f90fbd5a000)
+	libfribidi.so.0 => /lib/x86_64-linux-gnu/libfribidi.so.0 (0x00007f9105e7d000)
+	libcairo-gobject.so.2 => /lib/x86_64-linux-gnu/libcairo-gobject.so.2 (0x00007f90fbd4f000)
+	libepoxy.so.0 => /lib/x86_64-linux-gnu/libepoxy.so.0 (0x00007f90fbc1f000)
+	libfontconfig.so.1 => /lib/x86_64-linux-gnu/libfontconfig.so.1 (0x00007f90fbbd1000)
+	libpangocairo-1.0.so.0 => /lib/x86_64-linux-gnu/libpangocairo-1.0.so.0 (0x00007f90fbbc0000)
+	libxkbcommon.so.0 => /lib/x86_64-linux-gnu/libxkbcommon.so.0 (0x00007f90fbb75000)
+	libwayland-client.so.0 => /lib/x86_64-linux-gnu/libwayland-client.so.0 (0x00007f90fbb62000)
+	libwayland-cursor.so.0 => /lib/x86_64-linux-gnu/libwayland-cursor.so.0 (0x00007f90fbb58000)
+	libwayland-egl.so.1 => /lib/x86_64-linux-gnu/libwayland-egl.so.1 (0x00007f90fbb53000)
+	libX11.so.6 => /lib/x86_64-linux-gnu/libX11.so.6 (0x00007f90fba0b000)
+	libXi.so.6 => /lib/x86_64-linux-gnu/libXi.so.6 (0x00007f90fb9f7000)
+	libXext.so.6 => /lib/x86_64-linux-gnu/libXext.so.6 (0x00007f90fb9e0000)
+	libXcursor.so.1 => /lib/x86_64-linux-gnu/libXcursor.so.1 (0x00007f90fb9d3000)
+	libXdamage.so.1 => /lib/x86_64-linux-gnu/libXdamage.so.1 (0x00007f90fb9ce000)
+	libXfixes.so.3 => /lib/x86_64-linux-gnu/libXfixes.so.3 (0x00007f90fb9c6000)
+	libXcomposite.so.1 => /lib/x86_64-linux-gnu/libXcomposite.so.1 (0x00007f90fb9c1000)
+	libXrandr.so.2 => /lib/x86_64-linux-gnu/libXrandr.so.2 (0x00007f90fb9b4000)
+	libXinerama.so.1 => /lib/x86_64-linux-gnu/libXinerama.so.1 (0x00007f90fb9ad000)
+	libgmodule-2.0.so.0 => /lib/x86_64-linux-gnu/libgmodule-2.0.so.0 (0x00007f90fb9a6000)
+	libpng16.so.16 => /lib/x86_64-linux-gnu/libpng16.so.16 (0x00007f90fb96d000)
+	libjpeg.so.62 => /lib/x86_64-linux-gnu/libjpeg.so.62 (0x00007f90fb8d6000)
+	libz.so.1 => /lib/x86_64-linux-gnu/libz.so.1 (0x00007f90fb8b6000)
+	libfreetype.so.6 => /lib/x86_64-linux-gnu/libfreetype.so.6 (0x00007f90fb7e4000)
+	libXrender.so.1 => /lib/x86_64-linux-gnu/libXrender.so.1 (0x00007f90fb7d7000)
+	libxcb.so.1 => /lib/x86_64-linux-gnu/libxcb.so.1 (0x00007f90fb7ac000)
+	libxcb-render.so.0 => /lib/x86_64-linux-gnu/libxcb-render.so.0 (0x00007f90fb79d000)
+	libxcb-shm.so.0 => /lib/x86_64-linux-gnu/libxcb-shm.so.0 (0x00007f90fb798000)
+	libpixman-1.so.0 => /lib/x86_64-linux-gnu/libpixman-1.so.0 (0x00007f90fb6eb000)
+	libffi.so.8 => /lib/x86_64-linux-gnu/libffi.so.8 (0x00007f90fb6dc000)
+	libatomic.so.1 => /lib/x86_64-linux-gnu/libatomic.so.1 (0x00007f90fb6d2000)
+	libpcre2-8.so.0 => /lib/x86_64-linux-gnu/libpcre2-8.so.0 (0x00007f90fb623000)
+	libsystemd.so.0 => /lib/x86_64-linux-gnu/libsystemd.so.0 (0x00007f90fb50d000)
+	libharfbuzz.so.0 => /lib/x86_64-linux-gnu/libharfbuzz.so.0 (0x00007f90fb3cc000)
+	libatk-1.0.so.0 => /lib/x86_64-linux-gnu/libatk-1.0.so.0 (0x00007f90fb3a0000)
+	libwebpmux.so.3 => /lib/x86_64-linux-gnu/libwebpmux.so.3 (0x00007f90fb391000)
+	libexpat.so.1 => /lib/x86_64-linux-gnu/libexpat.so.1 (0x00007f90fb363000)
+	libicudata.so.76 => /lib/x86_64-linux-gnu/libicudata.so.76 (0x00007f90f94fe000)
+	libicui18n.so.76 => /lib/x86_64-linux-gnu/libicui18n.so.76 (0x00007f90f9162000)
+	libicuuc.so.76 => /lib/x86_64-linux-gnu/libicuuc.so.76 (0x00007f90f8f3f000)
+	libxml2.so.2 => /lib/x86_64-linux-gnu/libxml2.so.2 (0x00007f90f8d85000)
+	libsqlite3.so.0 => /lib/x86_64-linux-gnu/libsqlite3.so.0 (0x00007f90f8c05000)
+	libxslt.so.1 => /lib/x86_64-linux-gnu/libxslt.so.1 (0x00007f90f8bc1000)
+	liblcms2.so.2 => /lib/x86_64-linux-gnu/liblcms2.so.2 (0x00007f90f8b59000)
+	libgcrypt.so.20 => /lib/x86_64-linux-gnu/libgcrypt.so.20 (0x00007f90f89bc000)
+	libgpg-error.so.0 => /lib/x86_64-linux-gnu/libgpg-error.so.0 (0x00007f90f8992000)
+	libgstallocators-1.0.so.0 => /lib/x86_64-linux-gnu/libgstallocators-1.0.so.0 (0x00007f90f8987000)
+	libgstapp-1.0.so.0 => /lib/x86_64-linux-gnu/libgstapp-1.0.so.0 (0x00007f90f8971000)
+	libgstbase-1.0.so.0 => /lib/x86_64-linux-gnu/libgstbase-1.0.so.0 (0x00007f90f88e8000)
+	libgstreamer-1.0.so.0 => /lib/x86_64-linux-gnu/libgstreamer-1.0.so.0 (0x00007f90f877f000)
+	libgstpbutils-1.0.so.0 => /lib/x86_64-linux-gnu/libgstpbutils-1.0.so.0 (0x00007f90f8738000)
+	libgstaudio-1.0.so.0 => /lib/x86_64-linux-gnu/libgstaudio-1.0.so.0 (0x00007f90f86ad000)
+	libgsttag-1.0.so.0 => /lib/x86_64-linux-gnu/libgsttag-1.0.so.0 (0x00007f90f8669000)
+	libgstvideo-1.0.so.0 => /lib/x86_64-linux-gnu/libgstvideo-1.0.so.0 (0x00007f90f8588000)
+	libgstgl-1.0.so.0 => /lib/x86_64-linux-gnu/libgstgl-1.0.so.0 (0x00007f90f84ec000)
+	libgstfft-1.0.so.0 => /lib/x86_64-linux-gnu/libgstfft-1.0.so.0 (0x00007f90f84df000)
+	libwebpdemux.so.2 => /lib/x86_64-linux-gnu/libwebpdemux.so.2 (0x00007f90f84d8000)
+	libwebp.so.7 => /lib/x86_64-linux-gnu/libwebp.so.7 (0x00007f90f8456000)
+	libjxl.so.0.11 => /lib/x86_64-linux-gnu/libjxl.so.0.11 (0x00007f90f80e6000)
+	libavif.so.16 => /lib/x86_64-linux-gnu/libavif.so.16 (0x00007f90f80aa000)
+	libharfbuzz-icu.so.0 => /lib/x86_64-linux-gnu/libharfbuzz-icu.so.0 (0x00007f90f80a5000)
+	libwayland-server.so.0 => /lib/x86_64-linux-gnu/libwayland-server.so.0 (0x00007f90f808d000)
+	libmanette-0.2.so.0 => /lib/x86_64-linux-gnu/libmanette-0.2.so.0 (0x00007f90f8041000)
+	libseccomp.so.2 => /lib/x86_64-linux-gnu/libseccomp.so.2 (0x00007f90f8013000)
+	libenchant-2.so.2 => /lib/x86_64-linux-gnu/libenchant-2.so.2 (0x00007f90f7ffd000)
+	libgbm.so.1 => /lib/x86_64-linux-gnu/libgbm.so.1 (0x00007f90f7ff7000)
+	libdrm.so.2 => /lib/x86_64-linux-gnu/libdrm.so.2 (0x00007f90f7fe0000)
+	libtasn1.so.6 => /lib/x86_64-linux-gnu/libtasn1.so.6 (0x00007f90f7fca000)
+	libhyphen.so.0 => /lib/x86_64-linux-gnu/libhyphen.so.0 (0x00007f90f7fc2000)
+	libsecret-1.so.0 => /lib/x86_64-linux-gnu/libsecret-1.so.0 (0x00007f90f7f61000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007f90f7cf9000)
+	libpangoft2-1.0.so.0 => /lib/x86_64-linux-gnu/libpangoft2-1.0.so.0 (0x00007f90f7cdc000)
+	libatk-bridge-2.0.so.0 => /lib/x86_64-linux-gnu/libatk-bridge-2.0.so.0 (0x00007f90f7c9e000)
+	libcloudproviders.so.0 => /lib/x86_64-linux-gnu/libcloudproviders.so.0 (0x00007f90f7c86000)
+	libpsl.so.5 => /lib/x86_64-linux-gnu/libpsl.so.5 (0x00007f90f7c70000)
+	libbrotlidec.so.1 => /lib/x86_64-linux-gnu/libbrotlidec.so.1 (0x00007f90f7c62000)
+	libgssapi_krb5.so.2 => /lib/x86_64-linux-gnu/libgssapi_krb5.so.2 (0x00007f90f7c0c000)
+	libnghttp2.so.14 => /lib/x86_64-linux-gnu/libnghttp2.so.14 (0x00007f90f7bda000)
+	libmount.so.1 => /lib/x86_64-linux-gnu/libmount.so.1 (0x00007f90f7b5e000)
+	libselinux.so.1 => /lib/x86_64-linux-gnu/libselinux.so.1 (0x00007f90f7b2a000)
+	libthai.so.0 => /lib/x86_64-linux-gnu/libthai.so.0 (0x00007f90f7b1d000)
+	libXau.so.6 => /lib/x86_64-linux-gnu/libXau.so.6 (0x00007f90f7b18000)
+	libXdmcp.so.6 => /lib/x86_64-linux-gnu/libXdmcp.so.6 (0x00007f90f7b10000)
+	libcap.so.2 => /lib/x86_64-linux-gnu/libcap.so.2 (0x00007f90f7b04000)
+	libgraphite2.so.3 => /lib/x86_64-linux-gnu/libgraphite2.so.3 (0x00007f90f7ad8000)
+	liborc-0.4.so.0 => /lib/x86_64-linux-gnu/liborc-0.4.so.0 (0x00007f90f7a21000)
+	libGL.so.1 => /lib/x86_64-linux-gnu/libGL.so.1 (0x00007f90f799a000)
+	libEGL.so.1 => /lib/x86_64-linux-gnu/libEGL.so.1 (0x00007f90f7984000)
+	libX11-xcb.so.1 => /lib/x86_64-linux-gnu/libX11-xcb.so.1 (0x00007f90f797d000)
+	libgudev-1.0.so.0 => /lib/x86_64-linux-gnu/libgudev-1.0.so.0 (0x00007f90f7970000)
+	libsharpyuv.so.0 => /lib/x86_64-linux-gnu/libsharpyuv.so.0 (0x00007f90f7967000)
+	libjxl_cms.so.0.11 => /lib/x86_64-linux-gnu/libjxl_cms.so.0.11 (0x00007f90f794f000)
+	libhwy.so.1 => /lib/x86_64-linux-gnu/libhwy.so.1 (0x00007f90f7943000)
+	libbrotlienc.so.1 => /lib/x86_64-linux-gnu/libbrotlienc.so.1 (0x00007f90f789d000)
+	libyuv.so.0 => /lib/x86_64-linux-gnu/libyuv.so.0 (0x00007f90f77f2000)
+	libdav1d.so.7 => /lib/x86_64-linux-gnu/libdav1d.so.7 (0x00007f90f760d000)
+	libgav1.so.1 => /lib/x86_64-linux-gnu/libgav1.so.1 (0x00007f90f74ef000)
+	librav1e.so.0.7 => /lib/x86_64-linux-gnu/librav1e.so.0.7 (0x00007f90f71cb000)
+	libSvtAv1Enc.so.2 => /lib/x86_64-linux-gnu/libSvtAv1Enc.so.2 (0x00007f90f68e5000)
+	libaom.so.3 => /lib/x86_64-linux-gnu/libaom.so.3 (0x00007f90f6331000)
+	libhidapi-hidraw.so.0 => /lib/x86_64-linux-gnu/libhidapi-hidraw.so.0 (0x00007f90f6329000)
+	libevdev.so.2 => /lib/x86_64-linux-gnu/libevdev.so.2 (0x00007f90f630b000)
+	libatspi.so.0 => /lib/x86_64-linux-gnu/libatspi.so.0 (0x00007f90f62cd000)
+	libunistring.so.5 => /lib/x86_64-linux-gnu/libunistring.so.5 (0x00007f90f60e3000)
+	libidn2.so.0 => /lib/x86_64-linux-gnu/libidn2.so.0 (0x00007f90f60b0000)
+	libbrotlicommon.so.1 => /lib/x86_64-linux-gnu/libbrotlicommon.so.1 (0x00007f90f608d000)
+	libkrb5.so.3 => /lib/x86_64-linux-gnu/libkrb5.so.3 (0x00007f90f5fb5000)
+	libk5crypto.so.3 => /lib/x86_64-linux-gnu/libk5crypto.so.3 (0x00007f90f5f87000)
+	libcom_err.so.2 => /lib/x86_64-linux-gnu/libcom_err.so.2 (0x00007f90f5f7f000)
+	libkrb5support.so.0 => /lib/x86_64-linux-gnu/libkrb5support.so.0 (0x00007f90f5f71000)
+	libblkid.so.1 => /lib/x86_64-linux-gnu/libblkid.so.1 (0x00007f90f5f10000)
+	libdatrie.so.1 => /lib/x86_64-linux-gnu/libdatrie.so.1 (0x00007f90f5f06000)
+	libGLdispatch.so.0 => /lib/x86_64-linux-gnu/libGLdispatch.so.0 (0x00007f90f5e4d000)
+	libGLX.so.0 => /lib/x86_64-linux-gnu/libGLX.so.0 (0x00007f90f5e17000)
+	libudev.so.1 => /lib/x86_64-linux-gnu/libudev.so.1 (0x00007f90f5dd2000)
+	libabsl_synchronization.so.20240722 => /lib/x86_64-linux-gnu/libabsl_synchronization.so.20240722 (0x00007f90f5dbe000)
+	libkeyutils.so.1 => /lib/x86_64-linux-gnu/libkeyutils.so.1 (0x00007f90f5db7000)
+	libresolv.so.2 => /lib/x86_64-linux-gnu/libresolv.so.2 (0x00007f90f5da4000)
+	libabsl_graphcycles_internal.so.20240722 => /lib/x86_64-linux-gnu/libabsl_graphcycles_internal.so.20240722 (0x00007f90f5d9c000)
+	libabsl_kernel_timeout_internal.so.20240722 => /lib/x86_64-linux-gnu/libabsl_kernel_timeout_internal.so.20240722 (0x00007f90f5d97000)
+	libabsl_stacktrace.so.20240722 => /lib/x86_64-linux-gnu/libabsl_stacktrace.so.20240722 (0x00007f90f5d92000)
+	libabsl_symbolize.so.20240722 => /lib/x86_64-linux-gnu/libabsl_symbolize.so.20240722 (0x00007f90f5d89000)
+	libabsl_time.so.20240722 => /lib/x86_64-linux-gnu/libabsl_time.so.20240722 (0x00007f90f5d74000)
+	libabsl_malloc_internal.so.20240722 => /lib/x86_64-linux-gnu/libabsl_malloc_internal.so.20240722 (0x00007f90f5d6e000)
+	libabsl_base.so.20240722 => /lib/x86_64-linux-gnu/libabsl_base.so.20240722 (0x00007f90f5d66000)
+	libabsl_spinlock_wait.so.20240722 => /lib/x86_64-linux-gnu/libabsl_spinlock_wait.so.20240722 (0x00007f90f5d61000)
+	libabsl_raw_logging_internal.so.20240722 => /lib/x86_64-linux-gnu/libabsl_raw_logging_internal.so.20240722 (0x00007f90f5d5c000)
+	libabsl_debugging_internal.so.20240722 => /lib/x86_64-linux-gnu/libabsl_debugging_internal.so.20240722 (0x00007f90f5d53000)
+	libabsl_demangle_internal.so.20240722 => /lib/x86_64-linux-gnu/libabsl_demangle_internal.so.20240722 (0x00007f90f5d45000)
+	libabsl_strings.so.20240722 => /lib/x86_64-linux-gnu/libabsl_strings.so.20240722 (0x00007f90f5d23000)
+	libabsl_time_zone.so.20240722 => /lib/x86_64-linux-gnu/libabsl_time_zone.so.20240722 (0x00007f90f5d08000)
+	libabsl_demangle_rust.so.20240722 => /lib/x86_64-linux-gnu/libabsl_demangle_rust.so.20240722 (0x00007f90f5d01000)
+	libabsl_strings_internal.so.20240722 => /lib/x86_64-linux-gnu/libabsl_strings_internal.so.20240722 (0x00007f90f5cf9000)
+	libabsl_string_view.so.20240722 => /lib/x86_64-linux-gnu/libabsl_string_view.so.20240722 (0x00007f90f5cf4000)
+	libabsl_throw_delegate.so.20240722 => /lib/x86_64-linux-gnu/libabsl_throw_delegate.so.20240722 (0x00007f90f5cee000)
+	libabsl_decode_rust_punycode.so.20240722 => /lib/x86_64-linux-gnu/libabsl_decode_rust_punycode.so.20240722 (0x00007f90f5ce9000)
+	libabsl_utf8_for_code_point.so.20240722 => /lib/x86_64-linux-gnu/libabsl_utf8_for_code_point.so.20240722 (0x00007f90f5ce4000)

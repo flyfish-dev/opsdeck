@@ -1,0 +1,38 @@
+{
+  "name": "opsdeck",
+  "version": "0.10.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build && node scripts/build-server.mjs",
+    "preview": "vite preview",
+    "tauri": "tauri",
+    "doctor": "node scripts/doctor.mjs",
+    "test": "node scripts/test.mjs",
+    "check": "tsc --noEmit",
+    "build:portable": "npm run build && node scripts/build-portable.mjs",
+    "start": "node --env-file-if-exists=.env scripts/serve.mjs",
+    "build:server": "node scripts/build-server.mjs"
+  },
+  "engines": { "node": ">=24" },
+  "dependencies": {
+    "@tauri-apps/api": "2.11.0",
+    "@tauri-apps/plugin-dialog": "2.7.1",
+    "@tauri-apps/plugin-notification": "2.3.3",
+    "@tauri-apps/plugin-opener": "2.5.4",
+    "lucide-react": "0.468.0",
+    "react": "19.1.1",
+    "react-dom": "19.1.1",
+    "read-excel-file": "9.3.25"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.11.2",
+    "@types/react": "19.0.4",
+    "@types/react-dom": "19.0.2",
+    "@vitejs/plugin-react": "4.3.4",
+    "esbuild": "0.25.12",
+    "typescript": "5.7.3",
+    "vite": "6.4.3"
+  }
+}

@@ -1,0 +1,7 @@
+[env]
+# Prevent globally configured nightly-only or experimental flags from changing dependency coherence behavior.
+RUSTFLAGS = ""
+
+[build]
+# Keep target artifacts inside src-tauri/target for predictable cleanup.
+target-dir = "target"

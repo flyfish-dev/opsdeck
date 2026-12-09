@@ -1,0 +1,9 @@
+{
+  "status": "blocked_before_app_start",
+  "reason": "Isolated display server could not establish listening sockets. No native GUI verification was performed.",
+  "screenshot_created": false,
+  "application_started": false,
+  "system_install_performed": false,
+  "security_features_disabled": false,
+  "followup": "Native UI remains unverified; rely separately on browser UI acceptance, full Rust checks/tests, package inspection and shared-library resolution."
+}

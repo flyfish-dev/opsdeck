@@ -1,0 +1,22 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> indiebiz-manager@0.9.0 build:portable
+> npm run build && node scripts/build-portable.mjs
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> indiebiz-manager@0.9.0 build
+> tsc && vite build
+
+vite v6.4.3 building for production...
+transforming...
+✓ 1668 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.40 kB │ gzip:   0.29 kB
+dist/assets/index-9-DT7a9S.css   28.70 kB │ gzip:   6.88 kB
+dist/assets/index-Df4riRM0.js     0.13 kB │ gzip:   0.14 kB
+dist/assets/index-DydnshWJ.js    53.40 kB │ gzip:  17.22 kB
+dist/assets/index-D0bd4Up-.js   453.67 kB │ gzip: 137.08 kB
+✓ built in 2.46s
+Built portable HTML: 609905 bytes. No CDN, no external assets.

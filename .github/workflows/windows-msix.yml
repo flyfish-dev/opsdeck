@@ -36,9 +36,9 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '24'
           cache: npm
@@ -70,7 +70,7 @@ jobs:
         run: pwsh -NoProfile -File scripts/build-msix.ps1 -Mode "$env:BUILD_MODE"
 
       - name: Upload Windows packages and build evidence
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: opsdeck-windows-x64-${{ env.BUILD_MODE }}
           if-no-files-found: error

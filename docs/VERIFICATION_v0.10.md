@@ -12,11 +12,13 @@
 | 离线便携构建 | 通过 | `npm run build:portable` 生成自包含 HTML；不包含报税网关。 |
 | 实际生产服务启动 | 通过 | 在独立临时目录及回环端口启动 `scripts/serve.mjs`，验证界面、网关状态、跨站拒绝、会话校验和未配置阻断，结束后正常关闭。 |
 | 浏览器交互 | 通过本轮检查项 | API 页面按需加载、紧凑布局、未连接状态、提交入口禁用、接入抽屉、关闭后焦点恢复。 |
+| 干净环境 CI | 通过 | GitHub Actions 从新检出执行 `npm ci`、类型检查、179 项测试与生产构建；修复了运行时 `data/` 忽略规则误排除旧兼容源码的问题。 |
+| 依赖审计 | 本次扫描 0 项漏洞 | 定向更新 Vite 6.4.6 及受影响构建依赖，未改变业务库和财务规则；结果以本次 npm advisory 数据为范围。 |
 | 真实服务商 / 税局联调 | 未执行 | 没有实际应用凭据、实名授权、真实主体模板或沙箱签约资料；测试不访问外部税务服务。 |
 | 实际申报 / 扣款 / 退税 | 未执行 | 本轮没有向税局发送真实申报，也没有支付或退款。 |
 | v0.10 原生桌面构建 | 未执行 | Tauri/Rust 源码及版本已保留更新；旧 v0.9 原生证据不代表本版验收或签名安装包。 |
 
-详细日志：[测试记录](evidence/frontend-tests-v0.10.txt)、[类型检查](evidence/frontend-check-v0.10.txt)、[生产服务冒烟](evidence/gateway-release-smoke-v0.10.json)。历史未带 v0.10 后缀的 evidence 文件属于此前版本。
+详细日志：[测试记录](evidence/frontend-tests-v0.10.txt)、[类型检查](evidence/frontend-check-v0.10.txt)、[生产服务冒烟](evidence/gateway-release-smoke-v0.10.json)、[依赖审计](evidence/dependency-audit-v0.10.json)。历史未带 v0.10 后缀的 evidence 文件属于此前版本。
 
 ## 已验证的主要约束
 

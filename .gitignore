@@ -13,7 +13,11 @@ portable/
 !.env.example
 .opsdeck/
 /data/
+/artifacts/
 *.ibiz9
 *.ibiz9enc
+*.pfx
+*.p12
+*.cer
 *tax-template*.json
 *tax-evidence*.json

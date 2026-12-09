@@ -136,7 +136,7 @@ npm run tauri dev
 npm run tauri build
 ```
 
-桌面构建还需要项目指定的 Rust 工具链、Tauri 与各平台系统依赖。**v0.10 本轮没有执行原生 Rust/Tauri 构建、安装包验收或签名。** 仓库中的 v0.9 原生构建记录属于历史证据，不能当作 v0.10 原生验收结果。实际生产服务商连接、真实企业报税和缴款同样尚未验收。
+桌面构建还需要项目指定的 Rust 工具链、Tauri 与各平台系统依赖。Windows 11 x64 的 MSIX 构建、Parallels 预览验证和 Microsoft Store 发布流程见 [Microsoft Store 与 MSIX 发布指南](docs/MICROSOFT_STORE.md)。Store 候选包需要使用 Partner Center 的真实应用身份，并在认证后由 Microsoft 免费重新签名；本地测试签名包和未签名 NSIS/MSI 不作为客户正式分发版本。实际生产服务商连接、真实企业报税和缴款同样尚未验收。
 
 ## 项目结构
 

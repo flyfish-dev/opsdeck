@@ -1,0 +1,111 @@
+name: Windows x64 and MSIX
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Package purpose
+        type: choice
+        options:
+          - preview
+          - store
+        default: preview
+      create_prerelease:
+        description: Create a GitHub prerelease for a Store candidate
+        type: boolean
+        default: false
+      release_tag:
+        description: Tag used when manually creating a prerelease
+        type: string
+        default: v0.10.0-rc.1
+  push:
+    tags:
+      - 'v*-rc.*'
+
+permissions:
+  contents: write
+
+env:
+  BUILD_MODE: ${{ github.event_name == 'push' && 'store' || inputs.mode }}
+  OPSDECK_MSIX_IDENTITY_NAME: ${{ vars.MICROSOFT_STORE_IDENTITY_NAME }}
+  OPSDECK_MSIX_PUBLISHER: ${{ vars.MICROSOFT_STORE_PUBLISHER }}
+  OPSDECK_MSIX_PUBLISHER_DISPLAY_NAME: ${{ vars.MICROSOFT_STORE_PUBLISHER_DISPLAY_NAME }}
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install the project Rust toolchain
+        shell: pwsh
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal --component rustfmt,clippy
+          rustup default 1.100.1
+
+      - name: Install JavaScript dependencies
+        run: npm ci
+
+      - name: Validate source and regression tests
+        run: |
+          npm run check
+          npm test
+          npm run build
+
+      - name: Run native release tests
+        shell: pwsh
+        run: cargo test --release --locked --manifest-path src-tauri/Cargo.toml --target x86_64-pc-windows-msvc
+
+      - name: Build Windows x64 desktop installers
+        run: npm run tauri -- build --target x86_64-pc-windows-msvc
+
+      - name: Build MSIX package
+        shell: pwsh
+        run: pwsh -NoProfile -File scripts/build-msix.ps1 -Mode "$env:BUILD_MODE"
+
+      - name: Upload Windows packages and build evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: opsdeck-windows-x64-${{ env.BUILD_MODE }}
+          if-no-files-found: error
+          path: |
+            artifacts/msix/*.msix
+            artifacts/msix/*.json
+            src-tauri/target/x86_64-pc-windows-msvc/release/bundle/msi/*.msi
+            src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/*-setup.exe
+
+      - name: Create engineering prerelease
+        if: ${{ success() && env.BUILD_MODE == 'store' && (github.event_name == 'push' || inputs.create_prerelease) }}
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REQUESTED_TAG: ${{ inputs.release_tag }}
+        run: |
+          if ($env:GITHUB_REF_TYPE -eq 'tag') {
+            $tag = $env:GITHUB_REF_NAME
+          } else {
+            $tag = $env:REQUESTED_TAG
+          }
+          if ($tag -notmatch '^v\d+\.\d+\.\d+-rc\.\d+$') {
+            throw "Prerelease tag must look like v0.10.0-rc.1, got $tag"
+          }
+          $notes = @"
+          Engineering prerelease for Microsoft Store validation.
+
+          The MSIX file is an unsigned Store candidate. Submit it to Partner Center; Microsoft signs it after certification. Do not sideload it on customer machines.
+
+          The NSIS and MSI files are unsigned engineering artifacts for controlled test environments only. The supported customer installation path is the Microsoft Store package published after certification.
+          "@
+          $assets = @(
+            Get-ChildItem artifacts/msix/*.msix,artifacts/msix/*.json,
+              src-tauri/target/x86_64-pc-windows-msvc/release/bundle/msi/*.msi,
+              src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/*-setup.exe |
+              ForEach-Object { $_.FullName }
+          )
+          & gh release create $tag @assets --repo "$env:GITHUB_REPOSITORY" --prerelease --title "OpsDeck $tag" --notes $notes

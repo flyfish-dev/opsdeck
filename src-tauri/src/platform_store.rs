@@ -205,7 +205,7 @@ mod tests {
   #[test] fn recovery_does_not_ignore_invalid_storage_revision() {
     let mut conn=Connection::open_in_memory().unwrap();
     save(&mut conn,"main",&doc(1),0,false).unwrap();
-    for revision in [-1, 9_007_199_254_740_991] {
+    for revision in [-1_i64, 9_007_199_254_740_991] {
       conn.execute("UPDATE platform_documents SET revision=?1",params![revision]).unwrap();
       assert!(recovery_revision(&conn,"main").is_err());
     }

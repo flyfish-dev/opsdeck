@@ -8,9 +8,10 @@ const cargo = await readFile('src-tauri/Cargo.toml', 'utf8');
 const cargoLock = await readFile('src-tauri/Cargo.lock', 'utf8');
 if (!/^\d+\.\d+\.\d+$/.test(pkg.version) || [lock.version, lock.packages[''].version, tauri.version,
   cargo.match(/\[package\][\s\S]*?\nversion = "([^"]+)"/)?.[1],
-  cargoLock.match(/name = "indiebiz-manager"\nversion = "([^"]+)"/)?.[1]].some(v => v !== pkg.version)) {
+  cargoLock.match(/name = "indiebiz-manager"\r?\nversion = "([^"]+)"/)?.[1]].some(v => v !== pkg.version)) {
   throw new Error('Release versions disagree: package, npm lock, Tauri, Cargo and Cargo.lock must match.');
 }
+if (process.argv.includes('--versions-only')) process.exit(0);
 const checks = {};
 for (const [name, command, args] of [
   ['typecheck', process.execPath, ['node_modules/typescript/bin/tsc', '--noEmit']],

@@ -66,11 +66,6 @@ jobs:
           python-version: '3.13'
       - name: Install the locked website dependencies
         run: npm ci --prefix website
-      - name: Verify website, release HTTP behavior, and deployment ownership guards
-        run: |
-          npm test --prefix website
-          python -m unittest discover -s website/scripts/tests -v
-          node website/worker/runtime-acceptance.mjs
       - name: Prepare a verified public-release fallback without R2 credentials
         env:
           GH_TOKEN: ${{ github.token }}
@@ -86,6 +81,14 @@ jobs:
           python website/scripts/sync-release.py "${args[@]}"
       - name: Build website and the protected Sites adapter
         run: npm run build --prefix website
+      # The protected Sites checks inspect build output. Run the complete suite
+      # against the actual freshly prepared release catalog and built artifact,
+      # including on a clean checkout with no pre-existing dist directory.
+      - name: Verify website, release HTTP behavior, and deployment ownership guards
+        run: |
+          npm test --prefix website
+          python -m unittest discover -s website/scripts/tests -v
+          node website/worker/runtime-acceptance.mjs
       - name: Prepare source-bound deployment files and dry-run the Worker
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || secrets.CLOUDFLARE_ACCOUNT_ID }}

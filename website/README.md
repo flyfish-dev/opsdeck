@@ -10,6 +10,7 @@
 
 ```bash
 npm ci --prefix website
+npm run build --prefix website
 npm test --prefix website
 python3 -m unittest discover -s website/scripts/tests -v
 node website/worker/runtime-acceptance.mjs
@@ -23,7 +24,11 @@ python3 website/scripts/sync-release.py \
   --assets-dir /absolute/path/release-input \
   --catalog-output website/public/releases/fallback.json
 npm run build --prefix website
+npm test --prefix website
 ```
+
+完整测试包含构建产物检查，因此干净检出时必须先构建；正式发布会对 prepare 后的
+实际版本目录及新生成的网页再次验收。
 
 `GH_TOKEN` 只需要 `contents: read`、`actions: read` 和 `attestations: read`。
 prepare 会验证完整 28 个公开附件、原发布运行与源码绑定、校验清单和构建证明；不使用
@@ -122,7 +127,7 @@ Wrangler 4.172.1 在该路径下会打开域名/DNS 覆盖选项。本脚本先�
 
 | 工作流 | 自动入口 | 完成条件 |
 | --- | --- | --- |
-| `.github/workflows/website-deploy.yml` | `main` 网站相关文件 push、手动运行、完整原生发布成功后的 `workflow_run` | Node/Python/workerd 验证、完整公开发布 prepare、官网 build、先保留产物、再部署并核对 HTTPS 实际内容。 |
+| `.github/workflows/website-deploy.yml` | `main` 网站相关文件 push、手动运行、完整原生发布成功后的 `workflow_run` | 完整公开发布 prepare、官网 build、Node/Python/workerd 验证、先保留产物、再部署并核对 HTTPS 实际内容。 |
 | `.github/workflows/website-release-sync.yml` | 上述官网部署成功后的 `workflow_run`、手动运行、每 6 小时补偿 | 验证公开 GitHub 来源、条件写入并下载复核 R2 的 28 文件、发布不可变目录/最新指针、再对同一 tag 的 28 个公网下载核对哈希并要求真实 Cache HIT。 |
 
 首次网站 push 本身就能完成初始化：网站部署步骤先创建或确认私有桶，再由成功事件

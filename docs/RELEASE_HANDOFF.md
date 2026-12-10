@@ -33,7 +33,13 @@ Linux 独立二进制下载后需赋予执行权限；macOS APP ZIP 用系统归
 
 ## 3. 自动构建与客户端下载
 
-下载入口：[OpsDeck Releases](https://github.com/flyfish-dev/opsdeck/releases)。选择完整矩阵已通过的最新 `v0.11.0-preview.N`，其中 N 是完整发布工作流的运行序号。该标签固定对应一次提交，不移动旧标签、不覆盖已公开附件。
+本轮已发布：[v0.11.0-preview.6](https://github.com/flyfish-dev/opsdeck/releases/tag/v0.11.0-preview.6)，包含完整 24 包与 4 个元数据附件。应用源码固定为 `8b78b692228364b666b37e28775c73f6f372680b`，对应[完整发布运行 48520045040](https://github.com/flyfish-dev/opsdeck/actions/runs/48520045040)。六个平台构建与启动检查成功，发布器逐个重新下载并核验 28 个附件后公开；来源证明的密码学验证在发布 CI 内完成。
+
+公开后又独立流式读取全部 28 个附件，共 373,937,490 字节；逐件大小和 GitHub SHA-256 全部一致，26 条校验清单、27 个溯源 subject 及源码/运行绑定均匹配。[逐文件公开下载核验报告](RELEASE_VERIFICATION_0.11.0.md)记录实际摘要和验收范围。
+
+首次发布在新建草稿后立即回读未成功，未上传任何附件。核对草稿身份和说明一致后，仅重试失败的发布任务，复用同批成功构建；第二次发布任务通过。不将这种可恢复中断写成安装包或原生测试失败，也不绕过草稿复验门禁。
+
+历史下载入口：[OpsDeck Releases](https://github.com/flyfish-dev/opsdeck/releases)。后续选择完整矩阵已通过的最新 `v0.11.0-preview.N`，其中 N 是完整发布工作流的运行序号。该标签固定对应一次提交，不移动旧标签、不覆盖已公开附件。
 
 旧 `continuous`、0.10.0 和 0.10.1 预览保留供历史核对；新版不覆盖它们。`main` 推送满足路径规则时，以及手动运行完整发布工作流时，执行以下闭环：
 
@@ -128,7 +134,11 @@ npm start
 
 ## 10. 官网与 Cloudflare 下载分发
 
-目标域名计划配置为 `opsdeck.flyfish.group`。本轮官网代码独立制作，Cloudflare 部署和下载加速尚未完成；不能把域名计划写成已上线地址。当前可核验下载仍使用 [GitHub Releases](https://github.com/flyfish-dev/opsdeck/releases)。
+目标域名已在部署配置中固定为 `opsdeck.flyfish.group`，网站源码位于 [`website/`](../website/README.md)。本轮已按用户选择的 Product Design 方案 1 实现首页、下载页和接入指南：浅色页面、森林绿操作色、官方应用图标、实际桌面截图、官方图标库的平台标志；下载支持系统与架构选择、完整预发布编号、所有安装格式、SHA-256 和 GitHub 备用入口。
+
+网站构建、源目录检查、Worker 的真实本地运行以及部署产物复验已通过。部署和下载镜像使用独立 Actions：先准备实际公开 Release 目录和静态网页，保留有摘要的部署产物，再部署目标域名；成功后自动镜像 28 文件，复核 R2 原件并执行公网摘要、范围下载与真实缓存命中验收。缺少 Cloudflare 账户或 Token 时明确失败，不能写成成功或静默跳过。
+
+Cloudflare 生产部署、下载加速和浏览器视觉验收尚未完成；不能把已完成的代码或目标域名写成已上线服务。当前可核验下载仍使用 [v0.11.0-preview.6](https://github.com/flyfish-dev/opsdeck/releases/tag/v0.11.0-preview.6)。部署设置、权限和启动命令见[官网部署文档](../website/README.md)，视觉验收状态见[设计 QA 记录](../website/design-qa.md)。
 
 官网发布应单独记录实际部署时间、提交、域名和访问验证。下载镜像应只承接已经公开且通过完整矩阵的批次，保持文件摘要和溯源链，验证成功后才切换对外版本；构建草稿、上传中的部分附件和历史失败批次不能作为当前下载版本。
 

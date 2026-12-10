@@ -44,7 +44,6 @@ try {
 } finally {
   $stream.Dispose()
 }
-if ($machine -ne 0x8664) {
 $expectedMachine = if ($Architecture -eq 'arm64') { 0xAA64 } else { 0x8664 }
 if ($machine -ne $expectedMachine) {
   throw ('Architecture mismatch. Expected machine 0x{0:X4} for {1}, got 0x{2:X4}.' -f $expectedMachine, $Architecture, $machine)

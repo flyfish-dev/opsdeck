@@ -20,6 +20,10 @@ if (!$BinaryPath) {
 if (!$OutputDirectory) {
   $OutputDirectory = Join-Path $Root 'artifacts\portable'
 }
+if (![IO.Path]::IsPathRooted($OutputDirectory)) {
+  $OutputDirectory = Join-Path $Root $OutputDirectory
+}
+$OutputDirectory = [IO.Path]::GetFullPath($OutputDirectory)
 if (!(Test-Path $BinaryPath -PathType Leaf)) {
   throw "Windows x64 application not found: $BinaryPath"
 }
@@ -43,7 +47,10 @@ if ($subsystem -ne 2) {
   throw ('Expected a Windows GUI executable (subsystem 2), got subsystem {0}. Refusing to ship a console-window portable build.' -f $subsystem)
 }
 
-$work = Join-Path $env:TEMP "opsdeck-portable-$([Guid]::NewGuid().ToString('N'))"
+$work = Join-Path $OutputDirectory '_portable-work'
+if (Test-Path $work) {
+  Remove-Item $work -Recurse -Force
+}
 $payload = Join-Path $work 'OpsDeck'
 New-Item -ItemType Directory -Force -Path $payload | Out-Null
 New-Item -ItemType Directory -Force -Path $OutputDirectory | Out-Null
@@ -65,7 +72,7 @@ try {
   $archive = [IO.Compression.ZipFile]::Open($zipPath, [IO.Compression.ZipArchiveMode]::Create)
   try {
     foreach ($file in Get-ChildItem $payload -Recurse -File) {
-      $relative = $file.FullName.Substring($work.Length + 1).Replace('\', '/')
+      $relative = $file.FullName.Substring($work.Length + 1) -replace '\\', '/'
       [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $file.FullName, $relative, [IO.Compression.CompressionLevel]::Optimal) | Out-Null
     }
   } finally {
@@ -73,9 +80,9 @@ try {
   }
   $archive = [IO.Compression.ZipFile]::OpenRead($zipPath)
   try {
-    $entries = @($archive.Entries | ForEach-Object { $_.FullName.Replace('\', '/') })
+    $entries = @($archive.Entries | ForEach-Object { $_.FullName -replace '\\', '/' })
     foreach ($required in @('OpsDeck/indiebiz-manager.exe', 'OpsDeck/Start-OpsDeck.cmd', 'OpsDeck/PORTABLE_README.txt', 'OpsDeck/LICENSE', 'OpsDeck/PRIVACY.md')) {
-      if ($entries -notcontains $required) { throw "Portable ZIP is missing required entry: $required" }
+      if ($entries -notcontains $required) { throw "Portable ZIP is missing required entry: $required. Entries: $($entries -join ', ')" }
     }
   } finally {
     $archive.Dispose()

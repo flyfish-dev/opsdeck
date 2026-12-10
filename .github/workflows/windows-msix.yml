@@ -1,6 +1,16 @@
 name: Windows x64 and MSIX
 
 on:
+  workflow_call:
+    inputs:
+      mode:
+        description: Package purpose
+        type: string
+        default: preview
+      architecture:
+        description: Windows package architecture
+        type: string
+        default: x64
   workflow_dispatch:
     inputs:
       mode:
@@ -33,17 +43,22 @@ permissions:
   contents: write
 
 env:
-  BUILD_MODE: ${{ github.event_name == 'push' && 'store' || inputs.mode }}
-  BUILD_ARCH: ${{ github.event_name == 'push' && 'x64' || inputs.architecture }}
-  RUST_TARGET: ${{ (github.event_name != 'push' && inputs.architecture == 'arm64') && 'aarch64-pc-windows-msvc' || 'x86_64-pc-windows-msvc' }}
+  BUILD_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || (startsWith(github.ref, 'refs/tags/v') && 'store' || 'preview') }}
   OPSDECK_MSIX_IDENTITY_NAME: ${{ vars.MICROSOFT_STORE_IDENTITY_NAME }}
   OPSDECK_MSIX_PUBLISHER: ${{ vars.MICROSOFT_STORE_PUBLISHER }}
   OPSDECK_MSIX_PUBLISHER_DISPLAY_NAME: ${{ vars.MICROSOFT_STORE_PUBLISHER_DISPLAY_NAME }}
 
 jobs:
   build:
-    runs-on: ${{ github.event_name != 'push' && inputs.architecture == 'arm64' && 'windows-11-arm' || 'windows-latest' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: ${{ github.event_name == 'workflow_dispatch' && fromJSON(format('["{0}"]', inputs.architecture)) || fromJSON('["x64","arm64"]') }}
+    runs-on: ${{ matrix.arch == 'arm64' && 'windows-11-arm' || 'windows-latest' }}
     timeout-minutes: 45
+    env:
+      BUILD_ARCH: ${{ matrix.arch }}
+      RUST_TARGET: ${{ matrix.arch == 'arm64' && 'aarch64-pc-windows-msvc' || 'x86_64-pc-windows-msvc' }}
     steps:
       - uses: actions/checkout@v7
 
@@ -97,7 +112,7 @@ jobs:
             src-tauri/target/*-pc-windows-msvc/release/bundle/nsis/*-setup.exe
 
       - name: Create engineering prerelease
-        if: ${{ success() && env.BUILD_MODE == 'store' && (github.event_name == 'push' || inputs.create_prerelease) }}
+        if: ${{ success() && matrix.arch == 'x64' && env.BUILD_MODE == 'store' && (github.event_name == 'push' || inputs.create_prerelease) }}
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}

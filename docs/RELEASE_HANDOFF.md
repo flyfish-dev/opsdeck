@@ -89,7 +89,26 @@ DEB 包含 WebKitGTK、GTK、DBus、XDo、OpenSSL、AppIndicator、RSVG、XZ 和
 - macOS Developer ID 签名和 Apple 公证尚未执行。
 - 真实税务服务商申报、扣款和生产联调未验收。
 
-## 3. 本地目录与虚拟机状态
+## 3. 自动构建与客户下载
+
+每次向 `main` 推送代码，`.github/workflows/full-release.yml` 会调用 Windows、macOS 和 Linux 三套可复用工作流。Windows 的 x64/ARM64、macOS 的 ARM64/x64 和 Linux 的 x64/ARM64 全部构建成功后，发布任务才更新下载页。
+
+固定预发布地址为 `https://github.com/flyfish-dev/opsdeck/releases/tag/continuous`。
+
+该页面使用滚动 `continuous` Tag，发布目标更新为最新成功提交，同名附件使用 `--clobber` 覆盖。客户不需要逐个提交记录查找安装包。`continuous` 不匹配其他工作流的 `v*` Tag 触发器，不会形成发布循环。
+
+也可以手动触发全量构建：
+
+```bash
+gh workflow run full-release.yml --repo flyfish-dev/opsdeck --ref main
+gh run watch <RUN_ID> --repo flyfish-dev/opsdeck --exit-status
+```
+
+发布脚本为 `scripts/prepare-release-assets.py`，负责整理唯一附件名并生成 `SHA256SUMS.txt` 和发布说明。上传前必须确认全部构建成功，不能发布部分平台的残缺包。
+
+这个渠道解决自动构建和下载便利，不改变签名状态。Windows 客户正式使用仍应优先走 Microsoft Store 认证签名版。macOS 需要 Developer ID 和公证，其他 Store 外格式需要各自的签名和安全验证。
+
+## 4. 本地目录与虚拟机状态
 
 Mac 工作区信息如下。
 
@@ -105,7 +124,7 @@ Mac 工作区信息如下。
 - 两台虚拟机都安装过构建工具和测试应用，不是干净客户环境。
 - Preview MSIX 和开发证书信任已清理。正式验收应使用新的虚拟机或干净快照。
 
-## 4. 复现构建
+## 5. 复现构建
 
 ### Windows x64 和 ARM64
 
@@ -190,7 +209,7 @@ bash scripts/build-linux-portable.sh arm64
 gh workflow run linux-packages.yml --repo flyfish-dev/opsdeck --ref main
 ```
 
-## 5. Windows 正式上架步骤
+## 6. Windows 正式上架步骤
 
 ### 第一步，准备 Partner Center 身份
 
@@ -306,7 +325,7 @@ Microsoft 在认证通过后免费重新签名 MSIX。候选包本身没有客�
 
 先小范围发布，再逐步扩大受众。工程预览可以继续保留为 prerelease，客户公告和正式 Release 应提供 Store 链接，不要求客户关闭安全功能，不提供开发证书。
 
-## 6. 其他平台正式发布要求
+## 7. 其他平台正式发布要求
 
 ### macOS
 
@@ -320,7 +339,7 @@ Microsoft 在认证通过后免费重新签名 MSIX。候选包本身没有客�
 
 DEB/RPM 使用各自包管理器安装依赖。AppImage 和便携包仍需目标系统的图形桌面与必要运行库。当前包没有发行者签名，正式发布时应增加包签名、校验值和更新渠道，并覆盖目标发行版测试。
 
-## 7. 禁止交付的内容
+## 8. 禁止交付的内容
 
 - PFX、P12、私钥和证书密码。
 - Partner Center、Azure AD 或签名服务 Secret。
@@ -328,7 +347,7 @@ DEB/RPM 使用各自包管理器安装依赖。AppImage 和便携包仍需目标
 - 真实账套、税务凭据、AppKey、AppSecret 或含敏感信息的附件。
 - 未经验证的 WACK、Smart App Control、生产报税或缴款通过结论。
 
-## 8. 正式完成定义
+## 9. 正式完成定义
 
 - 本文列出的所有平台、架构和格式都实际存在，并通过 SHA-256 检查。
 - Windows Store 候选包使用真实 Partner Center 身份，认证后由 Microsoft 重新签名。

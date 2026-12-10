@@ -1,0 +1,64 @@
+name: Build all platforms and publish continuous preview
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: continuous-preview-release
+  cancel-in-progress: false
+
+jobs:
+  windows:
+    uses: ./.github/workflows/windows-msix.yml
+    with:
+      mode: preview
+
+  macos:
+    uses: ./.github/workflows/macos-packages.yml
+
+  linux:
+    uses: ./.github/workflows/linux-packages.yml
+
+  publish:
+    needs:
+      - windows
+      - macos
+      - linux
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Download all platform artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p release-input
+          gh run download "$GITHUB_RUN_ID" --dir release-input
+
+      - name: Normalize unique asset names and write release notes
+        env:
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: python3 scripts/prepare-release-assets.py release-input release-assets
+
+      - name: Publish the rolling continuous prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_SHA: ${{ github.sha }}
+        run: |
+          tag=continuous
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release edit "$tag" --target "$GITHUB_SHA" --prerelease --title "OpsDeck continuous preview (${GITHUB_SHA:0:7})" --notes-file release-assets/RELEASE_NOTES.md
+            git push -f origin "$tag"
+          else
+            gh release create "$tag" --target "$GITHUB_SHA" --prerelease --title "OpsDeck continuous preview (${GITHUB_SHA:0:7})" --notes-file release-assets/RELEASE_NOTES.md
+          fi
+          gh release upload "$tag" release-assets/* --clobber

@@ -1,0 +1,24 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "opsdeck-web",
+  "main": "worker/entry.mjs",
+  "compatibility_date": "2026-12-10",
+  "workers_dev": false,
+  "preview_urls": false,
+  "cache": { "enabled": true },
+  "assets": {
+    "directory": "dist/client",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api", "/api/*", "/downloads", "/downloads/*"]
+  },
+  "r2_buckets": [
+    { "binding": "RELEASE_BUCKET", "bucket_name": "opsdeck-releases" }
+  ],
+  "routes": [
+    { "pattern": "opsdeck.flyfish.group", "custom_domain": true, "zone_name": "flyfish.group" }
+  ],
+  "vars": {
+    "OPSDECK_SITE_REPOSITORY": "flyfish-dev/opsdeck"
+  }
+}

@@ -1,0 +1,139 @@
+name: Mirror verified releases for the OpsDeck website
+
+on:
+  workflow_run:
+    # Website success guarantees the private bucket/binding exist before the
+    # first mirror. Full native releases trigger that website workflow first.
+    workflows: [Build and deploy the OpsDeck website]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Exact published tag; blank selects newest release per channel
+        type: string
+        required: false
+  schedule:
+    - cron: '23 */6 * * *'
+  pull_request:
+    paths:
+      - website/worker/**
+      - website/scripts/**
+      - .github/workflows/website-release-sync.yml
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Verify edge HTTP behavior and conditional mirror publishing
+        run: |
+          node --test website/worker/*.test.mjs
+          python -m unittest discover -s website/scripts/tests -v
+      - name: Install the locked local Worker runtime
+        run: npm ci --prefix website
+      - name: Exercise actual workerd and R2 bindings without network storage
+        run: node website/worker/runtime-acceptance.mjs
+
+  mirror:
+    needs: validate
+    if: >-
+      github.repository == 'flyfish-dev/opsdeck' &&
+      vars.OPSDECK_RELEASE_MIRROR_ENABLED != 'false' &&
+      github.event_name != 'pull_request' &&
+      (github.event_name == 'workflow_run' || github.ref == 'refs/heads/main') &&
+      (github.event_name != 'workflow_run' ||
+        (github.event.workflow_run.conclusion == 'success' &&
+         github.event.workflow_run.head_repository.full_name == 'flyfish-dev/opsdeck' &&
+         github.event.workflow_run.head_branch == 'main' &&
+         (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch' || github.event.workflow_run.event == 'workflow_run')))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    concurrency:
+      group: opsdeck-website-release-mirror
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      actions: read
+      attestations: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || secrets.CLOUDFLARE_ACCOUNT_ID }}
+      OPSDECK_RELEASE_BUCKET: ${{ vars.OPSDECK_RELEASE_BUCKET }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_API_TOKEN_ID: ${{ vars.CLOUDFLARE_API_TOKEN_ID }}
+      OPSDECK_R2_API_TOKEN: ${{ secrets.OPSDECK_R2_API_TOKEN }}
+      OPSDECK_R2_API_TOKEN_ID: ${{ vars.OPSDECK_R2_API_TOKEN_ID }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_SESSION_TOKEN: ${{ secrets.R2_SESSION_TOKEN }}
+      REQUESTED_TAG: ${{ inputs.tag }}
+    steps:
+      # Always execute trusted writer code on main, never a downloaded artifact
+      # or a ref supplied through workflow_dispatch. Source identity is passed
+      # separately and independently verified through the GitHub API.
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Install the pinned S3 writer SDK
+        run: python -m pip install -r website/scripts/requirements-release-sync.txt
+      - name: Verify, mirror, read back, then advance latest
+        shell: bash
+        run: |
+          args=()
+          if [[ -n "$REQUESTED_TAG" ]]; then
+            args+=(--tag "$REQUESTED_TAG")
+          fi
+          python website/scripts/sync-release.py "${args[@]}" > "$RUNNER_TEMP/opsdeck-mirror-result.json"
+          cat "$RUNNER_TEMP/opsdeck-mirror-result.json"
+      - name: Verify all 28 public files for every mirrored tag and require a real edge HIT
+        env:
+          MIRROR_RESULT: ${{ runner.temp }}/opsdeck-mirror-result.json
+          ACCEPTANCE_RESULT: ${{ runner.temp }}/opsdeck-download-acceptance.json
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFile, writeFile, appendFile } from 'node:fs/promises';
+          import { verifyDownloadSite } from './website/scripts/check-downloads.mjs';
+          const mirrors = JSON.parse(await readFile(process.env.MIRROR_RESULT, 'utf8')).verifiedMirrors;
+          if (!Array.isArray(mirrors) || !mirrors.length) throw new Error('No completed mirror to verify');
+          const results = [];
+          for (const mirror of mirrors) {
+            const result = await verifyDownloadSite('https://opsdeck.flyfish.group', { tag: mirror.tag, all: true });
+            if (result.sourceCommit !== mirror.sourceCommit) throw new Error('Public source SHA differs from mirror receipt');
+            results.push(result);
+          }
+          const output = JSON.stringify({ verifiedDownloads: results }, null, 2) + '\n';
+          await writeFile(process.env.ACCEPTANCE_RESULT, output);
+          console.log(output);
+          await appendFile(process.env.GITHUB_STEP_SUMMARY, '\n## Public download and cache acceptance\n\n' +
+            results.map(result => `- ${result.tag}: all ${result.verifiedAssets} files hashed; actual cache ${result.cacheEvidence.cacheStatus}; Ray ${result.cacheEvidence.cloudflareRay}.\n`).join(''));
+          NODE
+      - name: Retain verified mirror and public-cache receipts
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: opsdeck-release-mirror-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/opsdeck-mirror-result.json
+            ${{ runner.temp }}/opsdeck-download-acceptance.json
+          if-no-files-found: warn
+          retention-days: 30

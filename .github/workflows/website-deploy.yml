@@ -1,0 +1,112 @@
+name: Build and deploy the OpsDeck website
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - website/**
+      - scripts/release_assets.py
+      - scripts/publish-release.py
+      - .github/workflows/website-deploy.yml
+  workflow_dispatch:
+    inputs:
+      fallback_tag:
+        description: Exact verified public fallback tag; blank uses latest preview
+        type: string
+        required: false
+  # Releases created with GITHUB_TOKEN do not trigger a new release workflow.
+  # Follow the successful complete release run instead.
+  workflow_run:
+    workflows: [Build and verify complete OpsDeck release]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: opsdeck-production-website
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: >-
+      github.repository == 'flyfish-dev/opsdeck' &&
+      (github.event_name == 'workflow_run' || github.ref == 'refs/heads/main') &&
+      (github.event_name != 'workflow_run' ||
+        (github.event.workflow_run.conclusion == 'success' &&
+         github.event.workflow_run.head_repository.full_name == 'flyfish-dev/opsdeck' &&
+         github.event.workflow_run.head_branch == 'main' &&
+         (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch')))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      actions: read
+      attestations: read
+    env:
+      RELEASE_INPUT_DIR: ${{ runner.temp }}/opsdeck-website-release-input
+      DEPLOY_DIR: ${{ runner.temp }}/opsdeck-website-deployment
+    steps:
+      # Deploy trusted current main, not code or artifacts from the release run.
+      # The actual checked-out source SHA is recorded in the retained plan.
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Install the locked website dependencies
+        run: npm ci --prefix website
+      - name: Verify website, release HTTP behavior, and deployment ownership guards
+        run: |
+          npm test --prefix website
+          python -m unittest discover -s website/scripts/tests -v
+          node website/worker/runtime-acceptance.mjs
+      - name: Prepare a verified public-release fallback without R2 credentials
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REQUESTED_TAG: ${{ inputs.fallback_tag }}
+        shell: bash
+        run: |
+          args=(--prepare-only --assets-dir "$RELEASE_INPUT_DIR" --catalog-output website/public/releases/fallback.json)
+          if [[ -n "$REQUESTED_TAG" ]]; then
+            args+=(--tag "$REQUESTED_TAG")
+          else
+            args+=(--channel preview)
+          fi
+          python website/scripts/sync-release.py "${args[@]}"
+      - name: Build website and the protected Sites adapter
+        run: npm run build --prefix website
+      - name: Prepare source-bound deployment files and dry-run the Worker
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || secrets.CLOUDFLARE_ACCOUNT_ID }}
+          OPSDECK_RELEASE_BUCKET: ${{ vars.OPSDECK_RELEASE_BUCKET }}
+        run: python website/scripts/deploy-cloudflare.py --output "$DEPLOY_DIR"
+      - name: Retain exact deployment files before any Cloudflare mutation
+        uses: actions/upload-artifact@v7
+        with:
+          name: opsdeck-website-deployment-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.DEPLOY_DIR }}/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 30
+      - name: Deploy the reviewed target without overriding another domain or DNS origin
+        id: cloudflare
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          OPSDECK_RELEASE_BUCKET: ${{ vars.OPSDECK_RELEASE_BUCKET }}
+        run: python website/scripts/deploy-cloudflare.py --output "$DEPLOY_DIR" --deploy
+      - name: Retain deployment outcome, including configuration or ownership failures
+        if: always() && steps.cloudflare.outcome != 'skipped'
+        uses: actions/upload-artifact@v7
+        with:
+          name: opsdeck-website-deployment-result-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.DEPLOY_DIR }}/DEPLOYMENT_RESULT.json
+          if-no-files-found: warn
+          retention-days: 30

@@ -44,10 +44,14 @@ jobs:
       contents: read
       actions: read
       attestations: read
-    env:
-      RELEASE_INPUT_DIR: ${{ runner.temp }}/opsdeck-website-release-input
-      DEPLOY_DIR: ${{ runner.temp }}/opsdeck-website-deployment
     steps:
+      # runner is unavailable in jobs.<job_id>.env. Resolve these paths only
+      # after the job reaches its runner, then share them with later steps.
+      - name: Prepare runner temporary paths
+        shell: bash
+        run: |
+          printf 'RELEASE_INPUT_DIR=%s/opsdeck-website-release-input\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
+          printf 'DEPLOY_DIR=%s/opsdeck-website-deployment\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
       # Deploy trusted current main, not code or artifacts from the release run.
       # The actual checked-out source SHA is recorded in the retained plan.
       - uses: actions/checkout@v7

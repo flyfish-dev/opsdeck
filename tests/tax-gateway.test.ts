@@ -72,13 +72,25 @@ function confirmation(job: { formHash: string }, book: PlatformState) { return {
 function mockProvider() {
   const calls: { operation: string; payload: any }[] = [];
   const control = { prepaidMinor: 0, feedback: 'processing', payment: 'unpaid', submitError: null as Error | null,
+    authenticationError: null as Error | null, queryError: null as Error | null,
+    enterpriseData: { nsxxDto: { nsrsbh: TAXPAYER_ID, nsrmc: NAME } } as any,
+    versionData: { businessStatus: 3, code: '2000', serviceCode: 'vat-version-upgrade', aggOrgId: CONFIG.tenantId, taskId: 'TEST-VERSION-TASK', result: { isNewVat: 'Y', upgradeDate: '2026-09' } } as any,
+    certificateData: { yjns: [{ ...PERSON, jkzt: '0', jksbyy: '成功', wszmlb: [Buffer.from('%PDF-1.7\n% SYNTHETIC INTEGRATION FIXTURE\n%%EOF\n').toString('base64')] }], ndhj: [] } as any,
     declarationData: { yjnslb: [], ndhjlb: [] } as any,
     submitted: null as any, onSubmit: null as (() => Promise<void>) | null };
   const accepted = (data: unknown) => ({ code: '2000', success: true, reqId: 'TEST-PROVIDER-REQ', data });
   return { calls, control, count: (operation: string) => calls.filter(call => call.operation === operation).length,
-    provider: { async request(operation: string, payload: any) {
+    provider: { async authenticate() {
+      calls.push({ operation: 'oauth', payload: {} });
+      if (control.authenticationError) throw control.authenticationError;
+      return { authenticated: true, expiresAt: '2026-12-09T05:00:00.000Z', requestId: 'TEST-OAUTH-REQUEST' };
+    }, async request(operation: string, payload: any) {
       calls.push({ operation, payload: structuredClone(payload) });
-      assert.equal(payload.aggOrgId, CONFIG.tenantId); assert.equal(payload.accountId, CONFIG.accountId);
+      assert.equal(payload.aggOrgId, CONFIG.tenantId);
+      if (operation === 'orgQuery') { assert.deepEqual(payload, { aggOrgId: CONFIG.tenantId }); return accepted(control.enterpriseData); }
+      if (operation === 'vatVersionStart') { assert.deepEqual(payload, { aggOrgId: CONFIG.tenantId }); return accepted({ aggOrgId: CONFIG.tenantId, taskId: 'TEST-VERSION-TASK' }); }
+      if (operation === 'vatVersionGet') { assert.deepEqual(payload, { aggOrgId: CONFIG.tenantId, taskId: 'TEST-VERSION-TASK' }); return accepted(control.versionData); }
+      assert.equal(payload.accountId, CONFIG.accountId);
       if (operation === 'pitIdentity') return accepted({ zsfs: '查账征收', kyrq: '20250101', nsqx: '月', tzzxxlb: [{ ...PERSON }] });
       if (operation === 'pitPrepayment') {
         assert.equal(payload.bbmc, '1');
@@ -95,6 +107,7 @@ function mockProvider() {
         return accepted({ taskId: TASK_ID });
       }
       if (operation === 'pitFeedback') {
+        if (control.queryError) throw control.queryError;
         assert.equal(payload.taskId, TASK_ID);
         if (control.feedback === 'processing') return accepted({ result: { taskId: TASK_ID, taskStatus: '1', code: '2000', sbqklb: [] } });
         const noPayment = control.feedback === 'no_payment', claimedPaid = control.feedback === 'paid';
@@ -107,6 +120,10 @@ function mockProvider() {
         assert.equal(payload.skssqq, '20260101'); assert.equal(payload.skssqz, '20261130'); assert.equal(payload.bbmc, '1');
         return accepted([{ ...PERSON, sbzt: control.payment === 'paid' ? '7' : '6', jkzt: 0,
           kkfhlb: control.payment === 'paid' ? [{ kkfhDm: '000', sjse: control.submitted.yjns.yjnssb.tzzxxlb[0].ybtse }] : [] }]);
+      }
+      if (operation === 'pitTaxCertificate') {
+        assert.deepEqual(payload, { aggOrgId: CONFIG.tenantId, accountId: CONFIG.accountId, skssqq: '20260101', skssqz: '20261130' });
+        return accepted(control.certificateData);
       }
       assert.fail(`unexpected or unsafe provider operation: ${operation}`);
     } } };
@@ -414,6 +431,197 @@ test('missing configuration, disabled submissions, demo ledgers and changed envi
   await assert.rejects(h.service.refresh(job.id), { code: 'JOB_BINDING_CHANGED' });
   await assert.rejects(h.service.submit(job.id, confirmation(job, h.book)), { code: 'JOB_BINDING_CHANGED' });
   assert.equal(h.count('pitSubmit'), 0); assert.equal((await h.service.listJobs()).length, 1, 'history remains readable');
+});
+
+test('configuration diagnostics work without credentials and never invoke a provider or create a task', async t => {
+  const h = await harness(t, { config: { appKey: '', appSecret: '', accountId: '', authorizationReference: '', submissionEnabled: false } });
+  const report = await h.service.diagnose({ mode: 'configuration' });
+  assert.equal(report.mode, 'configuration'); assert.equal(report.readOnly, true); assert.equal(report.ready, false);
+  for (const id of ['credentials', 'authorization', 'account_pit_business_a', 'submission_switch']) assert.equal(report.checks.find((c: any) => c.id === id).status, 'blocked');
+  assert.equal(h.calls.length, 0); assert.deepEqual(await h.service.listJobs(), []);
+  assert.equal(h.service.status().authorizationValid, false);
+  assert.equal(h.service.status().capabilities.find((c: any) => c.taxKind === 'pit_business_a').submit, false);
+  const connection = await h.service.diagnose({ mode: 'connection' });
+  assert.equal(connection.checks.find((c: any) => c.id === 'oauth').status, 'not_checked');
+  assert.equal(h.calls.length, 0);
+});
+
+test('the closed submission switch still permits supported preparation and review, but never sends a declaration', async t => {
+  const h = await harness(t, { config: { submissionEnabled: false } });
+  assert.equal(h.service.status().capabilities.find((c: any) => c.taxKind === 'pit_business_a').submit, true);
+  assert.equal(h.service.status().submissionEnabled, false);
+  const job = await ready(h);
+  assert.equal(job.status, 'reviewed');
+  await assert.rejects(h.service.submit(job.id, confirmation(job, h.book)), { code: 'SUBMISSION_DISABLED' });
+  assert.equal(h.count('pitSubmit'), 0);
+});
+
+test('connection-only diagnostics authenticate the application without implying subject authorization', async t => {
+  const h = await harness(t, { config: { authorizationReference: '', submissionEnabled: false } });
+  const report = await h.service.diagnose({ mode: 'connection' });
+  assert.equal(report.ready, true); assert.equal(report.readOnly, true);
+  assert.deepEqual(h.calls.map(c => c.operation), ['oauth']);
+  assert.equal(h.service.status().connectionStatus, 'verified'); assert.equal(h.service.status().subjectStatus, 'not_checked');
+  assert.equal(h.service.status().diagnosticsCurrent, true);
+  assert.equal(h.service.status().submissionEnabled, false);
+  for (const sensitive of [CONFIG.appKey, CONFIG.appSecret, CONFIG.authorizationReference]) assert.ok(!JSON.stringify(report).includes(sensitive));
+  h.clock.value = new Date(+h.clock.value + 5 * 60_000 + 1);
+  assert.equal(h.service.status().connectionStatus, 'not_checked', 'old connectivity must not stay green indefinitely');
+  assert.equal(h.service.status().diagnosticsCurrent, false);
+});
+
+test('subject diagnostics enforce authorization, ledger binding and supported sandbox product before any remote call', async t => {
+  const h = await harness(t, { config: { authorizationExpiresAt: '2026-12-08' } });
+  const input = { mode: 'subject', taxKind: 'pit_business_a', book: h.book, filingId: h.book.filings.at(-1)!.id };
+  const expired = await h.service.diagnose(input);
+  assert.equal(expired.ready, false); assert.equal(expired.checks.at(-1).code, 'AUTHORIZATION_INVALID'); assert.equal(h.calls.length, 0);
+  await assert.rejects(h.service.prepare(preparation(h.book)), { code: 'AUTHORIZATION_INVALID' });
+  h.config.authorizationExpiresAt = CONFIG.authorizationExpiresAt;
+  const mismatch = structuredClone(h.book); mismatch.profile.creditCode = '111111111111111111';
+  const denied = await h.service.diagnose({ ...input, book: mismatch });
+  assert.equal(denied.checks.at(-1).id, 'book_binding'); assert.equal(denied.checks.at(-1).status, 'blocked'); assert.equal(h.calls.length, 0);
+  const sandbox = await harness(t, { config: { environment: 'sandbox', baseUrl: 'https://sandbox-api.qixiangyun.com' } });
+  const vat = await sandbox.service.diagnose({ ...input, taxKind: 'vat_small', book: sandbox.book });
+  assert.equal(vat.ready, false); assert.equal(sandbox.calls.length, 0);
+});
+
+test('PIT diagnostics verify investor and prepayments but never claim a remotely verified enterprise tax number', async t => {
+  const h = await harness(t, { config: { environment: 'sandbox', baseUrl: 'https://sandbox-api.qixiangyun.com', submissionEnabled: false } });
+  const report = await h.service.diagnose({ mode: 'subject', taxKind: 'pit_business_a', book: h.book, filingId: h.book.filings.at(-1)!.id });
+  assert.deepEqual(h.calls.map(c => c.operation), ['oauth', 'pitIdentity', 'pitPrepayment']);
+  assert.equal(report.environment, 'sandbox'); assert.equal(report.ready, false);
+  assert.equal(report.checks.find((c: any) => c.id === 'investor').status, 'passed');
+  assert.equal(report.checks.find((c: any) => c.id === 'taxpayer_remote').status, 'not_checked');
+  assert.equal(h.service.status().subjectStatus, 'partial'); assert.equal(h.service.status().submissionEnabled, false);
+  assert.deepEqual(await h.service.listJobs(), []);
+  assert.ok(!JSON.stringify(report).includes(PERSON.zzhm), 'diagnostic summaries must not echo identity document numbers');
+});
+
+test('enterprise subject diagnostics match exact collected taxpayer fields and do not accept a generic success envelope', async t => {
+  const h = await harness(t, { config: { enabledTaxKinds: ['vat_small'] } });
+  const input = { mode: 'subject', taxKind: 'vat_small', book: h.book, filingId: h.book.filings.at(-1)!.id };
+  const verified = await h.service.diagnose(input);
+  assert.equal(verified.checks.find((c: any) => c.id === 'taxpayer_remote').status, 'passed');
+  assert.deepEqual(h.calls.map(c => c.operation), ['oauth', 'orgQuery', 'vatVersionStart', 'vatVersionGet']);
+  assert.equal(verified.checks.find((c: any) => c.id === 'vat_form_version').code, 'VAT_NEW_FORM_UNSUPPORTED');
+  assert.equal(verified.ready, false); assert.equal(h.service.status().capabilities.find((c: any) => c.taxKind === 'vat_small').submit, false);
+  for (const data of [{}, { nsxxDto: { nsrsbh: 'DIFFERENT', nsrmc: NAME } }, { nsxxDto: { nsrsbh: TAXPAYER_ID, nsrmc: '另一主体' } }]) {
+    h.control.enterpriseData = data;
+    const report = await h.service.diagnose(input);
+    assert.equal(report.ready, false); assert.equal(report.checks.at(-1).status, 'failed');
+  }
+  assert.deepEqual(await h.service.listJobs(), []); assert.equal(h.count('vatSubmit'), 0);
+});
+
+test('VAT version checks retain the same read-only task and block upgraded or unknown forms before initialization', async t => {
+  const h = await harness(t, { config: { enabledTaxKinds: ['vat_small'] } });
+  const input = { mode: 'subject', taxKind: 'vat_small', book: h.book, filingId: h.book.filings.at(-1)!.id };
+  h.control.versionData.businessStatus = 1;
+  assert.equal((await h.service.diagnose(input)).checks.at(-1).code, 'VAT_VERSION_PENDING');
+  h.control.versionData.businessStatus = 3;
+  assert.equal((await h.service.diagnose(input)).checks.at(-1).code, 'VAT_NEW_FORM_UNSUPPORTED');
+  assert.equal(h.count('vatVersionStart'), 1); assert.equal(h.count('vatVersionGet'), 2);
+  await assert.rejects(h.service.prepare({ ...preparation(h.book), taxKind: 'vat_small', providerPayload: {} }), { code: 'VAT_NEW_FORM_UNSUPPORTED' });
+  h.control.versionData.result.isNewVat = 'N';
+  await assert.rejects(h.service.prepare({ ...preparation(h.book), taxKind: 'vat_small', providerPayload: {} }), { code: 'VAT_VERSION_UNKNOWN' });
+  h.control.versionData.taskId = 'DIFFERENT';
+  assert.equal((await h.service.diagnose(input)).checks.at(-1).code, 'VAT_VERSION_BINDING');
+  assert.equal(h.count('vatSubmit'), 0); assert.equal(h.count('vatInitStart'), 0); assert.deepEqual(await h.service.listJobs(), []);
+});
+
+test('task provider access binds application and product account while permitting a secret rotation', async t => {
+  const h = await harness(t), job = await ready(h);
+  assert.match(job.snapshot.connectionBinding, /^[0-9a-f]{64}$/);
+  assert.ok(!JSON.stringify(job).includes(CONFIG.appKey));
+  for (const key of ['appKey', 'accountId'] as const) {
+    h.config[key] = `${CONFIG[key]}-OTHER`;
+    await assert.rejects(h.service.submit(job.id, confirmation(job, h.book)), { code: 'JOB_BINDING_CHANGED' });
+    assert.equal(h.count('pitSubmit'), 0);
+    h.config[key] = CONFIG[key];
+  }
+  h.config.appSecret = 'ROTATED-TEST-SECRET';
+  const sent = await h.service.submit(job.id, confirmation(job, h.book)); assert.equal(sent.status, 'processing');
+  const queries = h.count('pitFeedback'); h.config.appKey = 'OTHER-TEST-APPLICATION';
+  await assert.rejects(h.service.refresh(job.id), { code: 'JOB_BINDING_CHANGED' }); assert.equal(h.count('pitFeedback'), queries);
+  assert.equal((await h.service.evidence(job.id)).job.id, job.id, 'history and evidence remain accessible');
+  await assert.rejects(h.service.prepare(preparation(h.book)), { code: 'DUPLICATE_SUBMISSION' }, 'changing application cannot release the tax-period lock');
+});
+
+test('legacy unbound tasks remain readable but cannot reuse current credentials for provider requests', async t => {
+  const h = await harness(t), job = await ready(h);
+  await h.service.submit(job.id, confirmation(job, h.book));
+  await h.store.transact((state: any) => { delete state.jobs[0].snapshot.connectionBinding; });
+  const queries = h.count('pitFeedback');
+  await assert.rejects(h.service.refresh(job.id), { code: 'JOB_CONNECTION_UNVERIFIED' });
+  assert.equal(h.count('pitFeedback'), queries); assert.equal((await h.service.evidence(job.id)).job.id, job.id);
+});
+
+test('query errors preserve state and structured redacted code/request evidence; unknown writes stay non-retryable', async t => {
+  const h = await harness(t), job = await ready(h);
+  await h.service.submit(job.id, confirmation(job, h.book));
+  h.control.queryError = new ProviderError(`暂时不可用 ${CONFIG.appSecret}`, { code: 'QXY_505070', requestId: 'TEST-ERROR-REQUEST' });
+  const result = await h.service.refresh(job.id);
+  assert.equal(result.status, 'processing'); assert.equal(result.snapshot.lastProviderError.code, 'QXY_505070');
+  assert.equal(result.snapshot.lastProviderError.category, 'product_access'); assert.equal(result.snapshot.lastProviderError.requestId, 'TEST-ERROR-REQUEST');
+  assert.equal(result.events.at(-1).details.providerError.code, 'QXY_505070'); assert.ok(!JSON.stringify(result).includes(CONFIG.appSecret));
+  const uncertain = await harness(t), pending = await ready(uncertain);
+  uncertain.control.submitError = new ProviderError('timeout', { code: 'QXY_504001', requestId: 'TEST-TIMEOUT-REQUEST', outcome: 'unknown' });
+  const unknown = await uncertain.service.submit(pending.id, confirmation(pending, uncertain.book));
+  assert.equal(unknown.status, 'unknown'); assert.equal(unknown.snapshot.lastProviderError.retryable, false);
+  assert.equal(unknown.events.at(-1).requestId, 'TEST-TIMEOUT-REQUEST'); assert.equal(uncertain.count('pitSubmit'), 1);
+  await uncertain.service.submit(pending.id, confirmation(pending, uncertain.book)); assert.equal(uncertain.count('pitSubmit'), 1);
+});
+
+test('HTTP diagnostics require the existing same-origin and session protections even without credentials', async t => {
+  const h = await harness(t, { http: true, config: { appSecret: '' } });
+  const absent = await http(h, '/api/tax/diagnostics', { method: 'POST', body: { mode: 'configuration' } });
+  assert.equal(absent.body.error.code, 'SESSION_EXPIRED');
+  const session = await http(h, '/api/tax/session');
+  const checked = await http(h, '/api/tax/diagnostics', { method: 'POST', csrf: session.body.csrfToken, body: { mode: 'configuration' } });
+  assert.equal(checked.status, 200); assert.equal(checked.body.ready, false); assert.equal(checked.body.readOnly, true);
+  const foreign = await http(h, '/api/tax/diagnostics', { method: 'POST', csrf: session.body.csrfToken, body: { mode: 'connection' }, headers: { origin: 'https://other.invalid' } });
+  assert.equal(foreign.body.error.code, 'CROSS_ORIGIN'); assert.equal(h.calls.length, 0);
+});
+
+test('verified positive PIT payment can retrieve, deduplicate, archive and download provider PDFs without changing tax facts', async t => {
+  const h = await harness(t, { book: reviewedBook(30_000_000), http: true }), job = await ready(h);
+  h.control.certificateData.ndhj = [{ ...PERSON, jkzt: '1', jksbyy: '请先进行申报缴款，才能开具完税证明', wszmlb: [] }];
+  await h.service.submit(job.id, confirmation(job, h.book));
+  h.control.feedback = 'paid'; h.control.payment = 'paid';
+  const paid = await h.service.refresh(job.id); assert.equal(paid.status, 'paid'); assert.ok(paid.payment.paidMinor > 0);
+  const session = await http(h, '/api/tax/session');
+  const fetched = await http(h, `/api/tax/jobs/${job.id}/tax-certificates`, { method: 'POST', csrf: session.body.csrfToken });
+  assert.equal(fetched.status, 200); assert.equal(fetched.body.status, 'paid');
+  assert.deepEqual(fetched.body.payment, paid.payment); assert.deepEqual(fetched.body.feedback, paid.feedback);
+  assert.equal(fetched.body.events.at(-1).details.ignoredResults[0].code, 'ANNUAL_UNPAID_NO_CERTIFICATE');
+  const certificate = fetched.body.receipts.find((r: any) => r.kind === 'tax_certificate');
+  assert.equal(certificate.source, 'provider'); assert.equal(certificate.data.periodVerification, 'request_context_only');
+  assert.deepEqual(certificate.data.requestedPeriod, { startDate: '2026-01-01', endDate: '2026-11-30' });
+  const retrieved = await http(h, `/api/tax/jobs/${job.id}/tax-certificates/${certificate.id}`);
+  assert.equal(retrieved.status, 200); assert.equal(retrieved.body.base64, h.control.certificateData.yjns[0].wszmlb[0]);
+  assert.equal(createHash('sha256').update(Buffer.from(retrieved.body.base64, 'base64')).digest('hex'), retrieved.body.sha256);
+  const repeated = await h.service.fetchTaxCertificates(job.id);
+  assert.equal(repeated.receipts.filter((r: any) => r.kind === 'tax_certificate').length, 1);
+  await h.service.archive(job.id);
+  assert.equal((await h.service.fetchTaxCertificates(job.id)).status, 'archived');
+  assert.equal(h.count('pitSubmit'), 1); assert.equal(h.count('pitTaxCertificate'), 3);
+  assert.equal(h.calls.some(c => ['pitPayment', 'vatPayment', 'thirdAgreementPayment', 'withholdingVoucher', 'pitCorrect', 'pitAbandoned'].includes(c.operation)), false);
+  await assert.rejects(h.service.taxCertificateFile(job.id, 'unrelated-file'), { code: 'CERTIFICATE_NOT_FOUND' });
+});
+
+test('certificates reject unpaid, sandbox, wrong-investor and unbound access without manufacturing a receipt', async t => {
+  const h = await harness(t, { book: reviewedBook(30_000_000) }), job = await ready(h);
+  await h.service.submit(job.id, confirmation(job, h.book));
+  await assert.rejects(h.service.fetchTaxCertificates(job.id), { code: 'CERTIFICATE_NOT_PAID' }); assert.equal(h.count('pitTaxCertificate'), 0);
+  h.control.feedback = 'paid'; h.control.payment = 'paid'; await h.service.refresh(job.id);
+  h.control.certificateData.yjns[0].zzhm = 'ANOTHER-INVESTOR';
+  await assert.rejects(h.service.fetchTaxCertificates(job.id), { code: 'CERTIFICATE_INVESTOR_MISMATCH' });
+  assert.equal((await h.service.getJob(job.id)).receipts.some((r: any) => r.kind === 'tax_certificate'), false);
+  const count = h.count('pitTaxCertificate'); h.config.accountId = 'ANOTHER-ACCOUNT';
+  await assert.rejects(h.service.fetchTaxCertificates(job.id), { code: 'JOB_BINDING_CHANGED' }); assert.equal(h.count('pitTaxCertificate'), count);
+  const sandbox = await harness(t, { book: reviewedBook(30_000_000), config: { environment: 'sandbox', baseUrl: 'https://sandbox-api.qixiangyun.com' } }), testJob = await ready(sandbox);
+  await sandbox.service.submit(testJob.id, confirmation(testJob, sandbox.book)); sandbox.control.feedback = 'paid'; sandbox.control.payment = 'paid'; await sandbox.service.refresh(testJob.id);
+  await assert.rejects(sandbox.service.fetchTaxCertificates(testJob.id), { code: 'CERTIFICATE_SCOPE' }); assert.equal(sandbox.count('pitTaxCertificate'), 0);
 });
 
 test('loopback HTTP completes prepare/review/submit/refresh/archive using a fresh CSRF session', async t => {

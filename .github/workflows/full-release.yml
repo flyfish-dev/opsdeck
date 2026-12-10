@@ -2,6 +2,12 @@ name: Build and verify complete OpsDeck release
 on:
   push:
     branches: [main]
+    # Public-site and documentation edits do not change a desktop application.
+    # The website has its own validation, release-mirror and deploy workflows.
+    paths-ignore:
+      - 'website/**'
+      - 'docs/**'
+      - '.github/workflows/website-*.yml'
   workflow_dispatch:
     inputs:
       channel:

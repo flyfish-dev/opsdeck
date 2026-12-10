@@ -1,11 +1,13 @@
 import { randomBytes } from 'node:crypto';
 import { readFile, stat } from 'node:fs/promises';
-import { readTaxConfig, publicStatus, assertConfigured, TAX_KINDS } from './config.mjs';
-import { createQixiangyunClient, redactProviderData } from './qixiangyun.mjs';
+import { readTaxConfig, publicStatus, configurationChecks, assertConfigured, TAX_KINDS, DOCS_DATE } from './config.mjs';
+import { createQixiangyunClient } from './qixiangyun.mjs';
 import { openTaxStore } from './store.mjs';
-import { createJob, transitionJob, assertNoDuplicateSubmission, hashJson } from './workflow.mjs';
+import { createJob, transitionJob, assertNoDuplicateSubmission, hashJson, taxCertificateContext } from './workflow.mjs';
 import { gate, bookContext, assertCurrentBook, validatePitIdentity, validatePitPayload, fillPitTemplate, validateVatPayload, pitRange, amount, chinaDate } from './forms.mjs';
 import { parsePitFeedback, parsePitPayment, parseVatFeedback, taskIdFromAcceptance } from './feedback.mjs';
+import { connectionBinding, safeGatewayError, DIAGNOSTIC_LIMITATIONS } from './diagnostics.mjs';
+import { parseVatVersion } from './vat-version.mjs';
 
 const LABELS = { vat_small: '增值税及附加（小规模）', pit_business_a: '经营所得 A 表预缴', pit_business_b: '经营所得 B 表年度汇算', pit_business_c: '经营所得 C 表多处经营汇总', stamp: '印花税', financial_statements: '财务报表报送' };
 const finished = new Set(['succeeded', 'payment_due', 'paid', 'archived']);
@@ -19,13 +21,22 @@ function parseDocument(value) {
 export async function createTaxGateway({ config = readTaxConfig(), provider = createQixiangyunClient(config), store: suppliedStore, now = () => new Date() } = {}) {
   const store = suppliedStore || await openTaxStore({ directory: config.dataDirectory });
   const sessionToken = randomBytes(32).toString('hex');
-  const flights = new Map(), initializations = new Map(), taxLists = new Map();
+  let lastDiagnostics = null, lastDiagnosticsBinding = '';
+  const diagnosticBinding = () => hashJson({ environment: config.environment, baseUrl: config.baseUrl, appKey: config.appKey, appSecret: config.appSecret,
+    tenantId: config.tenantId, accountId: config.accountId, orgId: config.orgId, taxpayerId: config.taxpayerId, taxpayerName: config.taxpayerName,
+    authorizationReference: config.authorizationReference, authorizationExpiresAt: config.authorizationExpiresAt, enabledTaxKinds: config.enabledTaxKinds });
+  const flights = new Map(), initializations = new Map(), taxLists = new Map(), vatVersions = new Map();
   async function single(key, fn) {
     if (flights.has(key)) return flights.get(key);
     const task = Promise.resolve().then(fn); flights.set(key, task);
     try { return await task; } finally { flights.delete(key); }
   }
   function inConfig(job) { return job.environment === config.environment && job.tenantId === config.tenantId && job.taxpayerId === config.taxpayerId; }
+  function assertConnection(job) {
+    gate(job.snapshot.connectionBinding, 'JOB_CONNECTION_UNVERIFIED', '历史任务没有保存应用与产品账户绑定，不能使用当前凭证继续发送或查询。请保留原任务，由服务商核实并登记官方结果；未提交草稿可关闭后重新准备。');
+    gate(job.snapshot.connectionBinding === connectionBinding(config, job.taxKind), 'JOB_BINDING_CHANGED', '应用 AppKey 或该税种的账户绑定已改变。请恢复原应用、accountId / orgId 后继续查询；换密钥不允许跨应用复用任务号。');
+  }
+  const failure = (error, operation = 'query') => safeGatewayError(error, config, { operation, at: now().toISOString() });
   async function getJob(id, requireBinding = true) {
     const job = (await store.read()).jobs.find(x => x.id === id);
     gate(job, 'JOB_NOT_FOUND', '申报任务不存在。');
@@ -42,6 +53,28 @@ export async function createTaxGateway({ config = readTaxConfig(), provider = cr
   }
   function filingMonth() { const date = chinaDate(now()); return { year: Number(date.slice(0, 4)), period: Number(date.slice(5, 7)) }; }
   const providerIdentity = context => ({ aggOrgId: config.tenantId, accountId: config.accountId, ...pitRange(context) });
+  async function enterpriseIdentity() {
+    const raw = await provider.request('orgQuery', { aggOrgId: config.tenantId });
+    const identity = raw.data?.nsxxDto;
+    gate(typeof identity?.nsrsbh === 'string' && typeof identity?.nsrmc === 'string', 'SUBJECT_IDENTITY_MISSING', '服务商最近采集的企业资料缺少完整税号或名称；先由服务商核实本主体底档。');
+    gate(identity.nsrsbh.trim().toUpperCase() === config.taxpayerId && identity.nsrmc.trim() === config.taxpayerName,
+      'SUBJECT_IDENTITY_MISMATCH', '服务商返回企业的税号或名称与本机绑定不一致，停止访问该主体申报。');
+    return raw;
+  }
+  async function vatVersion() {
+    const key = connectionBinding(config, 'vat_small');
+    return single(`vat-version:${key}`, async () => {
+      let cached = vatVersions.get(key);
+      if (!cached || now().getTime() - cached.at > 15 * 60_000) {
+        const started = await provider.request('vatVersionStart', { aggOrgId: config.tenantId });
+        const taskId = taskIdFromAcceptance(started);
+        gate(String(started.data?.aggOrgId) === config.tenantId, 'VAT_VERSION_BINDING', '表版查询受理主体与本机绑定不一致。');
+        cached = { taskId, at: now().getTime() }; vatVersions.set(key, cached);
+      }
+      const raw = await provider.request('vatVersionGet', { aggOrgId: config.tenantId, taskId: cached.taskId });
+      return parseVatVersion(raw, { tenantId: config.tenantId, taskId: cached.taskId });
+    });
+  }
   async function livePit(context) {
     const parameters = providerIdentity(context);
     const identityRaw = await provider.request('pitIdentity', parameters);
@@ -125,7 +158,7 @@ export async function createTaxGateway({ config = readTaxConfig(), provider = cr
     gate(context.calculation.pitPrepaidMinor >= known, 'PREPAYMENT_BELOW_KNOWN_API', '本地累计预缴少于已核实的历史 API 缴款，请同步回执并更新预缴后再申报。');
   }
   async function obligationData() {
-    const month = filingMonth(), key = `${config.environment}:${config.tenantId}:${month.year}-${month.period}`;
+    const month = filingMonth(), key = `${connectionBinding(config, 'vat_small')}:${month.year}-${month.period}`;
     return single(`obligations:${key}`, async () => {
       let cached = taxLists.get(key);
       if (cached?.raw && now().getTime() - cached.at < 120000) return cached.raw;
@@ -145,8 +178,11 @@ export async function createTaxGateway({ config = readTaxConfig(), provider = cr
     return matches[0];
   }
   async function liveVat(context) {
+    const identity = await enterpriseIdentity();
+    const version = await vatVersion();
+    gate(version.status !== 'upgraded', 'VAT_NEW_FORM_UNSUPPORTED', `本主体已于 ${version.upgradeMonth} 升级增值税新表，不能继续使用旧 xgmData 自动申报。历史期间请按税局实际表版核实办理。`);
     const obligations = await obligationData(), item = findVatItem(obligations, context), month = filingMonth();
-    const key = `${config.tenantId}:${context.filing.period}:${item.yzpzzlDm}`;
+    const key = `${connectionBinding(config, 'vat_small')}:${context.filing.period}:${item.yzpzzlDm}`;
     return single(`init:${key}`, async () => {
       let cached = initializations.get(key);
       if (!cached || now().getTime() - cached.at > 10 * 60000) {
@@ -157,20 +193,80 @@ export async function createTaxGateway({ config = readTaxConfig(), provider = cr
       const raw = await provider.request('vatInitGet', { aggOrgId: config.tenantId, ...month, yzpzzlDm: item.yzpzzlDm });
       const data = parseDocument(raw.data?.initData);
       gate(data, 'INITIALIZATION_PENDING', '完整税局初始化表尚未返回，请稍后再次准备。不会自动用零补齐缺失表单。');
-      return { data, raw, item, month, obligations };
+      return { data, raw, item, month, obligations, identity };
+    });
+  }
+  async function diagnose(input = {}) {
+    gate(object(input), 'INVALID_DIAGNOSTIC_INPUT', '诊断参数必须是对象。');
+    gate(Object.keys(input).every(key => ['mode', 'taxKind', 'book', 'filingId'].includes(key)), 'INVALID_DIAGNOSTIC_INPUT', '诊断不接收自定义接口、凭据或申报报文。');
+    gate(input.taxKind === undefined || ['pit_business_a', 'vat_small'].includes(input.taxKind), 'UNSUPPORTED_TAX_KIND', '诊断只支持已实现的经营所得 A 表或小规模增值税。');
+    const mode = input.mode || 'configuration';
+    gate(['configuration', 'connection', 'subject'].includes(mode), 'INVALID_DIAGNOSTIC_MODE', '请选择配置检查、应用连接或主体检查。');
+    return single(`diagnostics:${hashJson(input)}`, async () => {
+      const all = configurationChecks(config, now());
+      const ids = mode === 'connection' ? ['environment', 'credentials'] : mode === 'subject'
+        ? ['environment', 'credentials', 'taxpayer', 'authorization', 'products', `account_${input.taxKind}`] : all.map(check => check.id);
+      const checks = all.filter(check => ids.includes(check.id));
+      const report = { checkedAt: now().toISOString(), mode, environment: config.environment, readOnly: true, ready: false,
+        ...(input.taxKind ? { taxKind: input.taxKind } : {}), checks, limitations: [...DIAGNOSTIC_LIMITATIONS] };
+      const finish = () => {
+        report.ready = checks.length > 0 && checks.every(check => check.status === 'passed');
+        lastDiagnostics = report;
+        lastDiagnosticsBinding = diagnosticBinding();
+        return structuredClone(report);
+      };
+      if (mode === 'configuration') return finish();
+      if (mode === 'subject') {
+        try {
+          gate(['pit_business_a', 'vat_small'].includes(input.taxKind), 'UNSUPPORTED_TAX_KIND', '主体检查只支持已实现的经营所得 A 表或小规模增值税。');
+          assertConfigured(config, input.taxKind, { authorization: true, now: now() });
+        } catch (error) { checks.push({ id: 'product_access', status: 'blocked', ...failure(error, 'diagnose') }); return finish(); }
+      }
+      if (checks.some(check => check.status === 'blocked')) {
+        checks.push({ id: 'oauth', status: 'not_checked', message: '本地必要配置未通过，未向服务商发送请求。' }); return finish();
+      }
+      let context;
+      if (mode === 'subject') {
+        try { context = bookContext(input, config, now()); checks.push({ id: 'book_binding', status: 'passed', message: '当前已复核底稿的主体、期间与网关绑定一致。' }); }
+        catch (error) { checks.push({ id: 'book_binding', status: 'blocked', ...failure(error, 'diagnose') }); return finish(); }
+      }
+      try {
+        gate(typeof provider.authenticate === 'function', 'AUTH_DIAGNOSTIC_UNAVAILABLE', '当前适配器没有独立认证诊断能力。');
+        const result = await provider.authenticate();
+        gate(result?.authenticated === true, 'AUTH_DIAGNOSTIC_UNVERIFIED', '未取得明确的应用认证结果。');
+        checks.push({ id: 'oauth', status: 'passed', message: '应用令牌已取得或仍在有效缓存期内；这不替代企业办税授权。', requestId: failure({ requestId: result.requestId }, 'diagnose').requestId });
+      } catch (error) { checks.push({ id: 'oauth', status: 'failed', ...failure(error, 'diagnose') }); return finish(); }
+      if (mode === 'connection') return finish();
+      try {
+        if (input.taxKind === 'pit_business_a') {
+          const live = await livePit(context);
+          checks.push({ id: 'investor', status: 'passed', message: '当前所属期的唯一经营者、完整身份、征收方式及开业日期与账套相符。', requestId: failure({ requestId: live.identityRaw.reqId }, 'diagnose').requestId });
+          checks.push({ id: 'prepayment', status: 'passed', message: '同一经营者的累计预缴与费用扣除可用性已按当前底稿核对。', requestId: failure({ requestId: live.prepaymentRaw.reqId }, 'diagnose').requestId });
+          checks.push({ id: 'taxpayer_remote', status: 'not_checked', message: '个税身份接口没有返回企业税号与名称。投资者税号不能代替企业税号，仍须在服务商核对本应用的企业绑定。', action: '核对服务商中的 aggOrgId、accountId、企业主体及授权；本项不能靠 OAuth 通过来代替。' });
+        } else {
+          const raw = await enterpriseIdentity();
+          checks.push({ id: 'taxpayer_remote', status: 'passed', message: '服务商最近已采集的普通本主体资料中，企业税号和名称与本机绑定匹配；不是实时税局登录或跨区域授权证明。', requestId: failure({ requestId: raw.reqId }, 'diagnose').requestId });
+          report.limitations.push('queryOrgInfo 未提供 orgId 回显；orgId、产品订购和人员权限仍需按服务商实际开通信息核对。');
+          try {
+            const version = await vatVersion();
+            checks.push({ id: 'vat_form_version', status: 'blocked', code: 'VAT_NEW_FORM_UNSUPPORTED', message: `本主体已于 ${version.upgradeMonth} 升级新版增值税，当前旧表自动提交已阻断。`, action: '按本主体及所属期的实际税局表版办理；历史期间不能仅根据年份或升级月份猜测表版。', requestId: failure({ requestId: version.raw.reqId }, 'diagnose').requestId });
+          } catch (error) { checks.push({ id: 'vat_form_version', status: 'blocked', ...failure(error, 'diagnose') }); }
+        }
+      } catch (error) { checks.push({ id: 'subject_query', status: 'failed', ...failure(error, 'diagnose') }); }
+      return finish();
     });
   }
   async function listJobs(bookId) { return (await store.read()).jobs.filter(j => !bookId || j.sourceBookId === bookId).sort((a, b) => b.createdAt.localeCompare(a.createdAt)); }
   async function discover(input) {
-    assertConfigured(config); const context = bookContext(input, config, now());
+    assertConfigured(config, undefined, { authorization: true, now: now() }); const context = bookContext(input, config, now());
     const raw = {}, warnings = ['清册没有“已申报”状态。零收入仍需核实申报义务；未在列表中不等于免申报。'];
     let enterpriseItems = [];
     if (config.environment === 'production' && config.enabledTaxKinds.includes('vat_small')) {
-      try { raw.enterprise = await obligationData(); enterpriseItems = raw.enterprise.data.detail; }
+      try { assertConfigured(config, 'vat_small', { authorization: true, now: now() }); raw.enterpriseIdentity = await enterpriseIdentity(); raw.enterprise = await obligationData(); enterpriseItems = raw.enterprise.data.detail; }
       catch (error) { warnings.push(error.message); }
     }
     if (config.enabledTaxKinds.includes('pit_business_a') && context.filing.kind === 'periodic') {
-      try { raw.pit = await livePit(context); } catch (error) { warnings.push(error.message); }
+      try { assertConfigured(config, 'pit_business_a', { authorization: true, now: now() }); raw.pit = await livePit(context); } catch (error) { warnings.push(error.message); }
     }
     const items = TAX_KINDS.map(taxKind => {
       const relevant = enterpriseItems.filter(item => taxKind === 'vat_small' ? /增值税.*小规模|小规模.*增值税/.test(item.taxProjectName || '') : taxKind === 'stamp' ? /印花/.test(item.taxProjectName || '') : taxKind === 'financial_statements' ? /财务报表/.test(item.taxProjectName || '') : false);
@@ -181,7 +277,7 @@ export async function createTaxGateway({ config = readTaxConfig(), provider = cr
     return { checkedAt: now().toISOString(), period: context.filing.period, taxpayerId: config.taxpayerId, tenantId: config.tenantId, items, warnings, raw };
   }
   async function prepare(input) {
-    assertConfigured(config, input.taxKind);
+    assertConfigured(config, input.taxKind, { authorization: true, now: now() });
     const context = bookContext(input, config, now()); await assertKnownPrepayments(context);
     return single(`prepare:${context.book.id}:${context.filing.id}:${input.taxKind}`, async () => {
       let payload, evidence;
@@ -195,15 +291,15 @@ export async function createTaxGateway({ config = readTaxConfig(), provider = cr
         payload = validatePitPayload(candidate, context, live.identity, config); evidence = live;
       } else {
         const live = await liveVat(context), candidate = input.providerPayload || { orgId: config.orgId, ...live.month, isDirectDeclare: true, xgmData: live.data.xgmData || live.data };
-        payload = validateVatPayload(candidate, context, config, live.data, live.month); evidence = { initialization: live.data, initializationResponse: live.raw, obligation: live.item, filingMonth: live.month };
+        payload = validateVatPayload(candidate, context, config, live.data, live.month); evidence = { initialization: live.data, initializationResponse: live.raw, obligation: live.item, filingMonth: live.month, enterpriseIdentity: live.identity };
       }
       const job = createJob({ environment: config.environment, tenantId: config.tenantId, taxpayerId: config.taxpayerId, taxpayerName: config.taxpayerName,
         taxKind: input.taxKind, period: context.filing.period, sourceBookId: context.book.id, sourceFilingId: context.filing.id, financialRevision: context.book.financialRevision,
         payload, expectedTaxMinor: context.expectedTaxMinor,
-        snapshot: { financialHash: context.financialHash, calculation: context.calculation, preparedAt: now().toISOString(), evidence, policyCheckedAt: '2026-12-09' } }, { now: now().toISOString() });
+        snapshot: { financialHash: context.financialHash, connectionBinding: connectionBinding(config, input.taxKind), calculation: context.calculation, preparedAt: now().toISOString(), evidence, policyCheckedAt: DOCS_DATE } }, { now: now().toISOString() });
       let selected = job;
       await store.transact(state => {
-        const same = state.jobs.find(j => j.idempotencyKey === job.idempotencyKey && !['cancelled', 'failed'].includes(j.status)
+        const same = state.jobs.find(j => j.idempotencyKey === job.idempotencyKey && j.snapshot.connectionBinding === job.snapshot.connectionBinding && !['cancelled', 'failed'].includes(j.status)
           && !(j.status === 'archived' && j.feedback?.outcome === 'cancelled'));
         if (same) { selected = same; return; }
         assertNoDuplicateSubmission(state.jobs, job);
@@ -214,7 +310,7 @@ export async function createTaxGateway({ config = readTaxConfig(), provider = cr
     });
   }
   async function review(id, input) {
-    const job = await getJob(id); assertConfigured(config, job.taxKind);
+    const job = await getJob(id); assertConfigured(config, job.taxKind, { authorization: true, now: now() }); assertConnection(job);
     const context = assertCurrentBook(job, input.book, config, now()); await assertKnownPrepayments(context);
     return change(id, { type: 'review', financialRevision: input.book.financialRevision, formHash: input.formHash, acknowledged: input.acknowledged });
   }
@@ -222,6 +318,7 @@ export async function createTaxGateway({ config = readTaxConfig(), provider = cr
     return single(`refresh:${id}`, async () => {
       let job = await getJob(id); assertConfigured(config, job.taxKind);
       if (['draft', 'reviewed', 'cancelled', 'archived', 'paid'].includes(job.status)) return job;
+      assertConfigured(config, job.taxKind, { authorization: true, now: now() }); assertConnection(job);
       if (!job.providerTaskId) return change(id, { type: 'query_error', message: '未取得可核验的服务商任务号，请凭审计请求信息联系服务商核实；结果未明时不能重报。' });
       try {
         if (job.taxKind === 'pit_business_a') {
@@ -237,7 +334,10 @@ export async function createTaxGateway({ config = readTaxConfig(), provider = cr
         }
         const raw = await provider.request('declarationTaskQuery', { aggOrgId: config.tenantId, taskId: job.providerTaskId });
         return await change(id, { type: 'feedback', feedback: parseVatFeedback(raw, job, now()) });
-      } catch (error) { return change(id, { type: 'query_error', message: String(error.message || '查询失败，保留原状态。').slice(0, 1000) }); }
+      } catch (error) {
+        const detail = failure(error);
+        return change(id, { type: 'query_error', message: detail.message, requestId: detail.requestId, providerError: detail }, next => { next.snapshot.lastProviderError = detail; });
+      }
     });
   }
   async function submit(id, input) {
@@ -245,6 +345,7 @@ export async function createTaxGateway({ config = readTaxConfig(), provider = cr
       let job = await getJob(id); assertConfigured(config, job.taxKind, { submission: true, now: now() });
       gate(input.confirmation === config.taxpayerId, 'CONFIRMATION_REQUIRED', '请确认当前环境和申报内容，输入本次纳税人识别号。');
       if (['submitting', 'processing', 'unknown', 'succeeded', 'payment_due', 'paid', 'archived'].includes(job.status)) return job;
+      assertConnection(job);
       const context = assertCurrentBook(job, input.book, config, now()); await assertKnownPrepayments(context);
       gate(now().getTime() - Date.parse(job.snapshot.preparedAt) <= 30 * 60000, 'INITIALIZATION_EXPIRED', '初始化信息超过 30 分钟，请关闭未提交任务并重新准备、复核。');
       // Fresh read-only checks occur BEFORE persisting the one-time submission intent.
@@ -266,14 +367,31 @@ export async function createTaxGateway({ config = readTaxConfig(), provider = cr
         const taskId = taskIdFromAcceptance(response);
         job = await change(id, { type: 'accepted', taskId, requestId: String(response.reqId || ''), message: '服务商已受理请求，等待税局最终反馈。' }, next => { next.snapshot.submissionResponse = response; });
       } catch (error) {
-        const event = error.outcome === 'rejected' ? { type: 'provider_rejected', message: error.message, code: error.code, requestId: error.requestId || '' }
-          : { type: 'transport_unknown', message: error.message || '无法确认是否已受理，请查询核实。' };
-        return change(id, event, next => { if (response) next.snapshot.submissionResponse = response; });
+        const detail = failure(error, 'submit');
+        const event = { type: error.outcome === 'rejected' ? 'provider_rejected' : 'transport_unknown', message: detail.message, code: detail.code, requestId: detail.requestId, providerError: detail };
+        return change(id, event, next => { next.snapshot.lastProviderError = detail; if (response) next.snapshot.submissionResponse = response; });
       }
       return refresh(id);
     });
   }
   async function archive(id) { await getJob(id); return change(id, { type: 'archive' }); }
+  async function fetchTaxCertificates(id) {
+    return single(`certificate:${id}`, async () => {
+      const job = await getJob(id);
+      assertConfigured(config, job.taxKind, { authorization: true, now: now() }); assertConnection(job);
+      taxCertificateContext(job);
+      // This retrieves an already-paid PIT certificate. It is not the separate
+      // bank withholding-voucher operation and never requests a payment.
+      const raw = await provider.request('pitTaxCertificate', { aggOrgId: config.tenantId, accountId: config.accountId,
+        skssqq: job.payload.skssqq, skssqz: job.payload.skssqz });
+      return change(id, { type: 'tax_certificate', raw, requestId: failure({ requestId: raw.reqId }, 'certificate').requestId });
+    });
+  }
+  async function taxCertificateFile(id, receiptId) {
+    const job = await getJob(id, false), receipt = job.receipts.find(item => item.id === receiptId && item.kind === 'tax_certificate' && item.source === 'provider');
+    gate(receipt, 'CERTIFICATE_NOT_FOUND', '该任务没有对应的完税证明原件。');
+    return structuredClone(receipt.data);
+  }
   async function cancelDraft(id, reason) { await getJob(id, false); return change(id, { type: 'cancel_draft', reason }); }
   async function recordManualResolution(id, resolution) { await getJob(id); return change(id, { type: 'manual_resolution', resolution }); }
   async function recordFollowUp(id, input) { await getJob(id, false); return change(id, { type: 'follow_up', kind: input.kind, note: input.note,
@@ -282,7 +400,17 @@ export async function createTaxGateway({ config = readTaxConfig(), provider = cr
     return { format: 'opsdeck-tax-evidence-v1', exportedAt: now().toISOString(), note: '原始服务商反馈与本机审计，不是伪造的税局 PDF。银行流水须单独保存。', job: await getJob(id, false) };
   }
 
-  const service = { status: () => publicStatus(config, now()), listJobs, discover, prepare, review, submit, refresh, archive, cancelDraft, recordFollowUp, recordManualResolution, evidence, getJob };
+  const status = () => {
+    const recent = lastDiagnostics && lastDiagnosticsBinding === diagnosticBinding() && now().getTime() - Date.parse(lastDiagnostics.checkedAt) <= 5 * 60000 ? lastDiagnostics : null;
+    const oauth = recent?.checks.find(check => check.id === 'oauth');
+    const subject = recent?.checks.find(check => check.id === 'taxpayer_remote');
+    return { ...publicStatus(config, now()), configurationChecks: configurationChecks(config, now()),
+      connectionStatus: oauth?.status === 'passed' ? 'verified' : oauth?.status === 'failed' ? 'failed' : 'not_checked',
+      subjectStatus: subject?.status === 'passed' ? 'verified' : subject?.status === 'not_checked' ? 'partial' : recent?.checks.some(check => check.id === 'subject_query' && check.status === 'failed') ? 'failed' : 'not_checked',
+      diagnosticsCurrent: Boolean(recent),
+      lastDiagnostics: lastDiagnostics ? structuredClone(lastDiagnostics) : null };
+  };
+  const service = { status, diagnose, listJobs, discover, prepare, review, submit, refresh, archive, fetchTaxCertificates, taxCertificateFile, cancelDraft, recordFollowUp, recordManualResolution, evidence, getJob };
   function authorizeRequest(req, write) {
     const host = req.headers.host || '';
     gate(host === `127.0.0.1:${config.port}` || host === `localhost:${config.port}`, 'INVALID_HOST', '本机报税网关仅允许 localhost 同源访问。');
@@ -311,28 +439,30 @@ export async function createTaxGateway({ config = readTaxConfig(), provider = cr
         else if (route === 'status') respond(200, service.status());
         else if (route === 'jobs') respond(200, await listJobs(url.searchParams.get('bookId') || undefined));
         else {
+          const file = /^jobs\/([a-zA-Z0-9-]+)\/tax-certificates\/([a-zA-Z0-9-]+)$/.exec(route);
+          if (file) { respond(200, await taxCertificateFile(file[1], file[2])); return true; }
           const match = /^jobs\/([a-zA-Z0-9-]+)(\/evidence)?$/.exec(route);
           if (!match) respond(404, { error: { code: 'NOT_FOUND', message: '接口不存在。' } });
           else respond(200, match[2] ? await evidence(match[1]) : await getJob(match[1], false));
         }
       } else {
         const input = await body(req);
-        if (route === 'discover') respond(200, await discover(input));
+        if (route === 'diagnostics') respond(200, await diagnose(input));
+        else if (route === 'discover') respond(200, await discover(input));
         else if (route === 'jobs/prepare') respond(200, await prepare(input));
         else {
-          const match = /^jobs\/([a-zA-Z0-9-]+)\/(review|submit|refresh|archive|cancel|follow-up|resolve)$/.exec(route);
+          const match = /^jobs\/([a-zA-Z0-9-]+)\/(review|submit|refresh|archive|cancel|follow-up|resolve|tax-certificates)$/.exec(route);
           if (!match) respond(404, { error: { code: 'NOT_FOUND', message: '接口不存在。' } });
           else {
             const [ , id, action ] = match;
             const result = action === 'review' ? await review(id, input) : action === 'submit' ? await submit(id, input) : action === 'refresh' ? await refresh(id)
-              : action === 'archive' ? await archive(id) : action === 'cancel' ? await cancelDraft(id, input.reason) : action === 'resolve' ? await recordManualResolution(id, input) : await recordFollowUp(id, input);
+              : action === 'archive' ? await archive(id) : action === 'tax-certificates' ? await fetchTaxCertificates(id) : action === 'cancel' ? await cancelDraft(id, input.reason) : action === 'resolve' ? await recordManualResolution(id, input) : await recordFollowUp(id, input);
             respond(200, result);
           }
         }
       }
     } catch (error) {
-      const safe = redactProviderData(String(error.message || '本机网关处理失败。'), [config.appSecret]);
-      respond(error.statusCode || 400, { error: { code: error.code || 'GATEWAY_ERROR', message: safe.slice(0, 2000) } });
+      respond(error.statusCode || 400, { error: failure(error, 'gateway') });
     }
     return true;
   }

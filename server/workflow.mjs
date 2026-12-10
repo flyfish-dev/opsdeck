@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
+import { parsePitTaxCertificates } from './certificates.mjs';
 
 /** Durable filing states. A transport acknowledgement is never tax-bureau success. */
 export const TAX_KINDS = Object.freeze(['vat_small', 'pit_business_a', 'pit_business_b', 'pit_business_c', 'stamp', 'financial_statements']);
@@ -230,6 +231,23 @@ function applyFeedback(job, input, at) {
   }
 }
 
+export function taxCertificateContext(job) {
+  requireThat(job.environment === 'production' && job.taxKind === 'pit_business_a', 'CERTIFICATE_SCOPE', '完税证明只从已核验的生产环境经营所得 A 表任务获取。');
+  requireThat(['paid', 'archived'].includes(job.status) && job.feedback?.outcome !== 'cancelled' && job.attempts === 1,
+    'CERTIFICATE_NOT_PAID', '先取得本次申报的实际缴款结果；无需缴款或已作废任务不能获取此完税证明。');
+  requireThat(job.payment.status === 'paid' && Number.isSafeInteger(job.payment.paidMinor) && job.payment.paidMinor > 0
+    && job.receipts.some(item => item.kind === 'declaration') && job.receipts.some(item => item.kind === 'payment'),
+    'CERTIFICATE_NOT_PAID', '缺少可核验的实际缴款金额、申报凭证或缴款证据。');
+  const investors = job.payload.yjns?.yjnssb?.tzzxxlb;
+  requireThat(Array.isArray(investors) && investors.length === 1, 'CERTIFICATE_INVESTOR', '完税证明必须绑定原申报唯一经营者。');
+  const iso = value => {
+    requireThat(typeof value === 'string' && /^\d{8}$/.test(value), 'CERTIFICATE_PERIOD', '原申报累计所属期不完整。');
+    return `${value.slice(0, 4)}-${value.slice(4, 6)}-${value.slice(6, 8)}`;
+  };
+  return { investor: { xm: investors[0].xm, zzlx: investors[0].zzlx, zzhm: investors[0].zzhm }, jobId: job.id,
+    requestedPeriod: { startDate: iso(job.payload.skssqq), endDate: iso(job.payload.skssqz) } };
+}
+
 /** All mutations return a new value. Persist this value before making an external request. */
 export function transitionJob(original, event, options = {}) {
   validateJob(original);
@@ -273,6 +291,24 @@ export function transitionJob(original, event, options = {}) {
       message = result?.message || String(event.feedback.message || '已同步服务商原始反馈。'); auditDetails = result?.details;
       break;
     }
+    case 'tax_certificate': {
+      const context = taxCertificateContext(job);
+      const parsed = parsePitTaxCertificates(event.raw, context);
+      let added = 0;
+      for (const file of parsed.certificates) {
+        if (job.receipts.some(item => item.kind === 'tax_certificate' && item.data.sha256 === file.sha256)) continue;
+        const stored = job.receipts.filter(item => item.kind === 'tax_certificate');
+        requireThat(stored.length < 8 && stored.reduce((sum, item) => sum + item.data.byteLength, 0) + file.byteLength <= 4 * 1024 * 1024,
+          'CERTIFICATE_LIMIT', '本任务保存的完税证明已达数量或容量限制，请保留原件并联系维护人员。');
+        const data = clone(file);
+        job.receipts.push({ id: file.id, kind: 'tax_certificate', source: 'provider', reference: parsed.requestId, obtainedAt: at, sha256: hashJson(data), data });
+        added++;
+      }
+      message = added ? `已保存 ${added} 份服务商返回的完税证明 PDF。所属期仅绑定请求参数，未自动核验 PDF 正文或数字签名。` : '本次返回的完税证明已保存，按 PDF 摘要去重；原申报与缴款状态保持不变。';
+      auditDetails = { operation: 'pitTaxCertificate', requestId: parsed.requestId, certificateCount: parsed.certificates.length, added,
+        requestedPeriod: context.requestedPeriod, periodVerification: 'request_context_only', ignoredResults: clone(parsed.ignoredResults) };
+      break;
+    }
     case 'manual_resolution':
       message = applyManualResolution(job, event.resolution, at); auditDetails = { recordedSource: 'official_manual', outcome: event.resolution.outcome };
       break;
@@ -312,6 +348,7 @@ export function transitionJob(original, event, options = {}) {
     }
     default: fail('UNKNOWN_EVENT', '不支持的申报任务操作。');
   }
+  if (event.providerError && ['query_error', 'transport_unknown', 'provider_rejected'].includes(event.type)) auditDetails = { providerError: clone(event.providerError) };
   job.updatedAt = at;
   audit(job, event.type, from, message, at, actor, event.requestId || event.feedback?.requestId, auditDetails);
   validateJob(job);

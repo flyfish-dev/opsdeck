@@ -5,6 +5,33 @@ export type TaxEnvironment = 'production' | 'sandbox';
 export type TaxKind = 'vat_small' | 'pit_business_a' | 'pit_business_b' | 'pit_business_c' | 'stamp' | 'financial_statements';
 export type TaxJobStatus = 'draft' | 'reviewed' | 'submitting' | 'processing' | 'unknown' | 'succeeded' | 'payment_due' | 'paid' | 'failed' | 'cancelled' | 'archived';
 export type TaxPaymentStatus = 'unknown' | 'not_required' | 'due' | 'paid';
+export interface TaxDiagnosticCheck {
+  id: string;
+  status: 'passed' | 'blocked' | 'failed' | 'not_checked';
+  message: string;
+  action?: string;
+  code?: string;
+  requestId?: string;
+  category?: string;
+  retryable?: boolean;
+}
+export interface TaxDiagnosticInput {
+  mode: 'configuration' | 'connection' | 'subject';
+  taxKind?: TaxKind;
+  book?: PlatformState;
+  filingId?: string;
+}
+export interface TaxDiagnosticReport {
+  checkedAt: string;
+  mode: TaxDiagnosticInput['mode'];
+  environment: TaxEnvironment;
+  readOnly: true;
+  /** All checks requested in this report passed; never permission to submit. */
+  ready: boolean;
+  taxKind?: TaxKind;
+  checks: TaxDiagnosticCheck[];
+  limitations: string[];
+}
 export interface TaxCapability {
   taxKind: TaxKind;
   implemented: boolean;
@@ -32,6 +59,12 @@ export interface ProviderStatus {
   policyCheckedAt?: string;
   submissionEnabled?: boolean;
   authorizationExpiresAt?: string;
+  authorizationValid?: boolean;
+  configurationChecks?: TaxDiagnosticCheck[];
+  connectionStatus?: 'not_checked' | 'verified' | 'failed';
+  subjectStatus?: 'not_checked' | 'verified' | 'partial' | 'failed';
+  diagnosticsCurrent?: boolean;
+  lastDiagnostics?: TaxDiagnosticReport | null;
 }
 export interface TaxEvent {
   id: string;
@@ -46,7 +79,7 @@ export interface TaxEvent {
 }
 export interface TaxReceipt {
   id: string;
-  kind: 'declaration' | 'payment' | 'cancellation';
+  kind: 'declaration' | 'payment' | 'cancellation' | 'tax_certificate';
   source: 'provider' | 'official_manual';
   reference: string;
   obtainedAt: string;
@@ -76,6 +109,17 @@ export interface TaxFeedback {
   raw: Record<string, unknown>;
 }
 export interface TaxEvidenceFile { name: string; sha256: string; base64: string; mime: string; }
+export interface TaxCertificateFile extends TaxEvidenceFile {
+  id: string;
+  byteLength: number;
+  source: 'provider';
+  provider: 'qixiangyun';
+  operation: 'pitTaxCertificate';
+  requestId: string;
+  jobId: string;
+  requestedPeriod: { startDate: string; endDate: string };
+  periodVerification: 'request_context_only';
+}
 /** Records an independently completed official action; never invokes a filing or a payment. */
 export interface TaxManualResolution {
   outcome: 'succeeded' | 'payment_due' | 'paid' | 'cancelled';
@@ -162,6 +206,7 @@ export interface TaxDiscovery {
 }
 export interface TaxGatewayClient {
   status(): Promise<ProviderStatus>;
+  diagnose?(input: TaxDiagnosticInput): Promise<TaxDiagnosticReport>;
   listJobs(bookId?: string): Promise<TaxJob[]>;
   discover(input: { book: PlatformState; filingId: string }): Promise<TaxDiscovery>;
   prepare(input: TaxDraftInput): Promise<TaxJob>;
@@ -169,6 +214,8 @@ export interface TaxGatewayClient {
   submit(id: string, input: { book: PlatformState; formHash: string; confirmation: string }): Promise<TaxJob>;
   refresh(id: string): Promise<TaxJob>;
   archive(id: string): Promise<TaxJob>;
+  fetchTaxCertificates?(id: string): Promise<TaxJob>;
+  downloadTaxCertificate?(id: string, receiptId: string): Promise<void>;
   cancelDraft?(id: string, reason: string): Promise<TaxJob>;
   downloadEvidence(id: string): Promise<void>;
   recordManualResolution?(id: string, input: TaxManualResolution): Promise<TaxJob>;

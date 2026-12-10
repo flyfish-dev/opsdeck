@@ -13,8 +13,8 @@ import { downloadBytes, exportFilingBundle, exportFinancialReport, exportRecords
 import { previewTransactionFile, type ImportPreview } from './platform/imports';
 import { ImportPreviewDialog } from './platform/ImportPreview';
 import './platform/platform.css';
-import { canonicalEvidenceJson, createTaxGatewayClient, getTaxJob } from './tax/client';
-import type { TaxEvidenceFile } from './tax/types';
+import { createTaxGatewayClient, getTaxJob } from './tax/client';
+import { syncTaxJobToBook } from './tax/book-sync';
 const rawTaxGateway = createTaxGatewayClient();
 
 // Additive v0.9 development fields have explicit, conservative defaults.
@@ -114,44 +114,10 @@ export default function App() {
   }),[execute]);
   const services:WorkspaceServices={
     taxGateway,
-    syncTaxJobToBook:id=>execute(async()=>{
-      const before=current(),job=await getTaxJob(id);
-      if(before.demo||job.environment!=='production'||job.sourceBookId!==before.id||job.taxpayerId!==before.profile.creditCode.toUpperCase())throw new Error('只有当前真实账套对应的生产申报回执可以同步。');
-      const cancelled=job.feedback?.outcome==='cancelled';
-      if(!(cancelled?['cancelled','archived']:['succeeded','payment_due','paid','archived']).includes(job.status)||!job.externalReference)throw new Error('尚未取得有效官方结果和真实外部编号，不能登记到账本。');
-      if(!cancelled&&job.payment.status==='paid'&&job.payment.paidMinor!==job.expectedTaxMinor)throw new Error('实际缴款与原申报本金不同，请核实补缴、滞纳金和罚款，拆分税款本金后再登记，不能全部作为预缴抵扣。');
-      let next=before;const receipts:string[]=[],payments:string[]=[],cancellations:string[]=[];
-      for(const receipt of job.receipts){
-        if(!['declaration','payment','cancellation'].includes(receipt.kind))continue;
-        const bytes=new TextEncoder().encode(canonicalEvidenceJson(receipt.data)),hash=await sha256(bytes);
-        if(hash!==receipt.sha256)throw new Error('网关回执完整性校验失败，未同步任何账务记录。');
-        if(bytes.length>25*1024*1024)throw new Error('回执超过单文件限制，请拆分保存官方原件。');
-        const ids=receipt.kind==='declaration'?receipts:receipt.kind==='payment'?payments:cancellations;
-        const original=receipt.data.evidence as TaxEvidenceFile|undefined;
-        if(receipt.source==='official_manual'&&original){const saved=await appendTaxAttachment(next,fromBase64(original.base64),original.name,original.mime,original.sha256);next=saved.document;ids.push(saved.id);}
-        const saved=await appendTaxAttachment(next,bytes,`OpsDeck-${job.taxKind}-${job.period}-${receipt.kind}-${hash.slice(0,8)}.json`,'application/json',receipt.sha256);next=saved.document;ids.push(saved.id);
-      }
-      if(cancelled){
-        const existing=before.apiTaxRecords?.find(record=>record.jobId===job.id);
-        if(job.payment.status==='paid'&&existing?.paymentStatus!=='paid'){
-          // A taxpayer may obtain cancellation before syncing the earlier paid
-          // return. Preserve that proven original payment before marking it void.
-          const originalDeclaration=job.receipts.filter(receipt=>receipt.kind==='declaration').at(-1);
-          if(!originalDeclaration?.reference||job.payment.paidMinor!==job.expectedTaxMinor)throw new Error('原申报及实缴本金尚未核实，不能由作废凭证补造原付款事实。请先核对原申报和缴款原件。');
-          next=applyAction(next,{type:'record_api_tax_result',record:{jobId:job.id,environment:'production',taxpayerId:job.taxpayerId,taxKind:job.taxKind,period:job.period,
-            sourceBookId:job.sourceBookId,sourceFilingId:job.sourceFilingId,sourceFinancialRevision:job.financialRevision,status:'paid',paymentStatus:'paid',
-            resultSource:originalDeclaration.source,externalReference:originalDeclaration.reference,paidMinor:job.payment.paidMinor,paymentReference:job.payment.reference,
-            receiptAttachmentIds:[...new Set(receipts)],paymentAttachmentIds:[...new Set(payments)]}});
-        }
-        next=applyAction(next,{type:'record_api_tax_cancellation',jobId:job.id,reference:job.externalReference,attachmentIds:[...new Set(cancellations)],reason:job.feedback?.message||'已根据真实官方作废凭证核验。'});
-        await persist({...next,revision:before.revision+1},before.revision);return;
-      }
-      next=applyAction(next,{type:'record_api_tax_result',record:{jobId:job.id,environment:'production',taxpayerId:job.taxpayerId,taxKind:job.taxKind,period:job.period,
-        sourceBookId:job.sourceBookId,sourceFilingId:job.sourceFilingId,sourceFinancialRevision:job.financialRevision,status:job.status as 'succeeded'|'payment_due'|'paid'|'archived',
-        paymentStatus:job.payment.status,resultSource:job.feedback?.source??'provider',externalReference:job.externalReference,paidMinor:job.payment.paidMinor,paymentReference:job.payment.reference,
-        receiptAttachmentIds:[...new Set(receipts)],paymentAttachmentIds:[...new Set(payments)]}});
-      await persist({...next,revision:before.revision+1},before.revision);
-    }),
+    syncTaxJobToBook:id=>execute(()=>syncTaxJobToBook(id,{
+      currentWorkspace:()=>({key:keyRef.current,document:current()}),
+      getJob:getTaxJob,putBlob,persist,
+    })),
     syncTaxRefundToBook:(id,input)=>execute(async()=>{
       const before=current(),job=await getTaxJob(id);
       if(before.demo||job.environment!=='production'||job.sourceBookId!==before.id||job.taxpayerId!==before.profile.creditCode.toUpperCase())throw new Error('只能登记当前真实账套的正式退税事实。');

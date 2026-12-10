@@ -94,3 +94,24 @@
 @media(prefers-reduced-motion:reduce) { .tax-api-shell *, .tax-api-shell *:before, .tax-api-shell *:after { animation:none!important; transition:none!important; } }
 
 .tax-api-shell .ws-drawer>footer { flex-wrap:wrap; }
+.tax-api-diagnostic-stages { display:flex; flex-wrap:wrap; gap:8px 18px; margin:11px 0 0 46px; font-size:11px; color:var(--ws-muted); }
+.tax-api-diagnostic-stages > span { display:flex; align-items:center; gap:7px; }
+.tax-api-diagnostics { margin-bottom:20px; }
+.tax-api-diagnostic-actions { margin-bottom:9px; }
+.tax-api-diagnostic-subject { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto; align-items:end; gap:10px; margin:16px 0 9px; }
+.tax-api-diagnostic-summary { display:flex; align-items:center; flex-wrap:wrap; gap:8px 12px; padding:12px 0 9px; color:var(--ws-muted); font-size:11px; }
+.tax-api-diagnostic-summary button { margin-left:auto; display:flex; align-items:center; gap:4px; }
+.tax-api-diagnostic-results { list-style:none; padding:0; margin:10px 0 14px; border-top:1px solid var(--tax-divider); }
+.tax-api-diagnostic-results li { padding:10px 0; border-bottom:1px solid var(--tax-divider); }
+.tax-api-diagnostic-results li > div { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.tax-api-diagnostic-results strong { font-size:12px; font-weight:550; }
+.tax-api-diagnostic-results p { margin-top:4px; font-size:12px; line-height:1.6; overflow-wrap:anywhere; }
+.tax-api-diagnostic-results .tax-api-diagnostic-action { color:var(--ws-ink); }
+.tax-api-diagnostic-results small { display:flex; gap:5px 14px; flex-wrap:wrap; margin-top:5px; color:var(--ws-muted); font-size:10px; overflow-wrap:anywhere; }
+.tax-api-certificate { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 0; border-bottom:1px solid var(--tax-divider); }
+.tax-api-certificate > div { min-width:0; }
+.tax-api-certificate strong { font-size:12px; overflow-wrap:anywhere; }
+.tax-api-certificate p { font-size:11px; margin:4px 0; }
+.tax-api-certificate small { font:10px ui-monospace,SFMono-Regular,Consolas,monospace; color:var(--ws-muted); overflow-wrap:anywhere; }
+.tax-api-certificate > button { flex-shrink:0; }
+@media(max-width:520px) { .tax-api-diagnostic-stages { margin-left:0; } .tax-api-diagnostic-subject { grid-template-columns:1fr; align-items:stretch; } }

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { createQixiangyunClient, md5, signRequest } from '../server/qixiangyun.mjs';
 import { parsePitFeedback, parsePitPayment, parseVatFeedback, taskIdFromAcceptance } from '../server/feedback.mjs';
+import { parseVatVersion } from '../server/vat-version.mjs';
 
 // These are deterministic protocol fixtures. No live credentials, tax submission,
 // provider sandbox, banking endpoint or network fetch is used by this test suite.
@@ -50,6 +51,11 @@ function matchesError(code: string, outcome?: string) {
     if (outcome) assert.equal(error.outcome, outcome);
     return true;
   };
+}
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>(done => { resolve = done; });
+  return { promise, resolve };
 }
 function job(expectedTaxMinor = 12345) {
   return { providerTaskId: TASK_ID, expectedTaxMinor, externalReference: '', taxKind: 'pit_business_a', status: 'processing',
@@ -121,6 +127,146 @@ test('concurrent requests share one pending OAuth login and reuse the cached tok
   assert.equal(wire.calls.filter(call => call.url.endsWith(OAUTH)).length, 1);
   for (const call of wire.calls.slice(1)) assert.equal(new Headers(call.init.headers).get('access_token'), 'TEST-SHARED-TOKEN');
   wire.assertConsumed();
+});
+
+test('standalone authentication diagnostics never expose a token or invoke a tax operation', async () => {
+  const wire = clientWith([login('TEST-DIAGNOSTIC-ACCESS')]);
+  const result = await wire.client.authenticate();
+  assert.equal(result.authenticated, true); assert.equal(result.requestId, 'TEST-REQ');
+  assert.equal(result.expiresAt, '2026-12-09T05:00:00.000Z');
+  assert.deepEqual(await wire.client.authenticate(), result);
+  assert.deepEqual(wire.calls.map(c => c.url), [API + OAUTH]);
+  for (const secret of ['TEST-DIAGNOSTIC-ACCESS', CONFIG.appKey, CONFIG.appSecret]) assert.ok(!JSON.stringify(result).includes(secret));
+  wire.assertConsumed();
+});
+
+test('a provider client fixes its startup identity and requires restart after credential, environment or URL changes', async t => {
+  const changes = [
+    { appKey: 'OTHER-TEST-APP' }, { appSecret: 'ROTATED-TEST-SECRET' },
+    { environment: 'sandbox', baseUrl: 'https://sandbox-api.qixiangyun.com' },
+    { baseUrl: 'https://unverified.invalid' },
+  ];
+  for (const change of changes) await t.test(Object.keys(change).join('/'), async () => {
+    const config = { ...CONFIG }, wire = scripted([login()]);
+    const client = createQixiangyunClient(config, { fetchImpl: wire.fetchImpl, now: () => AT.getTime() });
+    await client.authenticate();
+    Object.assign(config, change);
+    await assert.rejects(client.authenticate(), matchesError('CONFIGURATION_CHANGED', 'rejected'));
+    await assert.rejects(client.request('pitIdentity', {}), matchesError('CONFIGURATION_CHANGED', 'rejected'));
+    await assert.rejects(client.request('pitSubmit', {}), matchesError('CONFIGURATION_CHANGED', 'rejected'));
+    assert.equal(wire.calls.length, 1, 'old authentication must not verify a new configuration or transmit to its URL');
+    wire.assertConsumed();
+  });
+});
+
+test('a late OAuth response cannot authenticate a changed identity or replace a rebuilt client token', async () => {
+  const held = deferred<Response>(), config = { ...CONFIG };
+  const oldWire = scripted([() => held.promise]);
+  const oldClient = createQixiangyunClient(config, { fetchImpl: oldWire.fetchImpl, now: () => AT.getTime() });
+  const stale = assert.rejects(oldClient.authenticate(), matchesError('CONFIGURATION_CHANGED', 'rejected'));
+  config.appKey = 'NEW-TEST-APPLICATION'; config.appSecret = 'NEW-TEST-SECRET';
+  const nextWire = scripted([
+    call => {
+      assert.equal(call.json.client_appkey, 'NEW-TEST-APPLICATION');
+      assert.equal(call.json.client_secret, md5('NEW-TEST-SECRET'));
+      return response({ code: '2000', success: true, reqId: 'NEW-AUTH-REQUEST', data: { access_token: 'NEW-APP-TOKEN', expires_in: 7200 } });
+    },
+    call => {
+      const headers = new Headers(call.init.headers);
+      assert.equal(headers.get('access_token'), 'NEW-APP-TOKEN');
+      assert.equal(headers.get('req_sign'), signRequest({ body: call.init.body, timestamp: String(AT.getTime()), accessToken: 'NEW-APP-TOKEN', appKey: config.appKey, appSecret: config.appSecret }));
+      return ok();
+    },
+  ]);
+  const rebuilt = createQixiangyunClient(config, { fetchImpl: nextWire.fetchImpl, now: () => AT.getTime() });
+  const current = await rebuilt.authenticate();
+  assert.equal(current.requestId, 'NEW-AUTH-REQUEST');
+  held.resolve(response({ code: '2000', success: true, reqId: 'OLD-AUTH-REQUEST', data: { access_token: 'OLD-APP-TOKEN', expires_in: 7200 } }));
+  await stale;
+  await assert.rejects(oldClient.authenticate(), matchesError('CONFIGURATION_CHANGED', 'rejected'));
+  assert.equal((await rebuilt.authenticate()).requestId, 'NEW-AUTH-REQUEST');
+  await rebuilt.request('pitIdentity', {});
+  assert.equal(oldWire.calls.length, 1); oldWire.assertConsumed(); nextWire.assertConsumed();
+});
+
+test('explicit token invalidation prevents late OAuth from overwriting or clearing a newer pending login', async t => {
+  for (const order of ['old-first', 'new-first']) await t.test(order, async () => {
+    const old = deferred<Response>(), current = deferred<Response>();
+    const wire = clientWith([() => old.promise, () => current.promise, call => {
+      assert.equal(new Headers(call.init.headers).get('access_token'), 'CURRENT-TOKEN');
+      return ok();
+    }]);
+    const stale = assert.rejects(wire.client.authenticate(), matchesError('AUTHENTICATION_STALE', 'rejected'));
+    wire.client.clearToken();
+    const fresh = wire.client.authenticate();
+    assert.equal(wire.calls.length, 2);
+    const currentResponse = response({ code: '2000', success: true, reqId: 'CURRENT-AUTH-REQUEST', data: { access_token: 'CURRENT-TOKEN', expires_in: 7200 } });
+    if (order === 'new-first') {
+      current.resolve(currentResponse);
+      assert.equal((await fresh).requestId, 'CURRENT-AUTH-REQUEST');
+    }
+    old.resolve(login('DISCARDED-TOKEN'));
+    await stale;
+    const shared = wire.client.authenticate();
+    assert.equal(wire.calls.length, 2, 'finishing the obsolete promise must not clear a newer in-flight login');
+    if (order === 'old-first') current.resolve(currentResponse);
+    const results = await Promise.all([fresh, shared]);
+    assert.ok(results.every(result => result.requestId === 'CURRENT-AUTH-REQUEST'));
+    await wire.client.request('pitIdentity', {});
+    assert.equal(wire.calls.filter(call => call.url.endsWith(OAUTH)).length, 2);
+    wire.assertConsumed();
+  });
+});
+
+test('configuration drift after a declaration was sent preserves unknown acceptance without replaying the write', async () => {
+  const sent = deferred<void>(), held = deferred<Response>(), config = { ...CONFIG };
+  const wire = scripted([login(), call => {
+    assert.equal(call.url, API + '/v2/scjy/report/send');
+    sent.resolve(); return held.promise;
+  }]);
+  const client = createQixiangyunClient(config, { fetchImpl: wire.fetchImpl, now: () => AT.getTime() });
+  const result = assert.rejects(client.request('pitSubmit', { aggOrgId: 'TEST-ORIGINAL-SUBJECT' }), matchesError('CONFIGURATION_CHANGED', 'unknown'));
+  await sent.promise;
+  config.appSecret = 'ROTATED-WHILE-WRITE-PENDING';
+  held.resolve(ok({ taskId: TASK_ID }));
+  await result;
+  assert.equal(wire.calls.filter(call => call.url.endsWith('/report/send')).length, 1);
+  await assert.rejects(client.authenticate(), matchesError('CONFIGURATION_CHANGED', 'rejected'));
+  assert.equal(wire.calls.length, 2); wire.assertConsumed();
+});
+
+test('a business request snapshots its exact payload before awaiting application authentication', async () => {
+  const held = deferred<Response>(), payload = { aggOrgId: 'ORIGINAL-SUBJECT', value: 'original' };
+  const wire = clientWith([() => held.promise, call => {
+    assert.deepEqual(call.json, { aggOrgId: 'ORIGINAL-SUBJECT', value: 'original' });
+    return ok({ taskId: TASK_ID });
+  }]);
+  const pending = wire.client.request('pitSubmit', payload);
+  payload.aggOrgId = 'CHANGED-SUBJECT'; payload.value = 'changed';
+  held.resolve(login());
+  assert.equal((await pending).data.taskId, TASK_ID);
+  wire.assertConsumed();
+});
+
+test('VAT version query preserves int64 tenant/task IDs and rejects unknown old-version inference', async () => {
+  const tenantId = '1000000000000001999';
+  const wire = clientWith([login(), new Response(`{"code":"2000","success":true,"reqId":"VERSION-REQ","data":{"aggOrgId":${tenantId},"taskId":${TASK_ID},"serviceCode":"vat-version-upgrade","businessStatus":3,"code":"2000","result":{"isNewVat":"Y","upgradeDate":"2026-09"}}}`)], { appKey: '1000' });
+  const raw = await wire.client.request('vatVersionGet', { aggOrgId: tenantId, taskId: TASK_ID });
+  assert.equal(raw.data.aggOrgId, tenantId); assert.equal(raw.data.taskId, TASK_ID);
+  assert.equal(wire.calls[1].url, API + '/v2/tax/qys/vatVersionUpgradeResult');
+  assert.equal(parseVatVersion(raw, { tenantId, taskId: TASK_ID }).upgradeMonth, '2026-09');
+  for (const unknown of ['N', '', null, false, 0]) assert.throws(() => parseVatVersion({ ...raw, data: { ...raw.data, result: { isNewVat: unknown, upgradeDate: '2026-09' } } }, { tenantId, taskId: TASK_ID }), { code: 'VAT_VERSION_UNKNOWN' });
+  assert.throws(() => parseVatVersion(raw, { tenantId: 'OTHER', taskId: TASK_ID }), { code: 'VAT_VERSION_BINDING' });
+  assert.throws(() => parseVatVersion(raw, { tenantId, taskId: 'OTHER' }), { code: 'VAT_VERSION_BINDING' });
+  wire.assertConsumed();
+});
+
+test('the paid PIT certificate operation uses its verified path and never calls the bank-voucher or payment operation', async () => {
+  const wire = clientWith([login(), ok({ yjns: [] })]);
+  await wire.client.request('pitTaxCertificate', { aggOrgId: 'TEST-ORG', accountId: 'TEST-ACCOUNT', skssqq: '20260101', skssqz: '20261130' });
+  assert.equal(wire.calls[1].url, API + '/v2/scjy/payment/getWithheldVoucher');
+  await assert.rejects(wire.client.request('withholdingVoucher', {}), matchesError('UNSUPPORTED_OPERATION'));
+  assert.equal(wire.calls.length, 2); wire.assertConsumed();
 });
 
 test('actual token expiry triggers a new login without replaying prior operations', async () => {
@@ -258,6 +404,16 @@ test('provider result and error diagnostics redact secret values and credential 
   assert.deepEqual(result.data, { note: '[REDACTED]|[REDACTED]|[REDACTED]', nested: { password: '[REDACTED]', access_token: '[REDACTED]' } });
   await assert.rejects(wire.client.request('pitSubmit', {}), error => {
     assert.equal(error.message, '[REDACTED]|[REDACTED]|[REDACTED]'); return true;
+  });
+  wire.assertConsumed();
+});
+
+test('invalidating an expired token does not reveal it through the error request identifier', async () => {
+  const wire = clientWith([login('TOKEN-MUST-BE-REDACTED'), response({ code: '40101', success: false,
+    reqId: `TOKEN-MUST-BE-REDACTED|${CONFIG.appSecret}`, message: 'expired' })]);
+  await assert.rejects(wire.client.request('pitIdentity', {}), error => {
+    matchesError('QXY_40101', 'rejected')(error);
+    assert.equal(error.requestId, '[REDACTED]|[REDACTED]'); return true;
   });
   wire.assertConsumed();
 });

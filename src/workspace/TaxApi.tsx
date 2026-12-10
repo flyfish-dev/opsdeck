@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Archive, ArrowRight, BadgeCheck, Check, CircleDot, ClipboardCheck, Clock3, Download, ExternalLink, FileCheck2, FileJson2, FileText, History, Info, Landmark, LoaderCircle, LockKeyhole, PlugZap, Plus, RefreshCw, Send, ShieldCheck } from 'lucide-react';
 import type { ApiTaxRecord, Filing } from '../core/types';
-import type { ProviderStatus, TaxDiscovery, TaxFollowUp, TaxGatewayClient, TaxJob, TaxJobStatus, TaxKind, TaxManualResolution, TaxEvidenceFile } from '../tax/types';
+import type { ProviderStatus, TaxDiscovery, TaxFollowUp, TaxGatewayClient, TaxJob, TaxJobStatus, TaxKind, TaxManualResolution, TaxEvidenceFile, TaxDiagnosticInput, TaxDiagnosticReport, TaxCertificateFile } from '../tax/types';
 import type { PageProps } from './types';
 import { Badge, DataTable, DetailList, Drawer, Empty, Field, Notice, SectionHead, Select, downloadText, money, minor } from './ui';
 import './tax-api.css';
@@ -29,7 +29,11 @@ const officialLinks = [
   { label: '自然人电子税务局', url: 'https://etax.chinatax.gov.cn/' },
 ];
 const formatTime = (at: string) => at ? new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(new Date(at)) : '—';
-const errorText = (error: unknown) => error instanceof Error ? error.message : String(error);
+const errorText = (error: unknown) => {
+  if (!(error instanceof Error)) return String(error);
+  const detail = error as Error & { action?: string; requestId?: string };
+  return [detail.message, detail.action, detail.requestId ? `服务商请求编号：${detail.requestId}` : ''].filter(Boolean).join(' ');
+};
 const jobTone = (status: TaxJobStatus) => ['failed', 'cancelled'].includes(status) ? 'danger' : ['succeeded', 'paid', 'archived'].includes(status) ? 'good' : ['unknown', 'payment_due', 'draft'].includes(status) ? 'warn' : 'neutral';
 
 const jobStatusName = (job: TaxJob) => job.status === 'cancelled' && job.attempts === 0 ? '草稿已关闭' : job.status === 'archived' && job.feedback?.outcome === 'cancelled' ? '作废记录已归档' : stateNames[job.status];
@@ -123,6 +127,14 @@ export function TaxApi({ state, services, busy, navigate, notify }: PageProps) {
     return () => { live = false; };
   }, [gateway, state.id]);
   useEffect(() => { setAcknowledged(false); setConfirmation(''); setCancelReason(''); setDrawerTab('review'); }, [selectedId]);
+  useEffect(() => {
+    const checkedAt = provider?.lastDiagnostics?.checkedAt;
+    if (!checkedAt || !provider?.diagnosticsCurrent) return;
+    const delay = Math.max(0, Date.parse(checkedAt) + 5 * 60000 - Date.now());
+    const timer = window.setTimeout(() => setProvider(current => current?.lastDiagnostics?.checkedAt === checkedAt
+      ? { ...current, connectionStatus: 'not_checked', subjectStatus: 'not_checked', diagnosticsCurrent: false } : current), delay);
+    return () => window.clearTimeout(timer);
+  }, [provider?.lastDiagnostics?.checkedAt, provider?.diagnosticsCurrent]);
   const pollingJobId = selected?.id ?? '';
   const pollingJobStatus = selected?.status;
   const pollingTaskId = selected?.providerTaskId ?? '';
@@ -154,16 +166,19 @@ export function TaxApi({ state, services, busy, navigate, notify }: PageProps) {
   }, [autoPoll, pollingJobId, pollingJobStatus, pollingTaskId, pollingConnectionMatches, gateway, updateJob]);
   const working = busy || !!pending;
   const enabled = !!gateway && !!provider?.available && provider.credentialsConfigured;
+  const configurationItems = provider?.configurationChecks?.filter(check => !['submission_switch', 'form_vat_small'].includes(check.id)) || [];
+  const configurationComplete = configurationItems.length > 0 && configurationItems.every(check => check.status === 'passed');
   const mismatch = !!provider?.taxpayerId && !!state.profile.creditCode && provider.taxpayerId !== state.profile.creditCode;
-  const canPrepare = enabled && !state.demo && !mismatch;
+  const canPrepare = enabled && provider?.authorizationValid !== false && !state.demo && !mismatch;
   const reviewableFilings = state.filings.filter(filing => ['reviewed', 'exported'].includes(filing.status) && filing.sourceRevision === state.financialRevision && filing.calculation.eligible);
   const filteredJobs = jobs.filter(job => statusFilter === 'all' || (statusFilter === 'attention' ? ['unknown', 'failed', 'payment_due'].includes(job.status) : statusFilter === 'active' ? !['paid', 'archived', 'cancelled'].includes(job.status) : job.status === statusFilter));
   const openJob = (id: string) => { setSelectedId(id); setAutoPoll(false); setError(''); };
   const jobStale = !!selected && selected.financialRevision !== state.financialRevision;
   const jobConnectionMatches = !!selected && !!provider && selected.environment === provider.environment && selected.tenantId === provider.tenantId && selected.taxpayerId === provider.taxpayerId;
-  const canSubmit = !!selected && selected.status === 'reviewed' && !uncertainSubmissions.has(selected.id) && !jobStale && !state.demo && enabled && !mismatch && jobConnectionMatches && confirmation.trim() === selected.taxpayerId;
+  const canSubmit = !!selected && selected.status === 'reviewed' && !uncertainSubmissions.has(selected.id) && !jobStale && !state.demo && enabled && provider?.submissionEnabled === true && !mismatch && jobConnectionMatches && confirmation.trim() === selected.taxpayerId;
   const manualResolutionAllowed = !!selected && !!gateway?.recordManualResolution && selected.environment === 'production' && jobConnectionMatches && selected.attempts > 0 && ['unknown', 'processing', 'succeeded', 'payment_due'].includes(selected.status);
   const archiveAllowed = !!selected && (['succeeded', 'paid'].includes(selected.status) || (selected.status === 'cancelled' && selected.feedback?.outcome === 'cancelled')) && ['not_required', 'paid'].includes(selected.payment.status) && selected.receipts.some(receipt => receipt.kind === (selected.feedback?.outcome === 'cancelled' ? 'cancellation' : 'declaration')) && !selected.followUps.some(item => item.status === 'open');
+  const providerFailure = selected?.snapshot.lastProviderError as { code?: string; requestId?: string; action?: string; occurredAt?: string } | undefined;
 
   return <div className="tax-api-shell">
     <SectionHead title="API 报税中心" subtitle="逐税种准备申报表，提交后持续核对税局反馈、缴款和回执。">
@@ -176,7 +191,8 @@ export function TaxApi({ state, services, busy, navigate, notify }: PageProps) {
     {loading ? <div className="ws-panel tax-api-loading"><LoaderCircle size={18} className="ws-spin"/>正在读取本地网关和申报任务…</div> : <>
       <section className="ws-panel tax-api-connection">
         <div><div className="tax-api-connection-title"><span className="tax-api-connection-icon"><PlugZap size={19} strokeWidth={1.6}/></span><div><h2>{enabled ? '企享云报税网关已配置' : provider?.available ? '本地网关已就绪，等待接入授权' : '连接本地报税网关'} <span style={{ marginLeft: 7 }}>{provider && <EnvironmentBadge environment={provider.environment}/>}</span></h2><p>{provider?.message || '在本机启动包含报税网关的 OpsDeck，连接状态会显示在这里。'}</p></div></div>
-          <div className="tax-api-connection-meta"><span><LockKeyhole size={12}/><strong>凭证由本机服务保管</strong></span><span>当前主体 <strong>{provider?.taxpayerName || state.profile.name || '尚未设置'}</strong></span><span>已开放 <strong>{provider?.enabledTaxKinds.length ?? 0} 类税种</strong></span></div>
+          <div className="tax-api-connection-meta"><span><LockKeyhole size={12}/><strong>凭证由本机服务保管</strong></span><span>当前主体 <strong>{provider?.taxpayerName || state.profile.name || '尚未设置'}</strong></span><span>本机选择 <strong>{provider?.enabledTaxKinds.length ?? 0} 类税种</strong></span></div>
+          <div className="tax-api-diagnostic-stages" aria-label="接入诊断状态"><span>本地配置 <Badge tone={configurationComplete ? 'good' : 'warn'}>{configurationComplete ? '已填写' : '待完善'}</Badge></span><span>应用认证 <Badge tone={provider?.connectionStatus === 'verified' ? 'good' : provider?.connectionStatus === 'failed' ? 'danger' : 'neutral'}>{provider?.connectionStatus === 'verified' ? '本次已验证' : provider?.connectionStatus === 'failed' ? '连接失败' : '尚未检查'}</Badge></span><span>主体信息 <Badge tone={provider?.subjectStatus === 'verified' ? 'good' : provider?.subjectStatus === 'failed' ? 'danger' : provider?.subjectStatus === 'partial' ? 'warn' : 'neutral'}>{provider?.subjectStatus === 'verified' ? '税号名称已匹配' : provider?.subjectStatus === 'partial' ? '部分已匹配' : provider?.subjectStatus === 'failed' ? '核验失败' : '尚未检查'}</Badge></span></div>
         </div>
         <div className="ws-action-row"><button type="button" className="ws-button" onClick={() => setSetupOpen(true)}><ShieldCheck size={14}/>接入与授权</button><button type="button" className="ws-text-button" onClick={() => navigate('tax')}>查看税务底稿 <ArrowRight size={12} style={{ verticalAlign: -2 }}/></button></div>
       </section>
@@ -203,6 +219,8 @@ export function TaxApi({ state, services, busy, navigate, notify }: PageProps) {
     </>}
     {setupOpen && <Drawer title="接入与授权" subtitle="确认应用、主体、税种权限与办税授权后，开启 API 申报。" onClose={() => setSetupOpen(false)}>
       {error && <Notice tone="error">{error}</Notice>}
+      <ConnectionDiagnostics key={state.id} provider={provider} gateway={gateway} state={state} filings={reviewableFilings} working={working} run={run} onStatus={setProvider} navigate={navigate}/>
+      <hr className="tax-api-divider"/>
       <ul className="tax-api-checklist">
         <li><PlugZap size={17} className={provider?.available ? 'good' : 'warn'}/><div><strong>1. 启动本地报税网关</strong><p>在源码目录完成安装和构建后运行 npm start，通过启动信息中的本机地址访问。离线 HTML 和未连接网关的桌面窗口仍可处理本地账务。</p></div></li>
         <li><LockKeyhole size={17} className={provider?.credentialsConfigured ? 'good' : 'warn'}/><div><strong>2. 申请服务商应用与产品权限</strong><p>完成企享云合作方认证、应用开通与税务产品授权。将 AppKey、AppSecret 和主体绑定信息配置到本机服务；请勿粘贴到申报表、附件或代码仓库。</p><a className="tax-api-external-link" href={provider?.documentationUrl || 'https://openapi.qixiangyun.com/'} target="_blank" rel="noreferrer">企享云接入文档 <ExternalLink size={12}/></a></div></li>
@@ -212,8 +230,8 @@ export function TaxApi({ state, services, busy, navigate, notify }: PageProps) {
       </ul>
       <hr className="tax-api-divider"/>
       <DetailList items={[["服务状态", provider?.available ? '本地服务可用' : '未连接'], ["应用凭证", provider?.credentialsConfigured ? '已配置（未展示内容）' : '待配置'], ["绑定主体", provider?.taxpayerName || '待绑定'], ["纳税人识别号", provider?.taxpayerId || '待绑定'], ["规则核对日期", provider?.policyCheckedAt || '查看项目接入说明'], ["已开放税种", provider?.enabledTaxKinds.map(kind => kindNames[kind]).join('、') || '尚未开放']]}/>
-      <Notice>配置就绪表示能够发起接口调用。实际企业授权、税种权限、税表支持和税局返回仍会在办理过程中逐项检查。</Notice>
-      <button type="button" className="ws-button" disabled={working || !gateway} onClick={() => run('刷新连接与任务', refreshAll)}><RefreshCw size={14}/>重新检查连接</button>
+      <Notice>本地字段齐备、应用认证成功和主体信息匹配是不同的检查结果。诊断不会开启提交开关，也不代表生产申报已经联调验收。</Notice>
+      <button type="button" className="ws-button" disabled={working || !gateway} onClick={() => run('刷新连接与任务', refreshAll)}><RefreshCw size={14}/>刷新本地配置</button>
     </Drawer>}
     {newOpen && <NewJobDrawer provider={provider} filings={reviewableFilings} state={state} gateway={gateway} working={working} error={error} onClose={() => setNewOpen(false)} run={run} navigate={navigate} onCreated={job => { updateJob(job); setNewOpen(false); openJob(job.id); notify('申报表已生成。请核对全部字段后复核。'); }}/>}
     {selected && <Drawer wide title={`${kindNames[selected.taxKind]} · ${selected.period}`} subtitle={`${selected.taxpayerName || selected.taxpayerId} · ${selected.environment === 'production' ? '正式环境' : '个税沙箱'}`} onClose={() => { setSelectedId(''); setAutoPoll(false); }} footer={<><button type="button" className="ws-button" onClick={() => { setSelectedId(''); setAutoPoll(false); }}>关闭</button><button type="button" className="ws-button" disabled={working} onClick={() => run('下载任务与反馈', () => activeGateway().downloadEvidence(selected.id))}><Download size={14}/>导出任务与反馈</button>{services.syncTaxJobToBook && selected.environment === 'production' && selected.feedback?.outcome !== 'cancelled' && completed.has(selected.status) && <button type="button" className="ws-button" disabled={working} onClick={() => run('同步真实回执到账套', async () => { await services.syncTaxJobToBook!(selected.id); notify('真实反馈、回执和税种记录已同步到账套；实际银行出款请到收支流水核对记录。'); })}><FileCheck2 size={14}/>{syncedRecord ? '更新账套回执' : '同步回执到账套'}</button>}{services.syncTaxJobToBook && (syncedRecord || selected.payment.status === 'paid' && selected.receipts.some(receipt => receipt.kind === 'declaration')) && selected.environment === 'production' && selected.feedback?.outcome === 'cancelled' && ['cancelled', 'archived'].includes(selected.status) && <button type="button" className="ws-button" disabled={working} onClick={() => run('同步正式作废事实到账本', async () => { await services.syncTaxJobToBook!(selected.id); notify('正式作废事实已同步到账本；原缴款事实保留，退款需单独核验登记。'); })}><FileCheck2 size={14}/>{syncedRecord?.cancelledAt ? '更新作废事实' : '同步作废事实到账本'}</button>}{archiveAllowed && <button type="button" className="ws-button primary" disabled={working} onClick={() => run('归档申报', async () => { updateJob(await activeGateway().archive(selected.id)); notify('申报任务已归档。'); })}><Archive size={14}/>完成归档</button>}</>}>
@@ -228,6 +246,7 @@ export function TaxApi({ state, services, busy, navigate, notify }: PageProps) {
       {selected.status === 'unknown' && <Notice tone="warning"><strong>申报结果尚不能确认。</strong> {selected.providerTaskId ? '请继续查询同一个任务，不要重复提交。' : '此次请求没有取得可查询任务号，请先在服务商或官方系统核实，再联系服务支持。'} {selected.lastError} {manualResolutionAllowed && <button type="button" className="ws-text-button" onClick={() => { setAutoPoll(false); setDrawerTab('manual'); }}>登记官方核验结果</button>}</Notice>}
       {selected.status === 'cancelled' && selected.attempts === 0 && <Notice>本地草稿已关闭，原数据和操作记录保留。这不是向税局发送作废申请。</Notice>}
       {selected.status === 'failed' && <Notice tone="error"><strong>本次申报失败。</strong> {selected.feedback?.message || selected.lastError || '查看真实反馈，核对原因后再处理。'} 原任务保留审计记录。</Notice>}
+      {selected.lastError && providerFailure && <Notice tone="warning"><strong>{providerFailure.code || '服务商异常'}</strong> {providerFailure.action}{providerFailure.requestId && <p>服务商请求编号：{providerFailure.requestId}</p>}</Notice>}
       {completed.has(selected.status) && <Notice tone={selected.payment.status === 'due' ? 'warning' : 'success'}><strong>{selected.environment === 'sandbox' ? '沙箱反馈：' : ''}{jobStatusName(selected)}。</strong> {selected.feedback?.source === 'official_manual' && <strong>来源：人工核验官方凭证。 </strong>}{selected.feedback?.message || '已取得真实业务反馈。'} {selected.payment.status === 'unknown' && '缴款状态仍待确认，请继续核实。'}</Notice>}
       {selected.status === 'cancelled' && selected.attempts > 0 && selected.feedback?.source === 'official_manual' && <Notice>已按上传的官方作废凭证人工核验并登记结果。本平台没有发送作废请求，原申报和核验轨迹继续保留。</Notice>}
       <div className="ws-tabs"><button type="button" className={drawerTab === 'review' ? 'active' : ''} onClick={() => setDrawerTab('review')}>申报表与办理</button><button type="button" className={drawerTab === 'records' ? 'active' : ''} onClick={() => setDrawerTab('records')}>反馈与审计</button><button type="button" className={drawerTab === 'followup' ? 'active' : ''} onClick={() => setDrawerTab('followup')}>后续事项</button>{manualResolutionAllowed && <button type="button" className={drawerTab === 'manual' ? 'active' : ''} onClick={() => { setAutoPoll(false); setDrawerTab('manual'); }}>人工核验</button>}</div>
@@ -242,7 +261,8 @@ export function TaxApi({ state, services, busy, navigate, notify }: PageProps) {
       </>}
       {drawerTab === 'records' && <>
         <section className="tax-api-drawer-section"><h3>真实业务反馈</h3>{selected.feedback ? <><DetailList items={[["结果来源", selected.feedback.source === 'official_manual' ? '人工核验官方凭证' : '服务商接口返回'],["反馈时间", formatTime(selected.feedback.receivedAt)], ["业务状态", selected.feedback.outcome], ["外部编号", selected.feedback.reference || '尚未取得'], ["反馈说明", selected.feedback.message]]}/><details className="tax-api-json"><summary>{selected.feedback.source === 'official_manual' ? '查看官方凭证核验记录' : '查看服务商返回原文'}</summary><pre>{JSON.stringify(selected.feedback.raw, (key, value) => key === 'base64' ? '[文件内容已保存，请通过任务导出获取]' : value, 2)}</pre></details></> : <p className="tax-api-form-help">尚未收到申报业务反馈。复核或准备申报表不会产生成功回执。</p>}</section>
-        <section className="tax-api-drawer-section"><h3>回执证据 · {selected.receipts.length} 份</h3>{selected.receipts.length ? selected.receipts.map(receipt => <div className="ws-inline-line" key={receipt.id}><span><FileCheck2 size={13} style={{ verticalAlign: -2, marginRight: 6 }}/>{receipt.kind === 'declaration' ? '申报反馈证据' : receipt.kind === 'payment' ? '缴款反馈证据' : '作废反馈证据'}<small className="muted" style={{ display: 'block', marginTop: 2 }}>{receipt.reference} · {formatTime(receipt.obtainedAt)}</small></span><Badge tone="neutral">{receipt.source === 'provider' ? '接口返回' : '人工核验官方凭证'}</Badge></div>) : <p className="tax-api-form-help">还没有可归档的申报或缴款证据。</p>}<p className="tax-api-form-help" style={{ marginTop: 10 }}>接口反馈与业务审计可整体导出。服务商返回的 JSON 证据不代替税局要求的完税证明或正式文书。</p></section>
+        <section className="tax-api-drawer-section"><h3>申报与缴款证据</h3>{selected.receipts.filter(receipt => receipt.kind !== 'tax_certificate').map(receipt => <div className="ws-inline-line" key={receipt.id}><span><FileCheck2 size={13} style={{ verticalAlign: -2, marginRight: 6 }}/>{receipt.kind === 'declaration' ? '申报反馈证据' : receipt.kind === 'payment' ? '缴款反馈证据' : '作废反馈证据'}<small className="muted" style={{ display: 'block', marginTop: 2 }}>{receipt.reference} · {formatTime(receipt.obtainedAt)}</small></span><Badge tone="neutral">{receipt.source === 'provider' ? '接口返回' : '人工核验官方凭证'}</Badge></div>)}{!selected.receipts.length && <p className="tax-api-form-help">还没有可归档的申报或缴款证据。</p>}<p className="tax-api-form-help" style={{ marginTop: 10 }}>接口反馈与业务审计可整体导出。JSON 反馈与完税证明 PDF 分别保存。</p></section>
+        {selected.taxKind === 'pit_business_a' && <TaxCertificates job={selected} gateway={gateway} working={working} canFetch={jobConnectionMatches && provider?.authorizationValid === true} run={run} onUpdated={updateJob}/>}
         <section className="tax-api-drawer-section"><h3>操作轨迹</h3><ol className="tax-api-event-list">{[...selected.events].reverse().map(event => <li key={event.id}><strong>{event.message || event.type}</strong><p>{event.actor} · {event.from ? `${stateNames[event.from]} → ` : ''}{event.to === 'cancelled' && selected.attempts === 0 ? '草稿已关闭' : stateNames[event.to]}{event.requestId ? ` · 请求 ${event.requestId}` : ''}</p><time dateTime={event.at}>{formatTime(event.at)}</time></li>)}</ol></section>
         <details className="tax-api-json"><summary>查看任务版本与数据校验标识</summary><pre>{JSON.stringify({ id: selected.id, sourceBookId: selected.sourceBookId, sourceFilingId: selected.sourceFilingId, financialRevision: selected.financialRevision, formHash: selected.formHash, idempotencyKey: selected.idempotencyKey, attempts: selected.attempts }, null, 2)}</pre></details>
       </>}
@@ -250,6 +270,49 @@ export function TaxApi({ state, services, busy, navigate, notify }: PageProps) {
       {drawerTab === 'followup' && <FollowUps job={selected} gateway={gateway} working={working} run={run} onUpdated={updateJob} apiRecord={syncedRecord} syncTaxRefundToBook={services.syncTaxRefundToBook}/>}
     </Drawer>}
   </div>;
+}
+
+function ConnectionDiagnostics({ provider, gateway, state, filings, working, run, onStatus, navigate }: {
+  provider: ProviderStatus | null; gateway?: TaxGatewayClient; state: PageProps['state']; filings: Filing[]; working: boolean;
+  run: <T>(label: string, operation: () => Promise<T>) => Promise<T | undefined>;
+  onStatus: (status: ProviderStatus) => void; navigate: PageProps['navigate'];
+}) {
+  const [report, setReport] = useState<TaxDiagnosticReport | null>(provider?.lastDiagnostics || null);
+  const [taxKind, setTaxKind] = useState<TaxKind>(provider?.enabledTaxKinds.includes('pit_business_a') ? 'pit_business_a' : 'vat_small');
+  const [filingId, setFilingId] = useState(filings[0]?.id || '');
+  const names: Record<string, string> = { environment: '服务环境', credentials: '应用凭证', taxpayer: '本机主体', authorization: '授权登记', products: '本机税种范围', submission_switch: '提交开关', account_pit_business_a: '个税办税账户', account_vat_small: '企业税账户', form_vat_small: '增值税自动写入范围', vat_form_version: '增值税实际表版', oauth: '应用认证', product_access: '产品访问条件', book_binding: '账套与所属期', investor: '经营者信息', prepayment: '累计预缴', taxpayer_remote: '企业税号与名称', subject_query: '主体查询' };
+  const checks = report?.checks || provider?.configurationChecks || [];
+  const historical = !!report && (!provider?.diagnosticsCurrent || provider.lastDiagnostics?.checkedAt !== report.checkedAt);
+  const check = (mode: TaxDiagnosticInput['mode']) => run(mode === 'configuration' ? '检查本机配置' : mode === 'connection' ? '只读验证应用连接' : '只读核对主体与预缴', async () => {
+    if (!gateway?.diagnose) throw new Error('当前网关版本没有诊断接口，请先更新并重启本机服务。');
+    const result = await gateway.diagnose({ mode, ...(mode === 'subject' ? { taxKind, book: state, filingId } : {}) });
+    setReport(result); onStatus(await gateway.status());
+  });
+  return <section className="tax-api-diagnostics" aria-label="只读接入诊断">
+    <header className="tax-api-inline-head"><div><h2>只读接入诊断</h2><p>先检查配置，再验证连接和主体。这里不会发送申报或扣款。</p></div><ShieldCheck size={18}/></header>
+    <div className="ws-action-row tax-api-diagnostic-actions"><button type="button" className="ws-button" disabled={working || !provider?.available || !gateway?.diagnose} onClick={() => check('configuration')}><ClipboardCheck size={14}/>1. 检查配置</button><button type="button" className="ws-button" disabled={working || !provider?.available || !gateway?.diagnose} onClick={() => check('connection')}><PlugZap size={14}/>2. 验证应用连接</button></div>
+    <p className="tax-api-form-help">没有服务商凭据也可检查本机配置。连接验证只取得或复用应用令牌，不读取税表，不开启提交。</p>
+    <div className="tax-api-diagnostic-subject"><Field label="核对税种"><Select value={taxKind} disabled={working} onChange={event => { setTaxKind(event.target.value as TaxKind); setReport(null); }}><option value="pit_business_a">经营所得 A 表</option><option value="vat_small">小规模增值税及附加</option></Select></Field><Field label="已复核底稿"><Select value={filingId} disabled={working} onChange={event => { setFilingId(event.target.value); setReport(null); }}><option value="">选择本期底稿</option>{filings.filter(filing => filing.kind === 'periodic').map(filing => <option key={filing.id} value={filing.id}>{filing.period}</option>)}</Select></Field><button type="button" className="ws-button" disabled={working || !provider?.available || !gateway?.diagnose || state.demo || !filings.some(filing => filing.id === filingId && filing.kind === 'periodic')} onClick={() => check('subject')}><FileCheck2 size={14}/>3. 核对主体</button></div>
+    {!filings.some(filing => filing.kind === 'periodic') && <p className="tax-api-form-help">主体检查需要本期已复核底稿，以确定查询期间。<button type="button" className="ws-text-button" onClick={() => navigate('tax')}>前往税务底稿</button></p>}
+    {report && <div className="tax-api-diagnostic-summary" role="status"><EnvironmentBadge environment={report.environment}/><span>{formatTime(report.checkedAt)} · {historical ? '历史诊断记录，请重新检查当前配置' : report.ready ? '本次所选检查已通过' : '仍有待处理或尚未核验的项目'}</span><button type="button" className="ws-text-button" onClick={() => downloadText(`OpsDeck-接入诊断-${report.checkedAt.slice(0, 10)}.json`, JSON.stringify(report, null, 2), 'application/json;charset=utf-8')}><Download size={12}/>导出诊断</button></div>}
+    <ul className="tax-api-diagnostic-results" aria-live="polite">{checks.map((item, index) => <li key={`${item.id}-${index}`}><div><strong>{names[item.id] || item.id}</strong><Badge tone={item.status === 'passed' ? 'good' : item.status === 'failed' ? 'danger' : item.status === 'blocked' ? 'warn' : 'neutral'}>{{ passed: '已核对', blocked: '需处理', failed: '失败', not_checked: '未核验' }[item.status]}</Badge></div><p>{item.message}</p>{item.action && <p className="tax-api-diagnostic-action">处理建议：{item.action}</p>}{(item.code || item.requestId) && <small>{item.code && <span>错误码 {item.code}</span>}{item.requestId && <span>请求编号 {item.requestId}</span>}</small>}</li>)}</ul>
+    {report && <p className="tax-api-form-help">{report.limitations.join(' ')}</p>}
+  </section>;
+}
+
+function TaxCertificates({ job, gateway, working, canFetch, run, onUpdated }: {
+  job: TaxJob; gateway?: TaxGatewayClient; working: boolean; canFetch: boolean;
+  run: <T>(label: string, operation: () => Promise<T>) => Promise<T | undefined>; onUpdated: (job: TaxJob) => void;
+}) {
+  const files = job.receipts.filter(receipt => receipt.kind === 'tax_certificate');
+  const paid = job.environment === 'production' && ['paid', 'archived'].includes(job.status) && job.feedback?.outcome !== 'cancelled'
+    && job.payment.status === 'paid' && (job.payment.paidMinor || 0) > 0 && !!job.snapshot.connectionBinding;
+  return <section className="tax-api-drawer-section"><div className="tax-api-inline-head"><h3>完税证明 PDF · {files.length} 份</h3><button type="button" className="ws-button small" disabled={working || !paid || !canFetch || !gateway?.fetchTaxCertificates} onClick={() => run('获取已缴完税证明', async () => { if (!gateway?.fetchTaxCertificates) return; onUpdated(await gateway.fetchTaxCertificates(job.id)); })}><Download size={13}/>从服务商获取原件</button></div>
+    <p className="tax-api-form-help">仅对已核验实际缴款的正式经营所得 A 表获取。此操作不会缴款、补缴或更改申报结果。</p>
+    {!paid && !files.length && <p className="tax-api-form-help">先取得实际缴款金额及申报、缴款证据。沙箱、无需缴款、未缴和已作废任务不使用此接口。</p>}
+    {files.map(receipt => { const file = receipt.data as unknown as TaxCertificateFile; return <div className="tax-api-certificate" key={receipt.id}><div><strong>{file.name}</strong><p>请求绑定所属期 {file.requestedPeriod.startDate} 至 {file.requestedPeriod.endDate} · {(file.byteLength / 1024).toFixed(1)} KiB</p><small>SHA-256 {file.sha256}</small></div><button type="button" className="ws-button small" disabled={working || !gateway?.downloadTaxCertificate} onClick={() => run('下载完税证明原件', async () => { await gateway?.downloadTaxCertificate?.(job.id, receipt.id); })}><Download size={13}/>下载 PDF</button></div>; })}
+    {!!files.length && <Notice>原件已随任务证据保存，文件摘要和格式已校验。接口没有独立返回所属期字段；请打开 PDF 核对正文税号、税款期间、金额和数字签名，不能仅凭请求参数认定文件内容一致。</Notice>}
+  </section>;
 }
 
 function NewJobDrawer({ provider, filings, state, gateway, working, error, onClose, run, navigate, onCreated }: {
@@ -289,7 +352,7 @@ function NewJobDrawer({ provider, filings, state, gateway, working, error, onClo
       </section>
       <hr className="tax-api-divider"/>
       <Field label="申报表准备方式"><select value={useImport ? 'import' : 'automatic'} onChange={event => setUseImport(event.target.value === 'import')} disabled={working}><option value="automatic">按已支持规则生成并校验</option><option value="import">导入已核对的服务商完整申报数据</option></select></Field>
-      {!useImport && <p className="tax-api-form-help" style={{ marginTop: 9 }}>经营所得 A 表需要服务器配置已审核模板，并匹配当前投资者。增值税采用服务商实时初始化表，关键金额须与底稿一致。表版、人员或口径不满足时会暂停；异步初始化完成后，可再次准备。</p>}
+      {!useImport && <p className="tax-api-form-help" style={{ marginTop: 9 }}>经营所得 A 表需要服务器配置已审核模板，并匹配当前投资者、属期和底稿金额。增值税目前只提供资料及表版查询，尚未开放自动提交。表版、人员或口径不满足时会暂停。</p>}
       {useImport && <div className="tax-api-drawer-section"><Notice tone="warning">导入数据必须符合当前税种、属期和服务商表版。系统仍会校验主体和关键金额，导入后还需人工复核。</Notice><div className="ws-action-row" style={{ marginBottom: 10 }}><button type="button" className="ws-button small" disabled={working} onClick={() => fileInput.current?.click()}><FileJson2 size={13}/>读取 JSON 文件</button></div><input type="file" ref={fileInput} accept="application/json,.json" className="ws-file-input" onChange={async event => { const file = event.target.files?.[0]; if (!file) return; setImportError(''); try { if (file.size > 1_000_000) throw new Error('申报表文件不能超过 1 MB。'); const text = await file.text(); JSON.parse(text); setPayloadText(text); } catch (failure) { setImportError(`无法读取文件：${errorText(failure)}`); } finally { event.target.value = ''; } }}/><Field label="完整申报数据（JSON）"><textarea className="tax-api-import" value={payloadText} onChange={event => setPayloadText(event.target.value)} spellCheck={false} placeholder="粘贴经核对的服务商申报表 JSON；请勿填写应用密钥或办税密码"/></Field>{importError && <p className="negative" style={{ marginTop: 8, fontSize: 12 }}>{importError}</p>}</div>}
       <div className="tax-api-status-note" style={{ marginTop: 18 }}><Info size={14}/><span>此步骤只准备申报表。复核和正式提交将在下一步分别确认。</span></div>
     </>}

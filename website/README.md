@@ -33,7 +33,7 @@ npm test --prefix website
 `GH_TOKEN` 只需要 `contents: read`、`actions: read` 和 `attestations: read`。
 prepare 会验证完整 28 个公开附件、原发布运行与源码绑定、校验清单和构建证明；不使用
 Cloudflare 凭据、不上传 R2、不执行安装包。已落盘的 `release-input` 逐文件验证后复用。
-也可以显式指定 `--tag v0.10.1-preview.5`，不用当前源码版本猜测旧发布包版本。
+也可以显式指定 `--tag v0.11.0-preview.6`，不用当前源码版本猜测旧发布包版本。
 
 构建输出包含 `dist/client`、受保护的 Sites 适配器 `dist/server/index.js` 及
 `dist/.openai/hosting.json`。Cloudflare 部署仅使用 `dist/client` 和单独的
@@ -149,7 +149,7 @@ job summary 显示实际源码 SHA、发布 tag 和验证结果。网站缺凭�
 
 ```bash
 node website/scripts/check-downloads.mjs https://opsdeck.flyfish.group --all
-node website/scripts/check-downloads.mjs https://opsdeck.flyfish.group --all --tag=v0.10.1-preview.5
+node website/scripts/check-downloads.mjs https://opsdeck.flyfish.group --all --tag=v0.11.0-preview.6
 ```
 
 此命令流式校验 28 个实际下载的大小和 SHA-256，并对最大安装包验证 HEAD、ETag、

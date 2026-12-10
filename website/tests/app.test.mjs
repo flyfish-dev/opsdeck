@@ -146,6 +146,57 @@ function stableTestCatalog() {
   for (const item of value.builds) item.distribution.ready = true;
   return validateCatalog(value);
 }
+function previewTestCatalog(version, number) {
+  // Synthetic, local-only ordering cases; no such release is published or
+  // fetched. Retain the validated matrix while changing its versioned URLs.
+  const value = structuredClone(catalog);
+  value.version = version;
+  value.tag = `v${version}-preview.${number}`;
+  value.releaseUrl = `https://github.com/flyfish-dev/opsdeck/releases/tag/${value.tag}`;
+  for (const item of value.packages)
+    item.name = item.name.replace(/^OpsDeck_[^_]+_/, `OpsDeck_${version}_`);
+  for (const item of [...value.packages, ...value.metadata]) {
+    item.downloadUrl = `/downloads/${value.tag}/${item.name}`;
+    item.githubUrl = `https://github.com/flyfish-dev/opsdeck/releases/download/${value.tag}/${item.name}`;
+  }
+  return validateCatalog(value);
+}
+const versionRaces = [
+  ["numeric major", ["2.0.0", 1], ["10.0.0", 1]],
+  ["numeric minor", ["1.9.0", 1], ["1.10.0", 1]],
+  ["numeric patch", ["1.0.9", 1], ["1.0.10", 1]],
+  ["numeric preview run", ["1.0.0", 2], ["1.0.0", 10]],
+];
+function assertReleaseDownload(value, source) {
+  assert(
+    document.querySelector(".version-line").textContent.includes(value.tag),
+  );
+  const file = value.packages.find(
+    (item) =>
+      item.platform === "windows" &&
+      item.architecture === "x64" &&
+      item.kind === "setup",
+  );
+  assert.equal(download().getAttribute("download"), file.name);
+  assert.equal(
+    download().getAttribute("href"),
+    source === "edge" ? file.downloadUrl : file.githubUrl,
+  );
+  assert(
+    document.querySelector(".download-source").textContent.includes(
+      source === "edge" ? "Cloudflare 边缘下载" : "GitHub 备用下载",
+    ),
+  );
+  for (const link of document.querySelectorAll(".metadata-links a[download]")) {
+    const item = value.metadata.find(
+      (entry) => entry.name === link.getAttribute("download"),
+    );
+    assert.equal(
+      link.getAttribute("href"),
+      source === "edge" ? item.downloadUrl : item.githubUrl,
+    );
+  }
+}
 
 test("published fallback retains its preview tag, real repository links and all six architectures", () => {
   assert.equal(catalog.channel, "preview");
@@ -374,6 +425,72 @@ test("refresh retains a verified download and a late fallback cannot overwrite a
     document.querySelector(".download-source").textContent,
     /Cloudflare 边缘下载/,
   );
+});
+
+test("an older edge response that arrives first upgrades to a newer verified fallback", async (t) => {
+  for (const [label, oldVersion, newVersion] of versionRaces) {
+    await t.test(label, async (subtest) => {
+      const older = previewTestCatalog(...oldVersion),
+        newer = previewTestCatalog(...newVersion);
+      let completeFallback;
+      await mount(subtest, "/download?platform=windows&arch=x64", (url) =>
+        url.startsWith("/api/")
+          ? Promise.resolve(json(older))
+          : new Promise((resolve) => {
+              completeFallback = resolve;
+            }),
+      );
+      assertReleaseDownload(older, "edge");
+      await act(async () => {
+        completeFallback(json(newer));
+        await Promise.resolve();
+      });
+      await flush();
+      assertReleaseDownload(newer, "github");
+      assert.equal(
+        document.querySelector(".source-note button").disabled,
+        false,
+      );
+    });
+  }
+});
+
+test("a newer fallback is retained when an older edge response arrives later or both sources regress on refresh", async (t) => {
+  for (const [label, oldVersion, newVersion] of versionRaces) {
+    await t.test(label, async (subtest) => {
+      const older = previewTestCatalog(...oldVersion),
+        newer = previewTestCatalog(...newVersion);
+      let completeEdge,
+        refreshing = false;
+      await mount(subtest, "/download?platform=windows&arch=x64", (url) => {
+        if (refreshing) return Promise.resolve(json(older));
+        return url.startsWith("/api/")
+          ? new Promise((resolve) => {
+              completeEdge = resolve;
+            })
+          : Promise.resolve(json(newer));
+      });
+      assertReleaseDownload(newer, "github");
+      assert.equal(
+        document.querySelector(".source-note button").disabled,
+        true,
+      );
+      await act(async () => {
+        completeEdge(json(older));
+        await Promise.resolve();
+      });
+      await flush();
+      assertReleaseDownload(newer, "github");
+      refreshing = true;
+      await click(document.querySelector(".source-note button"));
+      assertReleaseDownload(newer, "github");
+      assert.equal(
+        document.querySelector(".source-note button").disabled,
+        false,
+      );
+      assert.equal(document.querySelector(".package-state"), null);
+    });
+  }
 });
 
 test("a malformed fallback or unavailable catalogs expose retry and GitHub history without an unverified download", async (t) => {

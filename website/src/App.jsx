@@ -223,6 +223,33 @@ function date(value) {
     timeZone: "Asia/Shanghai",
   }).format(new Date(value));
 }
+function releaseOrder(tag) {
+  // The publisher emits numeric release versions and preview run numbers.
+  // Unknown tag schemes must not be guessed when choosing a download version.
+  const match =
+    /^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)-preview\.([1-9]\d*)$/.exec(
+      tag,
+    );
+  if (!match) throw new Error("catalog_version_unsupported");
+  return match.slice(1).map((part) => BigInt(part));
+}
+function compareReleaseTags(left, right) {
+  const first = releaseOrder(left),
+    second = releaseOrder(right);
+  for (let index = 0; index < first.length; index++) {
+    if (first[index] > second[index]) return 1;
+    if (first[index] < second[index]) return -1;
+  }
+  return 0;
+}
+function chooseCatalog(previous, catalog, source) {
+  const comparison = previous.catalog
+    ? compareReleaseTags(catalog.tag, previous.catalog.tag)
+    : 1;
+  if (comparison > 0 || (comparison === 0 && source === "edge"))
+    return { ...previous, state: "ready", catalog, source };
+  return previous;
+}
 async function fetchCatalog(url, signal) {
   const response = await fetch(url, {
     signal,
@@ -239,6 +266,7 @@ async function fetchCatalog(url, signal) {
   const catalog = validateCatalog(await response.json());
   if (catalog.channel !== RELEASE_CHANNEL)
     throw new Error("catalog_channel_mismatch");
+  releaseOrder(catalog.tag);
   return catalog;
 }
 function useRelease() {
@@ -253,7 +281,7 @@ function useRelease() {
     const controller = new AbortController(),
       fallbackController = new AbortController();
     let active = true,
-      edgeReady = false,
+      edgeCatalog = null,
       edgeFinished = false,
       fallbackFinished = false;
     setResult((previous) => ({
@@ -264,10 +292,15 @@ function useRelease() {
     const timer = setTimeout(() => controller.abort(), 7000),
       fallbackTimer = setTimeout(() => fallbackController.abort(), 5000);
     const finish = () => {
-      if (active && edgeFinished && fallbackFinished && !edgeReady) {
+      if (active && edgeFinished && fallbackFinished) {
         setResult((previous) =>
           previous.catalog
-            ? { ...previous, source: "github", checking: false }
+            ? {
+                ...previous,
+                source:
+                  previous.catalog.tag === edgeCatalog?.tag ? "edge" : "github",
+                checking: false,
+              }
             : { state: "error", catalog: null, source: null, checking: false },
         );
       }
@@ -279,12 +312,14 @@ function useRelease() {
           controller.signal,
         );
         if (active) {
-          edgeReady = true;
-          setResult({
-            state: "ready",
-            catalog,
-            source: "edge",
-            checking: false,
+          edgeCatalog = catalog;
+          setResult((previous) => {
+            const selected = chooseCatalog(previous, catalog, "edge");
+            return {
+              ...selected,
+              source: selected.catalog.tag === catalog.tag ? "edge" : "github",
+              checking: false,
+            };
           });
         }
       } catch {
@@ -306,19 +341,17 @@ function useRelease() {
           "/releases/fallback.json",
           fallbackController.signal,
         );
-        if (active && !edgeReady)
+        if (active)
           setResult((previous) => {
-            if (edgeReady) return previous;
-            // A refresh must not replace a previously verified newer release with
-            // the older packaged fallback. Its GitHub URLs remain valid fallback.
-            return previous.catalog
-              ? { ...previous, checking: !edgeFinished }
-              : {
-                  state: "ready",
-                  catalog,
-                  source: "github",
-                  checking: !edgeFinished,
-                };
+            const selected = chooseCatalog(previous, catalog, "github");
+            return {
+              ...selected,
+              source:
+                selected.catalog.tag === edgeCatalog?.tag
+                  ? "edge"
+                  : selected.source,
+              checking: !edgeFinished,
+            };
           });
       } catch {
         /* Only both failed sources, with no verified catalog, are fatal. */
@@ -890,7 +923,7 @@ function DownloadPage({ release, notify, route }) {
                   <p className="source-note">
                     {release.checking
                       ? "正在检查边缘下载；当前可直接从 GitHub 下载已验证版本。"
-                      : "加速清单暂不可用，当前展示最近验证的公开版本。"}
+                      : "当前展示已验证的公开版本，使用 GitHub 备用下载。"}
                     <button
                       onClick={release.refresh}
                       disabled={release.checking}

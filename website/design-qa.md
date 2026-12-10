@@ -54,12 +54,12 @@ page. The following checks remain open:
 
 ## Implementation and interaction verification
 
-The independent DOM regression suite contains 14 tests. Together with the
-download Worker and protected template checks, `npm test` passed 36 tests (18 Worker, 14 DOM, 4 protected template).
+The independent DOM regression suite contains 24 tests. Together with the
+download Worker and protected template checks, `npm test` passed 46 tests (18 Worker, 24 DOM, 4 protected template).
 These tests cover real release catalog validation, all 24 package selections,
 SHA-256 values, source fallback races, refresh behavior, hash/history
 navigation, tab key handling, accessible dialog naming and clipboard failure.
-The production website build also passed. These are not browser visual tests.
+The production website build also passed from a clean state with no existing `dist` directory. The download loader retains the numerically newest verified release across both response orders and refreshes; equal tags prefer the edge source. These are not browser visual tests.
 
 Native browser interactions still to verify:
 
@@ -73,6 +73,10 @@ Native browser interactions still to verify:
 - Console errors and network failures during all primary flows.
 
 Console errors checked in a rendered OpsDeck page: **not yet available**.
+
+## Deployment evidence
+
+The actual deployment workflow [48525736407](https://github.com/flyfish-dev/opsdeck/actions/runs/48525736407) passed public preview.6 preparation, build, the then-current 36 Node tests, 42 Python tests, actual workerd/R2 acceptance, Wrangler dry-run and retention of the 19-file artifact. Its final deployment step stopped before any Cloudflare write because `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` were absent. The later download-version selection changes pass 46 local tests and are submitted for another CI run. Neither missing authorization nor successful offline checks count as a visual comparison.
 
 ## Comparison history
 

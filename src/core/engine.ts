@@ -210,6 +210,21 @@ export function applyAction(previous:PlatformState,action:PlatformAction,context
    const i:Invoice={id:uid(),number:'',code:'',date:'',recognitionDate:action.invoice.date,direction:'sales',kind:'normal',counterparty:'',taxNo:'',netMinor:0,taxMinor:0,grossMinor:0,taxTreatment:'standard_1',exemptionReason:'',status:'draft',verification:'pending',verificationNote:'',contractId:'',redOf:'',replacesUnbilledTransactionId:'',attachmentIds:[],notes:'',recognizeRevenue:true,purchaseAccountCode:'',createdAt:at,updatedAt:at,...old,...(action.invoice as Partial<Invoice>)};
    i.id=old?.id??uid();i.status='draft';i.verification=old?.verification??'pending';i.updatedAt=at;validateInvoice(state,i);if(old)state.invoices=state.invoices.map(x=>x.id===i.id?i:x);else state.invoices.push(i);entityId=i.id;financial=true;detail=`保存发票 ${i.number}`;break;
   }
+  case 'correct_invoice_date': {
+   const i=byId(state.invoices,action.id,'发票');
+   requireValue(i.status==='confirmed','INVOICE_TRANSITION','只有已确认发票需要此更正流程，草稿请直接编辑。');
+   requireValue(action.reason.trim().length>=4,'REASON_REQUIRED','请填写至少 4 个字的日期更正原因。');
+   const date=action.date.trim(),recognitionDate=action.recognitionDate.trim();
+   requireValue(date!==i.date||recognitionDate!==i.recognitionDate,'NO_CHANGE','开票日期或确认日期没有变化，请修改后再保存。');
+   openDate(state,date);openDate(state,recognitionDate);
+   const corrected={...i,date,recognitionDate};validateInvoice(state,corrected);
+   const previousDate=i.date,previousRecognitionDate=i.recognitionDate;
+   unlockSource(state,'invoice',i.id);
+   Object.assign(i,corrected);
+   i.status='draft';i.verification='pending';i.updatedAt=at;
+   i.notes=[i.notes,`日期更正：${previousDate}→${date}，确认日期：${previousRecognitionDate}→${recognitionDate}。原因：${action.reason.trim()}`].filter(Boolean).join('\n');
+   entityId=i.id;financial=true;detail=`更正开票日期 ${previousDate}→${date}，确认日期 ${previousRecognitionDate}→${recognitionDate}；退回草稿并待重新核验。${action.reason.trim()}`;break;
+  }
   case 'confirm_invoice': {
    const i=byId(state.invoices,action.id,'发票');requireValue(i.status==='draft','INVOICE_TRANSITION','只有草稿发票可以确认。');validateInvoice(state,i);if(i.direction==='purchase')requireValue(['1123','1405','1601','5401','5601','5602','5603'].includes(i.purchaseAccountCode),'PURCHASE_ACCOUNT_REQUIRED','请先确认进项采购科目，避免将资产或预付误计费用。');requireValue(i.verification!=='rejected','INVOICE_REJECTED','查验异常发票不能确认入账。');i.status='confirmed';i.updatedAt=at;entityId=i.id;financial=true;detail=`确认发票 ${i.number}`;break;
   }

@@ -104,6 +104,7 @@ export type PlatformAction =
  | {type:'save_contract'; contract: Partial<Contract> & Pick<Contract,'title'|'customer'|'amountMinor'>}
  | {type:'set_contract_status'; id: string; status: Contract['status']}
  | {type:'save_invoice'; invoice: Partial<Invoice> & Pick<Invoice,'number'|'date'|'direction'|'counterparty'|'netMinor'|'taxMinor'|'grossMinor'>}
+ | {type:'correct_invoice_date'; id: string; date: string; recognitionDate: string; reason: string}
  | {type:'confirm_invoice'; id: string}
  | {type:'void_invoice'; id: string; reason: string}
  | {type:'verify_invoice'; id: string; verification: Invoice['verification']; note: string}

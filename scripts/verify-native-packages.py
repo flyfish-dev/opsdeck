@@ -98,18 +98,38 @@ def verify(family, arch):
         assert command(['dpkg-deb', '--field', str(deb), 'Version']).strip() == version
         assert command(['dpkg-deb', '--field', str(deb), 'Architecture']).strip() == ('amd64' if arch == 'x64' else 'arm64')
         assert command(['rpm', '-qp', '--qf', '%{VERSION} %{ARCH}', str(rpm)]).strip() == f'{version} ' + ('x86_64' if arch == 'x64' else 'aarch64')
-        command(['sudo', 'apt-get', 'install', '-y', str(deb)])
-        installed = Path('/usr/bin/indiebiz-manager')
-        if not installed.is_file() or sha256(installed) != sha256(binary):
-            raise RuntimeError('Installed DEB binary differs from the build')
-        checks['deb-install-startup'] = {'status': 'passed', 'detail': smoke(installed, family, 'Installed DEB')}
+        # Tauri patches the executable's bundle-type marker for each format.
+        # Compare an installed DEB with its own verified archive payload, not
+        # the standalone binary subsequently patched for the AppImage build.
+        with tempfile.TemporaryDirectory(prefix='opsdeck-deb-') as temp:
+            command(['dpkg-deb', '-x', str(deb), temp])
+            payload = Path(temp) / 'usr/bin/indiebiz-manager'
+            if not payload.is_file():
+                raise RuntimeError('DEB executable payload is missing')
+            payload_description = command(['file', str(payload)])
+            if ('x86-64' if arch == 'x64' else 'ARM aarch64') not in payload_description:
+                raise RuntimeError(f'DEB payload architecture differs: {payload_description}')
+            command(['sudo', 'apt-get', 'install', '-y', str(deb)])
+            installed = Path('/usr/bin/indiebiz-manager')
+            if not installed.is_file() or sha256(installed) != sha256(payload):
+                raise RuntimeError('Installed DEB binary differs from its package payload')
+        checks['deb-install-startup'] = {'status': 'passed', 'detail': 'DEB payload architecture and installed-payload SHA-256 match. ' + smoke(installed, family, 'Installed DEB')}
         with tempfile.TemporaryDirectory(prefix='opsdeck-appimage-') as temp:
             extracted = subprocess.run([str(appimage), '--appimage-extract'], cwd=temp, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
             if extracted.returncode:
                 raise RuntimeError('AppImage extraction failed')
             embedded = Path(temp) / 'squashfs-root/usr/bin/indiebiz-manager'
-            if not embedded.is_file() or sha256(embedded) != sha256(binary):
-                raise RuntimeError('AppImage payload differs from the build')
+            # linuxdeploy can strip/set RPATH inside AppDir. Compare with its
+            # final deployment payload, not the un-deployed standalone ELF.
+            deployed = release / 'bundle/appimage/indiebiz-manager.AppDir/usr/bin/indiebiz-manager'
+            for payload in [embedded, deployed]:
+                if not payload.is_file():
+                    raise RuntimeError('AppImage deployment payload is missing')
+                if ('x86-64' if arch == 'x64' else 'ARM aarch64') not in command(['file', str(payload)]):
+                    raise RuntimeError('AppImage deployment payload architecture differs')
+            if sha256(embedded) != sha256(deployed):
+                raise RuntimeError('AppImage payload differs from the final deployed AppDir')
+            checks['appimage-payload'] = {'status': 'passed', 'detail': f'Extracted ELF matches the final linuxdeploy AppDir exactly: SHA-256 {sha256(deployed)}'}
         checks['appimage-startup'] = {'status': 'passed', 'detail': smoke(appimage, family, 'AppImage extract-and-run')}
         archive = one(ROOT / f'artifacts/linux/{arch}', '*.tar.gz')
         with tempfile.TemporaryDirectory(prefix='opsdeck-portable-') as temp:

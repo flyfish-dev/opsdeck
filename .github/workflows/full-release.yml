@@ -13,7 +13,9 @@ permissions:
   contents: read
 concurrency:
   group: opsdeck-release-${{ github.ref }}
-  cancel-in-progress: false
+  # A superseded build must not hold up fixes. Any interrupted upload remains
+  # an unpublished draft; published versioned assets are never overwritten.
+  cancel-in-progress: true
 jobs:
   windows:
     uses: ./.github/workflows/windows-msix.yml

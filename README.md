@@ -1,4 +1,4 @@
-# OpsDeck v0.10.0 · 个体管家
+# OpsDeck v0.10.1 · 个体管家
 
 OpsDeck 是面向中国大陆个体工商户的本地经营与财税工作台。合同、发票、银行流水、复式记账、税务底稿、财务报表、工商年报和资料归档共用一份账套。v0.10 加入本机报税网关，将申报准备、人工复核、服务商提交、异步查询、官方凭证核验、缴款记录和银行记账连接起来。
 
@@ -29,7 +29,7 @@ npm start
 | 本机同源网关版本 | `npm run build` 后 `npm start` | 支持，浏览器 IndexedDB 保存账套 | 配置及授权齐备、通过各项校验后可用。 |
 | 纯前端开发 | `npm run dev` | 支持前端开发与调试 | 不连接报税网关。 |
 | Vite 前端预览 | `npm run preview` | 预览已构建前端 | 不连接报税网关。 |
-| 离线便携 HTML | `npm run build:portable`，输出 `portable/OpsDeck-v0.10.html` | 支持，无需 CDN；浏览器文件存储策略需留意 | 不连接报税网关。 |
+| 离线便携 HTML | `npm run build:portable`，输出 `portable/OpsDeck-v0.10.1.html` | 支持，无需 CDN；浏览器文件存储策略需留意 | 不连接报税网关。 |
 | Tauri 桌面源码 | 自行配置 Rust 和系统依赖后构建 | 桌面 SQLite 与原生文件能力 | 本版桌面窗口不连接报税网关；API 使用本机同源版本。 |
 
 固定使用同一浏览器、地址和端口。端口、浏览器、文件位置或设备变化可能对应不同的浏览器账套；更换之前先导出完整备份。
@@ -49,7 +49,7 @@ npm start
 | 工商年报 | 独立年度快照、人数及网址核对、官方办理、真实提交证明与归档。 |
 | 资料与备份 | 原件及 SHA-256、业务关联、普通/加密备份、校验恢复、还原前恢复点与审计轨迹。 |
 
-界面提供紧凑表格、筛选搜索、抽屉详情、快捷跳转和减少动画偏好支持。各业务步骤保留引用关系；已经过账的会计事实通过冲销和后续处理更正。已确认发票的日期更正会退回草稿并重新核验、确认和生成凭证，具体约束见[发票日期更正业务闭环](docs/INVOICE_DATE_CORRECTION.md)。
+0.10.1 补齐已结账发票更正、查验失效、收付款/红冲关联、跨窗口编辑、跨账套导入、损坏账套备份恢复及报税作废重报等异常分支。界面提供紧凑表格、筛选搜索、抽屉详情、快捷跳转和减少动画偏好支持。各业务步骤保留引用关系；已经过账的会计事实通过冲销和后续处理更正。已确认发票的日期更正会退回草稿并重新核验、确认和生成凭证，具体约束见[发票日期更正业务闭环](docs/INVOICE_DATE_CORRECTION.md)。
 
 ## 接入一键报税
 
@@ -138,7 +138,7 @@ npm run tauri build
 
 桌面构建还需要项目指定的 Rust 工具链、Tauri 与各平台系统依赖。完整工程交付覆盖 Windows x64/ARM64 的 MSI、NSIS、独立 EXE、ZIP 和 MSIX，macOS ARM64/x64 的 DMG 和 APP ZIP，以及 Linux x64/ARM64 的 DEB、RPM、AppImage 和便携包。ZIP 不运行安装器，但账套仍写入用户数据目录，不通过 Store 自动更新。全平台文件矩阵和复现命令见 [全平台构建、交付与正式上架交接](docs/RELEASE_HANDOFF.md)，Microsoft Store 专用流程见 [Microsoft Store 与 MSIX 发布指南](docs/MICROSOFT_STORE.md)。Store 候选包需要使用 Partner Center 的真实应用身份，并在认证后由 Microsoft 免费重新签名；本地测试签名包和未签名 NSIS/MSI 不作为客户正式分发版本。实际生产服务商连接、真实企业报税和缴款同样尚未验收。
 
-每次向 `main` 推送代码，都会自动构建全部平台和架构，并在全部成功后更新[全平台 continuous 预发布下载页](https://github.com/flyfish-dev/opsdeck/releases/tag/continuous)。该下载页属于工程预览，不能替代正式签名和商店认证。
+每次向 `main` 推送代码，都会构建并验证六个平台/架构，完整 24 包通过后发布不可变的 `v0.10.1-preview.N`。下载见 [Releases](https://github.com/flyfish-dev/opsdeck/releases)，每批附精确提交、SHA-256 和 GitHub/Sigstore 构建溯源证明；上传后还会逐个下载复核。旧 `continuous` 仅保留历史，不再覆盖。当前按用户确认先预发布，Windows 正式签名与 macOS 公证尚未配置。
 
 ## 项目结构
 

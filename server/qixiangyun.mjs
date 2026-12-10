@@ -41,6 +41,14 @@ export function redactProviderData(value, secrets = []) {
   return value;
 }
 
+function parseProviderResponse(text) {
+  // QXY task IDs are int64 values. Recover the exact integer token before a
+  // rounded JavaScript number can be used in a follow-up request. Other numeric
+  // fields, including tax amounts, retain their existing validation rules.
+  return JSON.parse(text, (key, value, context) => key === 'taskId' && typeof value === 'number'
+    && !Number.isSafeInteger(value) && /^[1-9]\d*$/.test(context?.source || '') ? context.source : value);
+}
+
 /** Fetch is injectable for deterministic contract tests, never a selectable mock in the running app. */
 export function createQixiangyunClient(config, { fetchImpl = globalThis.fetch, now = () => Date.now(), timeoutMs = 15000 } = {}) {
   if (!['https://api.qixiangyun.com', 'https://sandbox-api.qixiangyun.com'].includes(config.baseUrl)) throw new Error('不允许未核验的报税服务地址。');
@@ -66,8 +74,8 @@ export function createQixiangyunClient(config, { fetchImpl = globalThis.fetch, n
       if (reader) {
         try { for (;;) { const { done, value } = await reader.read(); if (done) break; bytes += value.byteLength; if (bytes > 4 * 1024 * 1024) throw new Error('response too large'); chunks.push(Buffer.from(value)); } }
         finally { await reader.cancel().catch(() => {}); }
-        result = JSON.parse(Buffer.concat(chunks).toString('utf8'));
-      } else result = JSON.parse(await response.text());
+        result = parseProviderResponse(Buffer.concat(chunks).toString('utf8'));
+      } else result = parseProviderResponse(await response.text());
       if (!result || typeof result !== 'object' || Array.isArray(result)) throw new Error('invalid envelope');
     } catch { throw new ProviderError('服务商响应格式异常；不能据此判定申报成功。', { code: 'INVALID_RESPONSE', outcome: mutation ? 'unknown' : 'rejected' }); }
     const allowed = path === '/v2/public/oauth2/login' || path.startsWith('/v2/scjy/') ? ['2000'] : ['2000', 'SUCCESS'];

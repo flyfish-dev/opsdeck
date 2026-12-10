@@ -5,6 +5,11 @@ function base(raw, job, now) {
     code: String(raw.code || ''), receivedAt: now.toISOString(), message: '已取得原始反馈，税局最终状态尚需确认。', raw };
 }
 function safeAmount(value) { try { const n = amount(value, '税局金额'); return n >= 0 ? n : null; } catch { return null; } }
+function safeIdentifier(value, limit = 200) {
+  if ((typeof value === 'string' && value.trim().length > 0 && value.length <= limit)
+    || (typeof value === 'number' && Number.isSafeInteger(value) && value > 0)) return String(value);
+  return null;
+}
 function detailObject(value) {
   if (typeof value === 'string') { try { return JSON.parse(value); } catch { return null; } }
   return value && typeof value === 'object' && !Array.isArray(value) ? value : null;
@@ -15,7 +20,8 @@ export function parsePitFeedback(raw, job, now = new Date()) {
   const out = base(raw, job, now), result = raw.data?.result;
   if (!result || typeof result !== 'object') return out;
   if (typeof result.taskId === 'number' && !Number.isSafeInteger(result.taskId)) return { ...out, message: '任务号发生数值精度丢失，不能匹配此次申报。' };
-  if (result.taskId && String(result.taskId) !== job.providerTaskId) return { ...out, message: '服务商反馈任务号不匹配，已保留原始响应供核对。' };
+  const taskId = safeIdentifier(result.taskId);
+  if (!taskId || taskId !== job.providerTaskId) return { ...out, message: '服务商反馈缺少有效任务号或任务号不匹配，已保留原始响应供核对。' };
   if (String(result.taskStatus) !== '3') {
     // Only documented pending values are displayed as processing; unfamiliar codes remain unknown.
     return { ...out, outcome: ['0','1','2'].includes(String(result.taskStatus)) ? 'processing' : 'unknown', message: String(result.message || result.taskStatusName || out.message).slice(0, 500) };
@@ -27,7 +33,7 @@ export function parsePitFeedback(raw, job, now = new Date()) {
   if (String(row.zzhm) !== String(person.zzhm) || row.xm !== person.xm || row.zzlx !== person.zzlx) return { ...out, message: '申报反馈的经营者与已复核申报表不一致。' };
   const status = String(row.sbztbj), feedbackStatus = String(row.fkztbj);
   if (status === '3' && feedbackStatus === '4') return { ...out, outcome: 'rejected', message: String(row.fkzt || row.sbzt || '税局明确反馈申报失败。').slice(0, 500) };
-  const details = detailObject(row.fknr), reference = String(details?.sblsh || details?.sbxh || '');
+  const details = detailObject(row.fknr), reference = safeIdentifier(details?.sblsh || details?.sbxh, 500);
   if (!reference) return { ...out, message: '返回了状态但缺少真实申报流水号，需继续核对回执。' };
   const due = safeAmount(row.ybtse);
   if (due === null || due !== job.expectedTaxMinor) return { ...out, reference, message: '税局反馈金额与复核金额不同或不完整，需人工核对，不能自动结案。' };
@@ -51,11 +57,12 @@ export function parsePitPayment(raw, job, now = new Date()) {
   if (amounts.some(x => x === null)) return { ...out, message: '扣款反馈缺少实际金额。' };
   const paidMinor = amounts.reduce((sum, n) => sum + n, 0);
   if (!Number.isSafeInteger(paidMinor) || paidMinor !== job.expectedTaxMinor) return { ...out, message: '实际缴款与申报税额不一致，需核对多笔、补缴或滞纳金。' };
-  if (!job.externalReference || !raw.reqId) return { ...out, message: '缺少已确认申报流水或缴款查询请求标识。' };
+  const queryId = safeIdentifier(raw.reqId, 500);
+  if (!job.externalReference || !queryId) return { ...out, message: '缺少已确认申报流水或缴款查询请求标识。' };
   // The provider's read-only result proves payment, but does not expose a bank transaction number.
   // A clearly labelled query evidence reference is used; cash posting separately requires the real bank reference.
   return { ...out, outcome: 'paid', reference: job.externalReference, dueMinor: job.expectedTaxMinor, paidMinor,
-    paymentReference: `QXY-QUERY:${raw.reqId}`, message: '税局缴款查询成功，实际金额一致。该查询证据不是银行流水号，请单独核对实际出账。' };
+    paymentReference: `QXY-QUERY:${queryId}`, message: '税局缴款查询成功，实际金额一致。该查询证据不是银行流水号，请单独核对实际出账。' };
 }
 
 /** Enterprise-task envelope success alone is not a tax-bureau declaration receipt. */
@@ -64,9 +71,10 @@ export function parseVatFeedback(raw, job, now = new Date()) {
 }
 
 export function taskIdFromAcceptance(raw) {
-  const id = raw?.data?.taskId;
-  // Numeric IDs beyond 2^53 have already lost precision; never poll a rounded ID.
-  gate((typeof id === 'string' && id.trim().length > 0 && id.length <= 200) || (typeof id === 'number' && Number.isSafeInteger(id) && id > 0),
+  const id = safeIdentifier(raw?.data?.taskId);
+  // The HTTP parser preserves int64 tokens as strings. A number that reaches
+  // this boundary without its original token is still unsafe and must fail.
+  gate(id !== null,
     'ACCEPTANCE_SCHEMA_UNKNOWN', '服务商已返回响应，但任务号结构未适配或数值精度不安全。请核对原始响应，不能再次提交。');
-  return String(id);
+  return id;
 }

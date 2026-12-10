@@ -2,7 +2,7 @@
 param(
   [ValidateSet('x64', 'arm64')]
   [string]$Architecture = 'x64',
-  [string]$Version = '0.10.0',
+  [string]$Version,
   [string]$BinaryPath,
   [string]$OutputDirectory
 )
@@ -10,6 +10,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 $Root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
+if (!$Version) { $Version = (Get-Content (Join-Path $Root 'package.json') -Raw | ConvertFrom-Json).version }
 $Architecture = $Architecture.ToLowerInvariant()
 if ($env:OS -ne 'Windows_NT') {
   throw 'build-portable-zip.ps1 must run on Windows.'
@@ -108,6 +109,8 @@ $result = [ordered]@{
   DistributionStatus = 'Unsigned engineering artifact; not a substitute for Microsoft Store signing'
   Size = $item.Length
   Sha256 = (Get-FileHash $zipPath -Algorithm SHA256).Hash
+  SourceCommit = $env:GITHUB_SHA
+  RunId = $env:GITHUB_RUN_ID
   BuiltAtUtc = [DateTime]::UtcNow.ToString('o')
 }
 $result | ConvertTo-Json | Set-Content "$zipPath.json" -Encoding UTF8

@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {createEmptyState,applyAction,checkPeriod} from '../src/core/index';
+import {createEmptyState,applyAction,checkPeriod,calculateTax} from '../src/core/index';
 import type {PlatformState,PlatformAction} from '../src/core/types';
 
 const AT='2026-12-09T03:00:00.000Z';
@@ -28,6 +28,7 @@ test('confirmed invoice date correction resets verification and rebuilds the acc
   const invoice=s.invoices[0];
   assert.equal(invoice.date,'2026-11-06');assert.equal(invoice.recognitionDate,'2026-11-07');
   assert.equal(invoice.status,'draft');assert.equal(invoice.verification,'pending');
+  assert.equal(invoice.verificationNote,'');assert.match(invoice.notes,/更正前核验记录.*官方平台查验一致/);
   assert.equal(s.vouchers.length,0,'unreviewed source voucher must be withdrawn');
   assert.match(invoice.notes,/2026-11-05→2026-11-06/);assert.match(invoice.notes,/OCR 日期识别错误/);
   assert.equal(s.auditLog.at(-1)?.action,'correct_invoice_date');
@@ -57,6 +58,9 @@ test('closed accounting period blocks date correction',()=>{
   let s=fixture();s.periods.push({period:'2026-11',status:'closed',closedAt:AT,closedBy:'测试操作员',note:'测试结账'});
   assert.throws(()=>correct(s),{code:'PERIOD_CLOSED'});
   assert.equal(s.invoices[0].date,'2026-11-05');assert.equal(s.invoices[0].verification,'verified');
+  assert.throws(()=>correct(s,'2026-12-06','2026-12-07'),{code:'PERIOD_CLOSED'});
+  let recognitionClosed=correct(fixture(),'2026-12-05','2026-11-05');recognitionClosed=act(recognitionClosed,{type:'confirm_invoice',id:recognitionClosed.invoices[0].id});
+  recognitionClosed.periods.push({...s.periods[0]});assert.throws(()=>correct(recognitionClosed,'2026-12-06','2026-12-07'),{code:'PERIOD_CLOSED'});
 });
 
 test('date correction requires a reason, a change and valid invoice links',()=>{
@@ -78,4 +82,10 @@ test('late invoice correction keeps the original unbilled revenue date constrain
   s=act(s,{type:'confirm_invoice',id:s.invoices[0].id});
   assert.throws(()=>correct(s,'2026-11-04','2026-11-05'),{code:'LATE_INVOICE_MISMATCH'});
   assert.equal(s.invoices[0].date,'2026-11-05');assert.equal(s.invoices[0].status,'confirmed');
+  s=act(s,{type:'reconcile_transaction',id:transactionId,reconciled:true});
+  if(calculateTax(s,'2026-11').adjustmentRequired)s=act(s,{type:'generate_tax_adjustment',period:'2026-11'});
+  for(const v of s.vouchers.filter(v=>v.status==='draft')){s=act(s,{type:'review_voucher',id:v.id});s=act(s,{type:'post_voucher',id:v.id});}
+  s=act(s,{type:'close_period',period:'2026-11'});
+  assert(!s.vouchers.some(v=>v.sourceType==='invoice'),'late invoice intentionally has no independent source voucher');
+  const closed=structuredClone(s);assert.throws(()=>correct(s,'2026-12-06','2026-12-07'),{code:'PERIOD_CLOSED'});assert.deepEqual(s,closed);
 });

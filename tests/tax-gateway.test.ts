@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { createServer, request as httpRequest } from 'node:http';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -217,6 +218,29 @@ test('zero PIT completes submit, refresh and archive with one provider write and
   assert.equal(archived.status, 'archived'); assert.equal((await h.durable.read()).jobs[0].status, 'archived');
   const evidence = await h.service.evidence(job.id);
   assert.equal(evidence.format, 'opsdeck-tax-evidence-v1'); assert.equal(evidence.job.receipts[0].source, 'provider');
+});
+
+test('an officially cancelled and archived task permits a fresh reviewed submission without reviving the old task', async t => {
+  const h = await harness(t), job = await ready(h);
+  await h.service.submit(job.id, confirmation(job, h.book));
+  const bytes = Buffer.from('OFFICIAL-CANCELLATION-TEST-FIXTURE');
+  await h.service.recordManualResolution(job.id, { outcome: 'cancelled', dueMinor: 0, confirmation: TAXPAYER_ID,
+    externalReference: 'TEST-OFFICIAL-CANCELLATION', reason: '已核验独立的正式作废办理凭证',
+    declarationEvidence: { name: 'cancellation-fixture.txt', mime: 'text/plain', base64: bytes.toString('base64'),
+      sha256: createHash('sha256').update(bytes).digest('hex') } });
+  const archived = await h.service.archive(job.id);
+  assert.equal(archived.status, 'archived'); assert.equal(archived.feedback.outcome, 'cancelled');
+  const replacement = await h.service.prepare(preparation(h.book));
+  assert.notEqual(replacement.id, job.id); assert.equal(replacement.status, 'draft');
+  assert.equal(replacement.formHash, job.formHash); assert.equal(replacement.attempts, 0);
+  assert.equal(h.count('pitSubmit'), 1, 'preparing a replacement must not submit it');
+  await assert.rejects(h.service.submit(replacement.id, confirmation(replacement, h.book)), { code: 'INVALID_TRANSITION' });
+  const reviewed = await h.service.review(replacement.id, { book: h.book, formHash: replacement.formHash, acknowledged: true });
+  const submitted = await h.service.submit(reviewed.id, confirmation(reviewed, h.book));
+  assert.equal(submitted.status, 'processing'); assert.equal(h.count('pitSubmit'), 2);
+  assert.equal((await h.service.getJob(job.id)).status, 'archived');
+  assert.ok((await h.service.getJob(job.id)).receipts.some((r: any) => r.kind === 'cancellation' && r.source === 'official_manual'));
+  assert.equal((await h.durable.read()).jobs.length, 2);
 });
 
 test('positive PIT progresses through processing, due and independently verified paid without issuing a payment', async t => {

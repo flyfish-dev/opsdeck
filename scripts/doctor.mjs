@@ -14,7 +14,8 @@ function mustContain(file, text, label) {
   if (body.includes(text)) ok(label, text); else fail(label, `缺少 ${text}`);
 }
 
-console.log('OpsDeck v0.10 环境检查（本机网关建议 Node.js 24+）');
+const version=JSON.parse(readFileSync('package.json','utf8')).version;
+console.log(`OpsDeck v${version} 环境检查（本机网关建议 Node.js 24+）`);
 ok('Node', run('node', ['-v']) ?? 'not found');
 ok('npm', run('npm', ['-v']) ?? 'not found');
 const rustc = run('rustc', ['--version']);

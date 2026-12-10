@@ -63,6 +63,40 @@ test('YTD missing records, year-start gaps, unsupported taxpayer and migration b
  s=act(fixture(),{type:'save_profile',profile:{taxpayerType:'general'}});assert(calculateTax(s,'2026-11').blockers.some(x=>x.code==='UNSUPPORTED_TAXPAYER'));
  s=fixture();s.legacyMigration={at:AT,warnings:['需核对']};assert(calculateTax(s,'2026-11').blockers.some(x=>x.code==='MIGRATION_NOT_REVIEWED'));s=act(s,{type:'acknowledge_migration'});assert(!calculateTax(s,'2026-11').blockers.some(x=>x.code==='MIGRATION_NOT_REVIEWED'));
 });
+test('book start cannot skip invoice issue or recognition dates before vouchers exist',()=>{
+ for(const dates of [{date:'2026-11-05',recognitionDate:'2026-12-05'},{date:'2026-12-05',recognitionDate:'2026-11-05'}]){
+  const s=addInvoice(fixture(),100000,dates),before=structuredClone(s);assert.equal(s.vouchers.length,0);
+  assert.throws(()=>act(s,{type:'save_profile',profile:{accountingStart:'2026-12'}}),{code:'START_AFTER_DATA'});assert.deepEqual(s,before);
+  assert.equal(act(s,{type:'save_profile',profile:{accountingStart:'2026-10'}}).profile.accountingStart,'2026-10');
+ }
+});
+test('editing verified invoice facts resets verification but preserves its evidence history',()=>{
+ let s=act(fixture(),{type:'save_invoice',invoice:{number:'VERIFIED-1',date:'2026-11-05',direction:'sales',counterparty:'测试客户',netMinor:100000,taxMinor:1000,grossMinor:101000}});
+ const id=s.invoices[0].id;s=act(s,{type:'verify_invoice',id,verification:'verified',note:'2026-11-05 已在官方平台核对票面'});
+ s=act(s,{type:'save_invoice',invoice:{...s.invoices[0],notes:'补充内部备注'}});assert.equal(s.invoices[0].verification,'verified');
+ s=act(s,{type:'save_invoice',invoice:{...s.invoices[0],number:'VERIFIED-2'}});assert.equal(s.invoices[0].verification,'pending');assert.equal(s.invoices[0].verificationNote,'');assert.match(s.invoices[0].notes,/官方平台核对票面/);
+ s=act(s,{type:'verify_invoice',id,verification:'rejected',note:'原票号码不符'});s=act(s,{type:'save_invoice',invoice:{...s.invoices[0],number:'VERIFIED-3'}});assert.equal(s.invoices[0].verification,'pending');assert.match(s.invoices[0].notes,/查验异常.*原票号码不符/);
+});
+test('invoice corrections cannot reduce or change already allocated payments',()=>{
+ let s=fixture();for(const title of ['原合同','新合同'])s=act(s,{type:'save_contract',contract:{title,customer:'测试客户',amountMinor:101000}});
+ s=addInvoice(s,100000,{contractId:s.contracts[0].id});const id=s.invoices[0].id;
+ s=act(s,{type:'save_transaction',transaction:{date:'2026-11-08',kind:'business_income',amountMinor:101000,counterparty:'测试客户',invoiceId:id}});
+ s=act(s,{type:'correct_invoice_date',id,date:'2026-11-06',recognitionDate:'2026-11-06',reason:'按原票更正识别日期'});const before=structuredClone(s);
+ assert.throws(()=>act(s,{type:'save_invoice',invoice:{...s.invoices[0],netMinor:99999,grossMinor:100999}}),{code:'OVER_ALLOCATION'});
+ assert.throws(()=>act(s,{type:'save_invoice',invoice:{...s.invoices[0],direction:'purchase',purchaseAccountCode:'5602'}}),{code:'INVOICE_PAYMENT_MISMATCH'});
+ assert.throws(()=>act(s,{type:'save_invoice',invoice:{...s.invoices[0],contractId:s.contracts[1].id}}),{code:'CONTRACT_MISMATCH'});
+ assert.throws(()=>act(s,{type:'void_invoice',id,reason:'测试取消'}),{code:'INVOICE_HAS_PAYMENTS'});assert.deepEqual(s,before);
+ const invalid=structuredClone(s);invalid.invoices[0].netMinor--;invalid.invoices[0].grossMinor--;assert.throws(()=>validateState(invalid),{code:'OVER_ALLOCATION'});
+ s=act(s,{type:'delete_transaction',id:s.transactions[0].id});s=act(s,{type:'void_invoice',id,reason:'已解除未过账收款关联'});assert.equal(s.invoices[0].status,'void');
+});
+test('blue invoice changes preserve existing red invoice amount and classification',()=>{
+ let s=addInvoice(fixture(),100000);const id=s.invoices[0].id;s=addInvoice(s,50000,{redOf:id});
+ s=act(s,{type:'correct_invoice_date',id,date:'2026-11-06',recognitionDate:'2026-11-06',reason:'按原票更正识别日期'});
+ assert.throws(()=>act(s,{type:'save_invoice',invoice:{...s.invoices[0],netMinor:40000,taxMinor:400,grossMinor:40400}}),{code:'RED_EXCEEDS_ORIGINAL'});
+ assert.throws(()=>act(s,{type:'save_invoice',invoice:{...s.invoices[0],kind:'special'}}),{code:'INVALID_RED_INVOICE'});
+ assert.throws(()=>act(s,{type:'void_invoice',id,reason:'测试取消'}),{code:'INVALID_RED_INVOICE'});
+ const invalid=structuredClone(s);invalid.invoices[0].taxMinor=0;invalid.invoices[0].grossMinor=invalid.invoices[0].netMinor;assert.throws(()=>validateState(invalid),{code:'RED_EXCEEDS_ORIGINAL'});
+});
 test('personal owner deduction is elected once and prorated in prepayment',()=>{
  let s=postAll(addInvoice(fixture(),10000000));const noDed=calculateTax(s,'2026-11');s=act(s,{type:'save_profile',profile:{ownerDeductionElection:'business'}});const yesDed=calculateTax(s,'2026-11');assert.equal(noDed.ownerDeductionMinor,0);assert.equal(yesDed.ownerDeductionMinor,5500000);assert(yesDed.taxableIncomeMinor<noDed.taxableIncomeMinor);
 });

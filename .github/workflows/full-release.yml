@@ -1,64 +1,73 @@
-name: Build all platforms and publish continuous preview
-
+name: Build and verify complete OpsDeck release
 on:
   push:
-    branches:
-      - main
+    branches: [main]
   workflow_dispatch:
-
+    inputs:
+      channel:
+        description: Stable requires every platform distribution gate to pass
+        type: choice
+        options: [preview, stable]
+        default: preview
 permissions:
-  contents: write
-
+  contents: read
 concurrency:
-  group: continuous-preview-release
+  group: opsdeck-release-${{ github.ref }}
   cancel-in-progress: false
-
 jobs:
   windows:
     uses: ./.github/workflows/windows-msix.yml
     with:
       mode: preview
-
   macos:
     uses: ./.github/workflows/macos-packages.yml
-
   linux:
     uses: ./.github/workflows/linux-packages.yml
-
   publish:
-    needs:
-      - windows
-      - macos
-      - linux
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
+    needs: [windows, macos, linux]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      actions: read
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    env:
+      RELEASE_CHANNEL: ${{ inputs.channel || 'preview' }}
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v7
-
-      - name: Download all platform artifacts
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Download this run's six platform artifacts
+        run: gh run download "$GITHUB_RUN_ID" --pattern 'opsdeck-*' --dir release-input
+      - name: Validate the complete 24-package matrix
+        run: python scripts/prepare-release-assets.py release-input release-assets --channel "$RELEASE_CHANNEL"
+      - name: Attest exact release bytes with GitHub build provenance
+        id: provenance
+        uses: actions/attest@v4.2.2
+        with:
+          subject-path: release-assets/*
+      - name: Preserve and verify the signed provenance
         env:
-          GH_TOKEN: ${{ github.token }}
+          BUNDLE_PATH: ${{ steps.provenance.outputs.bundle-path }}
         run: |
-          mkdir -p release-input
-          gh run download "$GITHUB_RUN_ID" --dir release-input
-
-      - name: Normalize unique asset names and write release notes
-        env:
-          GITHUB_SHA: ${{ github.sha }}
-          GITHUB_RUN_ID: ${{ github.run_id }}
-          GITHUB_REPOSITORY: ${{ github.repository }}
-        run: python3 scripts/prepare-release-assets.py release-input release-assets
-
-      - name: Publish the rolling continuous prerelease
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GITHUB_SHA: ${{ github.sha }}
+          cp "$BUNDLE_PATH" release-assets/BUILD_PROVENANCE.sigstore.json
+          for file in release-assets/*; do
+            if [[ "$file" == */BUILD_PROVENANCE.sigstore.json ]]; then continue; fi
+            gh attestation verify "$file" --repo "$GITHUB_REPOSITORY" \
+              --bundle release-assets/BUILD_PROVENANCE.sigstore.json \
+              --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/full-release.yml" \
+              --source-digest "$GITHUB_SHA" --deny-self-hosted-runners
+          done
+      - name: Upload draft, download and verify, then publish immutable release
         run: |
-          tag=continuous
-          if gh release view "$tag" >/dev/null 2>&1; then
-            gh release edit "$tag" --target "$GITHUB_SHA" --prerelease --title "OpsDeck continuous preview (${GITHUB_SHA:0:7})" --notes-file release-assets/RELEASE_NOTES.md
-            git push -f origin "$tag"
+          version=$(python -c 'import json; print(json.load(open("package.json"))["version"])')
+          if [[ "$RELEASE_CHANNEL" == stable ]]; then
+            tag="v$version"
           else
-            gh release create "$tag" --target "$GITHUB_SHA" --prerelease --title "OpsDeck continuous preview (${GITHUB_SHA:0:7})" --notes-file release-assets/RELEASE_NOTES.md
+            tag="v$version-preview.$GITHUB_RUN_NUMBER"
           fi
-          gh release upload "$tag" release-assets/* --clobber
+          python scripts/publish-release.py release-assets "$tag" --channel "$RELEASE_CHANNEL"

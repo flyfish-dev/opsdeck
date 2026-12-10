@@ -22,3 +22,8 @@ portable/
 *.cer
 *tax-template*.json
 *tax-evidence*.json
+
+# Release tooling bytecode and local acceptance evidence
+__pycache__/
+release-input/
+release-assets/

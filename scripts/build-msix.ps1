@@ -4,7 +4,7 @@ param(
   [string]$Mode = 'preview',
   [ValidateSet('x64', 'arm64')]
   [string]$Architecture = 'x64',
-  [string]$Version = '0.10.0.0',
+  [string]$Version,
   [string]$BinaryPath,
   [string]$OutputDirectory,
   [string]$IdentityName = $env:OPSDECK_MSIX_IDENTITY_NAME,
@@ -15,6 +15,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 $Root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
+if (!$Version) { $Version = (Get-Content (Join-Path $Root 'package.json') -Raw | ConvertFrom-Json).version + '.0' }
 $Mode = $Mode.ToLowerInvariant()
 $Architecture = $Architecture.ToLowerInvariant()
 
@@ -119,10 +120,8 @@ foreach ($name in $assets.Keys) {
 
 $work = Join-Path $OutputDirectory "$Mode-work"
 $layout = Join-Path $work 'layout'
+if (Test-Path $work) { Remove-Item $work -Recurse -Force }
 New-Item -ItemType Directory -Force -Path $layout | Out-Null
-if (Test-Path (Join-Path $layout 'Assets')) {
-  Remove-Item (Join-Path $layout 'Assets') -Recurse -Force
-}
 Copy-Item $assetSource (Join-Path $layout 'Assets') -Recurse -Force
 Copy-Item $BinaryPath (Join-Path $layout 'indiebiz-manager.exe') -Force
 
@@ -175,6 +174,8 @@ $result = [ordered]@{
   Sha256 = (Get-FileHash $packagePath -Algorithm SHA256).Hash
   RequiresStoreSigning = ($Mode -eq 'store')
   TestSigningRequired = ($Mode -eq 'preview')
+  SourceCommit = $env:GITHUB_SHA
+  RunId = $env:GITHUB_RUN_ID
   BuiltAtUtc = [DateTime]::UtcNow.ToString('o')
 }
 $resultPath = "$packagePath.json"

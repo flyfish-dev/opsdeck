@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { createTaxGateway } from '../.server/gateway.mjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../dist');
+const version=JSON.parse(await readFile(new URL('../package.json',import.meta.url),'utf8')).version;
 const gateway=await createTaxGateway();
 const port=gateway.config.port;
 if(!Number.isInteger(port)||port<1024||port>65535)throw new Error('OPSDECK_PORT must be an integer from 1024 to 65535.');
@@ -23,7 +24,7 @@ const server=http.createServer(async(req,res)=>{
   }catch{res.writeHead(404);res.end('Not found');}
 });
 server.on('error',error=>{console.error(`无法启动本地服务：${error.message}\n若4173端口已被占用，请关闭旧窗口或设置 OPSDECK_PORT。更换端口会使用独立浏览器存储，请先备份。`);process.exitCode=1;});
-server.listen(port,'127.0.0.1',()=>console.log(`OpsDeck v0.10 已启动，请在浏览器打开 http://127.0.0.1:${port}/\n账本与报税任务保存在本机；服务商凭证只由本机网关使用。\n正式申报必须先完成授权、配置、表单复核和提交确认。`));
+server.listen(port,'127.0.0.1',()=>console.log(`OpsDeck v${version} 已启动，请在浏览器打开 http://127.0.0.1:${port}/\n账本与报税任务保存在本机；服务商凭证只由本机网关使用。\n正式申报必须先完成授权、配置、表单复核和提交确认。`));
 server.requestTimeout=120000;server.headersTimeout=15000;
 let stopping=false;
 async function stop(){if(stopping)return;stopping=true;server.close(async()=>{await gateway.close();process.exit(0);});setTimeout(()=>process.exit(1),10000).unref();}

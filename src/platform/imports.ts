@@ -1,4 +1,5 @@
 import { parseMoney, validDate } from '../core/money';
+import { transactionDirection } from '../core/policy';
 import type { PlatformAction, Transaction, TransactionKind } from '../core/types';
 import { sha256 } from './backup';
 
@@ -38,8 +39,8 @@ const kindNames: Record<string, TransactionKind> = {
 };
 const validKinds = ['unclassified','business_income','business_expense','customer_advance','owner_contribution','owner_draw','loan_received','loan_repaid','tax_payment','customer_refund','supplier_refund'];
 function normalizeDate(s: string): string {
-  const trimmed=s.trim().replace(/[/.年月]/g,'-').replace(/日/g,'');
-  let m=/^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(trimmed);
+  const trimmed=s.trim().replace(/^(\d{4})[-/.年](\d{1,2})[-/.月](\d{1,2})日?/, '$1-$2-$3');
+  let m=/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](?:[01]?\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,9})?)?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)?)?$/.exec(trimmed);
   if (!m) m=/^(\d{4})(\d{2})(\d{2})$/.exec(trimmed);
   return m ? `${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}` : '';
 }
@@ -76,6 +77,7 @@ export function transactionRows(table: string[][], sourceHash: string): { rows: 
     }catch(error){throw new Error(`第${rowNo}行金额无效：${error instanceof Error?error.message:String(error)}。未导入任何数据。`);}
     if(rawKind&&!kind)throw new Error(`第${rowNo}行包含无法识别的业务类型“${rawKind}”，请按模板填写。`);
     kind=kind??'unclassified';
+    if(direction&&kind!=='unclassified'&&transactionDirection(kind)!==(direction==='银行流入'?'in':'out'))throw new Error(`第${rowNo}行银行收支方向与业务类型不一致，请核对金额正负及收入、支出列。未导入任何数据。`);
     if(kind==='unclassified')warnings.add('银行流入/流出不能决定业务性质，相关行保留为待确认往来。请逐笔分类后再生成凭证、结账或申报。');
     if(counterpartyCol<0||!cells[counterpartyCol])throw new Error(`第${rowNo}行缺少交易对象，请补充后导入。`);
     rows.push({date,kind,amountMinor,counterparty:cells[counterpartyCol],description:cells[descriptionCol]??'',bankReference:cells[refCol]?.trim()||`csv:${sourceHash}:${i}`,category:`导入待核对${direction?' · '+direction:''}`,reconciled:false,taxTreatment:'standard_1',attachmentIds:[]});

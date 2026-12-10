@@ -5,6 +5,7 @@ root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$root"
 [[ "$(uname -s)" == Darwin ]] || { echo 'macOS packages must be built on Darwin.' >&2; exit 1; }
 
+version="$(node -p "JSON.parse(require('fs').readFileSync('package.json', 'utf8')).version")"
 requested="${1:-all}"
 targets=()
 case "$requested" in
@@ -29,9 +30,10 @@ for target in "${targets[@]}"; do
   [[ -n "$dmg" && -f "$dmg" ]] || { echo "Missing DMG for $target" >&2; exit 1; }
 
   out="$root/artifacts/macos/$arch"
+  [[ ! -e "$out" ]] || { echo "macOS output already exists: $out" >&2; exit 1; }
   mkdir -p "$out"
   cp "$dmg" "$out/"
-  ditto -c -k --keepParent "$app" "$out/OpsDeck_${arch}.app.zip"
+  ditto -c -k --keepParent "$app" "$out/OpsDeck_${version}_${arch}.app.zip"
   file "$binary" | tee "$out/binary-architecture.txt"
   if [[ "$arch" == arm64 ]]; then
     grep -q 'arm64' "$out/binary-architecture.txt"

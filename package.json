@@ -1,6 +1,6 @@
 {
   "name": "opsdeck",
-  "version": "0.10.0",
+  "version": "0.10.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -13,9 +13,13 @@
     "check": "tsc --noEmit",
     "build:portable": "npm run build && node scripts/build-portable.mjs",
     "start": "node --env-file-if-exists=.env scripts/serve.mjs",
-    "build:server": "node scripts/build-server.mjs"
+    "build:server": "node scripts/build-server.mjs",
+    "test:release": "python3 -m unittest discover -s scripts/tests",
+    "check:release": "node scripts/release-source-checks.mjs"
   },
-  "engines": { "node": ">=24" },
+  "engines": {
+    "node": ">=24"
+  },
   "dependencies": {
     "@tauri-apps/api": "2.11.0",
     "@tauri-apps/plugin-dialog": "2.7.1",

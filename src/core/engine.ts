@@ -42,6 +42,26 @@ function transactionLines(t:Transaction):VoucherLine[]{
  const map:Record<string,[string,string]>={customer_advance:['1002','2203'],owner_contribution:['1002','3001'],owner_draw:['3002','1002'],loan_received:['1002','2001'],loan_repaid:['2001','1002'],tax_payment:['2221','1002'],customer_refund:['2203','1002'],supplier_refund:['1002','1123']};
  const accounts=map[t.kind];requireValue(accounts,'UNKNOWN_TRANSACTION_KIND','不支持的流水类型。');return [line(accounts[0],a,0),line(accounts[1],0,a)];
 }
+function validateInvoiceLinks(state:PlatformState,i:Invoice,payments=state.transactions.filter(t=>t.invoiceId===i.id),reds=state.invoices.filter(x=>x.redOf===i.id&&x.status!=='void')):void {
+ if(payments.length){
+  requireValue(i.status!=='void','INVOICE_HAS_PAYMENTS','发票已关联收付款，请先核对并解除未过账流水的关联；已过账业务须保留原单据并红冲更正。');
+  requireValue(!i.replacesUnbilledTransactionId,'ALREADY_SETTLED','已关联收付款的发票不能改为补开未开票收入，避免重复确认现金。');
+  requireValue(payments.reduce((sum,t)=>sum+t.amountMinor,0)<=i.grossMinor,'OVER_ALLOCATION','发票价税合计不能低于已关联的累计收付款金额。');
+  for(const t of payments){
+   requireValue((i.direction==='sales'?['business_income','customer_refund']:['business_expense','supplier_refund']).includes(t.kind)&&Boolean(i.redOf)===['customer_refund','supplier_refund'].includes(t.kind),'INVOICE_PAYMENT_MISMATCH','发票方向或红字属性与已关联的收付款不一致，请先核对原流水。');
+   if(t.contractId&&i.contractId)requireValue(t.contractId===i.contractId,'CONTRACT_MISMATCH','发票不能改为与已关联收付款不同的合同。');
+  }
+ }
+ if(reds.length){
+  requireValue(i.status!=='void'&&!i.redOf&&reds.every(x=>x.direction===i.direction&&x.kind===i.kind&&(i.direction!=='purchase'||x.purchaseAccountCode===i.purchaseAccountCode)),'INVALID_RED_INVOICE','已有红字发票的蓝票不能取消或修改为不一致的方向、种类和采购科目。');
+  requireValue(reds.reduce((sum,x)=>sum+x.netMinor,0)<=i.netMinor&&reds.reduce((sum,x)=>sum+x.taxMinor,0)<=i.taxMinor,'RED_EXCEEDS_ORIGINAL','蓝字发票金额或税额不能低于已有累计红冲金额。');
+ }
+}
+function resetInvoiceVerification(invoice:Invoice,previous:Invoice):void {
+ const oldNote=previous.verificationNote,oldStatus=previous.verification;
+ invoice.verification='pending';invoice.verificationNote='';
+ if(oldNote)invoice.notes=[invoice.notes,`更正前核验记录（${oldStatus==='verified'?'查验一致':oldStatus==='rejected'?'查验异常':'待查验'}）：${oldNote}`].filter(Boolean).join('\n');
+}
 function validateInvoice(state:PlatformState,i:Invoice):void {
  requireValue(i.number.trim().length>=3&&i.number.length<=50,'INVALID_INVOICE_NO','请输入有效的发票号码。');
  dateRequired(i.date,'开票日期');dateRequired(i.recognitionDate,'记账确认日期');openDate(state,i.date);openDate(state,i.recognitionDate);
@@ -64,7 +84,7 @@ function validateInvoice(state:PlatformState,i:Invoice):void {
   requireValue(!state.invoices.some(x=>x.id!==i.id&&x.status!=='void'&&x.replacesUnbilledTransactionId===t.id),'DUPLICATE_LATE_INVOICE','该未开票收入已有补开发票。');
   if(t.contractId&&i.contractId)requireValue(t.contractId===i.contractId,'CONTRACT_MISMATCH','补开发票不能关联不同合同。');
  }
- attachmentsExist(state,i.attachmentIds);
+ validateInvoiceLinks(state,i);attachmentsExist(state,i.attachmentIds);
 }
 function filingFresh(state:PlatformState,id:string):Filing {const f=byId(state.filings,id,'申报底稿');requireValue(f.sourceRevision===state.financialRevision,'STALE_FILING','账务或主体数据已变更，此底稿已过期，请重新生成并复核。');return f;}
 function dateText(date:string,allowBlank=true):void{if(date||!allowBlank)dateRequired(date);}
@@ -178,7 +198,7 @@ export function applyAction(previous:PlatformState,action:PlatformAction,context
   case 'save_profile': {
    const p={...state.profile,...action.profile};requireValue(['individual_business','company','natural_person'].includes(p.entityType),'INVALID_ENTITY','经营主体类型不正确。');requireValue(['small_scale','general'].includes(p.taxpayerType),'INVALID_TAXPAYER','纳税人类型不正确。');requireValue(['monthly','quarterly'].includes(p.taxPeriod),'INVALID_TAX_PERIOD','申报周期不正确。');
    requireValue(/^\d{4}-(0[1-9]|1[0-2])$/.test(p.accountingStart),'INVALID_START','账套启用月份格式不正确。');
-   if(p.accountingStart!==state.profile.accountingStart)requireValue(!state.vouchers.some(v=>v.date.slice(0,7)<p.accountingStart)&&!state.transactions.some(t=>t.date.slice(0,7)<p.accountingStart),'START_AFTER_DATA','启用月份不能晚于已有业务数据。');
+   if(p.accountingStart!==state.profile.accountingStart)requireValue(!state.vouchers.some(v=>v.date.slice(0,7)<p.accountingStart)&&!state.transactions.some(t=>t.date.slice(0,7)<p.accountingStart)&&!state.invoices.some(i=>i.date.slice(0,7)<p.accountingStart||i.recognitionDate.slice(0,7)<p.accountingStart),'START_AFTER_DATA','启用月份不能晚于已有业务数据。');
    requireValue([0.07,0.05,0.01].includes(p.cityTaxRate),'INVALID_CITY_TAX','城建税税率须为 7%、5% 或 1%。');
    requireValue(['unconfirmed','comprehensive','business'].includes(p.ownerDeductionElection),'INVALID_DEDUCTION','请选择费用扣除归属。');
    requireValue(Number.isInteger(p.taxAdjustmentYear)&&p.taxAdjustmentYear>=2000&&p.taxAdjustmentYear<=2100,'INVALID_ADJUSTMENT_YEAR','请填写经营所得调整、扣除与预缴对应的纳税年度。');
@@ -206,9 +226,12 @@ export function applyAction(previous:PlatformState,action:PlatformAction,context
    c.status=action.status;c.updatedAt=at;entityId=c.id;financial=true;detail=`合同状态更新为 ${action.status}`;break;
   }
   case 'save_invoice': {
-   const old=action.invoice.id?byId(state.invoices,action.invoice.id,'发票'):undefined;if(old){requireValue(old.status==='draft','INVOICE_LOCKED','已确认发票不可直接修改，请录入红字发票更正。');unlockSource(state,'invoice',old.id);}
+   const old=action.invoice.id?byId(state.invoices,action.invoice.id,'发票'):undefined;if(old){requireValue(old.status==='draft','INVOICE_LOCKED','已确认发票不可直接修改，请录入红字发票更正。');openDate(state,old.date);openDate(state,old.recognitionDate);unlockSource(state,'invoice',old.id);}
    const i:Invoice={id:uid(),number:'',code:'',date:'',recognitionDate:action.invoice.date,direction:'sales',kind:'normal',counterparty:'',taxNo:'',netMinor:0,taxMinor:0,grossMinor:0,taxTreatment:'standard_1',exemptionReason:'',status:'draft',verification:'pending',verificationNote:'',contractId:'',redOf:'',replacesUnbilledTransactionId:'',attachmentIds:[],notes:'',recognizeRevenue:true,purchaseAccountCode:'',createdAt:at,updatedAt:at,...old,...(action.invoice as Partial<Invoice>)};
-   i.id=old?.id??uid();i.status='draft';i.verification=old?.verification??'pending';i.updatedAt=at;validateInvoice(state,i);if(old)state.invoices=state.invoices.map(x=>x.id===i.id?i:x);else state.invoices.push(i);entityId=i.id;financial=true;detail=`保存发票 ${i.number}`;break;
+   i.id=old?.id??uid();i.status='draft';i.verification=old?.verification??'pending';i.verificationNote=old?.verificationNote??'';i.updatedAt=at;
+   const checkedFields:(keyof Invoice)[]=['number','code','date','recognitionDate','direction','kind','counterparty','taxNo','netMinor','taxMinor','grossMinor','taxTreatment'];
+   if(old&&checkedFields.some(key=>i[key]!==old[key]))resetInvoiceVerification(i,old);
+   validateInvoice(state,i);if(old)state.invoices=state.invoices.map(x=>x.id===i.id?i:x);else state.invoices.push(i);entityId=i.id;financial=true;detail=`保存发票 ${i.number}`;break;
   }
   case 'correct_invoice_date': {
    const i=byId(state.invoices,action.id,'发票');
@@ -216,11 +239,11 @@ export function applyAction(previous:PlatformState,action:PlatformAction,context
    requireValue(action.reason.trim().length>=4,'REASON_REQUIRED','请填写至少 4 个字的日期更正原因。');
    const date=action.date.trim(),recognitionDate=action.recognitionDate.trim();
    requireValue(date!==i.date||recognitionDate!==i.recognitionDate,'NO_CHANGE','开票日期或确认日期没有变化，请修改后再保存。');
-   openDate(state,date);openDate(state,recognitionDate);
+   openDate(state,i.date);openDate(state,i.recognitionDate);openDate(state,date);openDate(state,recognitionDate);
    const corrected={...i,date,recognitionDate};validateInvoice(state,corrected);
    const previousDate=i.date,previousRecognitionDate=i.recognitionDate;
    unlockSource(state,'invoice',i.id);
-   Object.assign(i,corrected);
+   resetInvoiceVerification(corrected,i);Object.assign(i,corrected);
    i.status='draft';i.verification='pending';i.updatedAt=at;
    i.notes=[i.notes,`日期更正：${previousDate}→${date}，确认日期：${previousRecognitionDate}→${recognitionDate}。原因：${action.reason.trim()}`].filter(Boolean).join('\n');
    entityId=i.id;financial=true;detail=`更正开票日期 ${previousDate}→${date}，确认日期 ${previousRecognitionDate}→${recognitionDate}；退回草稿并待重新核验。${action.reason.trim()}`;break;
@@ -229,7 +252,7 @@ export function applyAction(previous:PlatformState,action:PlatformAction,context
    const i=byId(state.invoices,action.id,'发票');requireValue(i.status==='draft','INVOICE_TRANSITION','只有草稿发票可以确认。');validateInvoice(state,i);if(i.direction==='purchase')requireValue(['1123','1405','1601','5401','5601','5602','5603'].includes(i.purchaseAccountCode),'PURCHASE_ACCOUNT_REQUIRED','请先确认进项采购科目，避免将资产或预付误计费用。');requireValue(i.verification!=='rejected','INVOICE_REJECTED','查验异常发票不能确认入账。');i.status='confirmed';i.updatedAt=at;entityId=i.id;financial=true;detail=`确认发票 ${i.number}`;break;
   }
   case 'void_invoice': {
-   const i=byId(state.invoices,action.id,'发票');openDate(state,i.date);requireValue(i.status==='draft','INVOICE_VOID','本地只能取消未确认草稿，正式发票请使用税务系统红冲并归档结果。');requireValue(action.reason.trim().length>=2,'REASON_REQUIRED','请填写取消原因。');unlockSource(state,'invoice',i.id);i.status='void';i.notes=`${i.notes}\n取消原因：${action.reason}`.trim();i.updatedAt=at;financial=true;entityId=i.id;detail=action.reason;break;
+   const i=byId(state.invoices,action.id,'发票');openDate(state,i.date);openDate(state,i.recognitionDate);requireValue(i.status==='draft','INVOICE_VOID','本地只能取消未确认草稿，正式发票请使用税务系统红冲并归档结果。');requireValue(action.reason.trim().length>=2,'REASON_REQUIRED','请填写取消原因。');validateInvoiceLinks(state,{...i,status:'void'});unlockSource(state,'invoice',i.id);i.status='void';i.notes=`${i.notes}\n取消原因：${action.reason}`.trim();i.updatedAt=at;financial=true;entityId=i.id;detail=action.reason;break;
   }
   case 'verify_invoice': {
    const i=byId(state.invoices,action.id,'发票');requireValue(['pending','verified','rejected'].includes(action.verification),'INVALID_VERIFICATION','查验状态不正确。');requireValue(action.note.trim().length>=2,'VERIFICATION_EVIDENCE','请记录人工查验来源、时间或结果编号。');i.verification=action.verification;i.verificationNote=action.note.trim();i.updatedAt=at;financial=true;entityId=i.id;detail='保存人工核验记录；本软件未自动连接税务查验平台';break;
@@ -305,6 +328,10 @@ export function validateState(state:unknown):asserts state is PlatformState {
  const allMoney=[...s.contracts.map(c=>c.amountMinor),...s.invoices.map(i=>i.grossMinor),...s.transactions.map(t=>t.amountMinor),...(s.apiTaxRecords??[]).map(r=>r.paidMinor??0)];let budget=0n;for(const m of allMoney){assertMinor(m);budget+=BigInt(m);}requireValue(budget<=9_000_000_000_000n,'MONEY_TOTAL_LIMIT','账套累计单据金额超出安全计算范围。');
  const invoiceKeys=new Set<string>();for(const i of s.invoices){dateRequired(i.date);dateRequired(i.recognitionDate);for(const a of [i.netMinor,i.taxMinor,i.grossMinor])assertMinor(a);requireValue(i.netMinor+i.taxMinor===i.grossMinor&&i.grossMinor>0,'INVOICE_TOTAL','备份中发票金额不平衡。');requireValue(['draft','confirmed','void'].includes(i.status)&&['sales','purchase'].includes(i.direction)&&['normal','special'].includes(i.kind)&&['pending','verified','rejected'].includes(i.verification),'INVALID_INVOICE','发票记录状态无效。');const key=[i.direction,i.code,i.number].join('|');requireValue(!invoiceKeys.has(key),'DUPLICATE_INVOICE','账套包含重复发票。');invoiceKeys.add(key);has(s.contracts,i.contractId,'合同');has(s.invoices,i.redOf,'红字发票');has(s.transactions,i.replacesUnbilledTransactionId,'补开发票');if(i.redOf)requireValue(i.redOf!==i.id&&!s.invoices.find(x=>x.id===i.redOf)!.redOf,'INVALID_RED_INVOICE','红字发票引用无效。');attachmentsExist(s,i.attachmentIds);}
  const bankRefs=new Set<string>();for(const t of s.transactions){dateRequired(t.date);assertMinor(t.amountMinor);requireValue(t.amountMinor>0&&TRANSACTION_KINDS.some(x=>x.value===t.kind),'INVALID_TRANSACTION','流水金额或类型无效。');if(t.bankReference){requireValue(!bankRefs.has(t.bankReference),'DUPLICATE_BANK_REFERENCE','账套包含重复银行流水号。');bankRefs.add(t.bankReference);}has(s.invoices,t.invoiceId,'流水发票');has(s.filings,t.filingId,'税款流水');has(s.contracts,t.contractId,'流水合同');attachmentsExist(s,t.attachmentIds);validateApiTaxPaymentLink(s,t);}
+ const paymentsByInvoice=new Map<string,Transaction[]>(),redsByInvoice=new Map<string,Invoice[]>();
+ for(const t of s.transactions)if(t.invoiceId){const linked=paymentsByInvoice.get(t.invoiceId)??[];linked.push(t);paymentsByInvoice.set(t.invoiceId,linked);}
+ for(const i of s.invoices)if(i.redOf&&i.status!=='void'){const linked=redsByInvoice.get(i.redOf)??[];linked.push(i);redsByInvoice.set(i.redOf,linked);}
+ for(const i of s.invoices)validateInvoiceLinks(s,i,paymentsByInvoice.get(i.id)??[],redsByInvoice.get(i.id)??[]);
  let voucherBudget=0n;for(const v of s.vouchers)for(const l of v.lines){assertMinor(l.debitMinor);voucherBudget+=BigInt(l.debitMinor);}requireValue(voucherBudget<=9_000_000_000_000n,'MONEY_TOTAL_LIMIT','累计凭证金额超出安全计算范围。');
  const postedNos=new Set<string>(),sources=new Set<string>();for(const v of s.vouchers){dateRequired(v.date);requireValue(v.period===v.date.slice(0,7)&&['draft','reviewed','posted'].includes(v.status),'INVALID_VOUCHER','凭证期间或状态无效。');validateLines(v.lines);if(v.status==='posted'){requireValue(v.postedAt&&v.reviewedAt&&!postedNos.has(v.number),'INVALID_POSTING','已过账凭证缺少审核时间或编号重复。');postedNos.add(v.number);}if(v.sourceType==='invoice'||v.sourceType==='transaction'){const key=`${v.sourceType}:${v.sourceId}`;requireValue(!sources.has(key),'DUPLICATE_SOURCE','同一原始单据不能重复生成凭证。');sources.add(key);has(v.sourceType==='invoice'?s.invoices:s.transactions,v.sourceId,'凭证来源');}has(s.vouchers,v.reversalOf,'冲销凭证');attachmentsExist(s,v.attachmentIds);}
  const periods=new Set<string>();for(const p of s.periods){requireValue(/^\d{4}-(0[1-9]|1[0-2])$/.test(p.period)&&!periods.has(p.period)&&['open','closed'].includes(p.status),'INVALID_PERIOD','期间记录无效或重复。');periods.add(p.period);}

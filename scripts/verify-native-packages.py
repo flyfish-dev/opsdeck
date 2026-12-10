@@ -1,0 +1,202 @@
+#!/usr/bin/env python3
+"""Execute native tests and package checks; never import historical acceptance results."""
+import argparse
+import json
+import os
+from pathlib import Path
+import platform as host
+import plistlib
+import re
+import signal
+import sqlite3
+import subprocess
+import tarfile
+import tempfile
+import time
+import zipfile
+from collect_release_support import ROOT, TARGETS, one, command, sha256, package_paths, package_evidence
+
+
+def smoke(binary, family, label):
+    with tempfile.TemporaryDirectory(prefix='opsdeck-smoke-') as temporary:
+        scope = Path(temporary)
+        env = os.environ.copy()
+        if family == 'linux':
+            for key, child in [('XDG_DATA_HOME', 'data'), ('XDG_CONFIG_HOME', 'config'), ('XDG_CACHE_HOME', 'cache')]:
+                env[key] = str(scope / child)
+            env['APPIMAGE_EXTRACT_AND_RUN'] = '1'
+            args = ['xvfb-run', '-a', 'dbus-run-session', '--', str(binary)]
+            db_root = scope / 'data'
+        elif family == 'windows':
+            # Tauri uses Windows Known Folders, which are not relocated by
+            # overriding APPDATA. This runs only on the disposable CI account.
+            roaming = subprocess.check_output(['pwsh', '-NoProfile', '-Command',
+                "[Environment]::GetFolderPath('ApplicationData')"], text=True).strip()
+            if not roaming:
+                raise RuntimeError('Windows did not resolve the roaming application-data folder')
+            args, db_root = [str(binary)], Path(roaming) / 'com.wybaby168.indiebiz'
+        else:
+            # The macOS runner is a fresh disposable account, not a user's machine.
+            args = [str(binary)]
+            db_root = Path.home() / 'Library/Application Support/com.wybaby168.indiebiz'
+        with (scope / 'startup.log').open('w+') as log:
+            process = subprocess.Popen(args, env=env, stdout=log, stderr=log, start_new_session=family != 'windows')
+            try:
+                deadline = time.monotonic() + 25
+                found = None
+                while time.monotonic() < deadline:
+                    if process.poll() is not None:
+                        log.seek(0)
+                        raise RuntimeError(f'{label} exited during startup ({process.returncode}): {log.read()[-4000:]}')
+                    databases = list(db_root.rglob('app.sqlite3')) if db_root.exists() else []
+                    if databases:
+                        with sqlite3.connect(str(databases[0])) as conn:
+                            if conn.execute('PRAGMA integrity_check').fetchone()[0] == 'ok':
+                                found = databases[0]
+                                break
+                    time.sleep(0.25)
+                if found is None:
+                    log.seek(0)
+                    raise RuntimeError(f'{label} did not initialize SQLite: {log.read()[-4000:]}')
+                time.sleep(3)
+                if process.poll() is not None:
+                    raise RuntimeError(f'{label} exited after database initialization')
+            finally:
+                if family == 'windows':
+                    subprocess.run(['taskkill', '/PID', str(process.pid), '/T', '/F'], capture_output=True)
+                else:
+                    try:
+                        os.killpg(process.pid, signal.SIGTERM)
+                    except ProcessLookupError:
+                        pass
+                try:
+                    process.wait(timeout=8)
+                except subprocess.TimeoutExpired:
+                    process.kill()
+        return f'{label}: process stayed alive and initialized an integrity-checked SQLite database on {host.platform()}; UI interactions are covered separately'
+
+
+def verify(family, arch):
+    version = json.loads((ROOT / 'package.json').read_text())['version']
+    target = TARGETS[family, arch]
+    release = ROOT / f'src-tauri/target/{target}/release'
+    before = package_evidence(package_paths(family, arch))
+    checks = {}
+    rust = command(['cargo', 'test', '--release', '--locked', '--manifest-path', 'src-tauri/Cargo.toml', '--target', target])
+    passed = sum(map(int, re.findall(r'test result: ok\. (\d+) passed;', rust)))
+    if passed < 1:
+        raise RuntimeError('Native test suite ran no tests')
+    checks['native-tests'] = {'status': 'passed', 'detail': f'{passed} native Rust tests passed on {host.platform()}'}
+    distribution = {'ready': False, 'signing': 'unsigned', 'notarization': 'not-applicable', 'notes': []}
+    if family == 'linux':
+        binary = release / 'indiebiz-manager'
+        description = command(['file', str(binary)])
+        assert ('x86-64' if arch == 'x64' else 'ARM aarch64') in description, description
+        deb = one(release / 'bundle/deb', '*.deb')
+        rpm = one(release / 'bundle/rpm', '*.rpm')
+        appimage = one(release / 'bundle/appimage', '*.AppImage')
+        assert command(['dpkg-deb', '--field', str(deb), 'Version']).strip() == version
+        assert command(['dpkg-deb', '--field', str(deb), 'Architecture']).strip() == ('amd64' if arch == 'x64' else 'arm64')
+        assert command(['rpm', '-qp', '--qf', '%{VERSION} %{ARCH}', str(rpm)]).strip() == f'{version} ' + ('x86_64' if arch == 'x64' else 'aarch64')
+        command(['sudo', 'apt-get', 'install', '-y', str(deb)])
+        installed = Path('/usr/bin/indiebiz-manager')
+        if not installed.is_file() or sha256(installed) != sha256(binary):
+            raise RuntimeError('Installed DEB binary differs from the build')
+        checks['deb-install-startup'] = {'status': 'passed', 'detail': smoke(installed, family, 'Installed DEB')}
+        with tempfile.TemporaryDirectory(prefix='opsdeck-appimage-') as temp:
+            extracted = subprocess.run([str(appimage), '--appimage-extract'], cwd=temp, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+            if extracted.returncode:
+                raise RuntimeError('AppImage extraction failed')
+            embedded = Path(temp) / 'squashfs-root/usr/bin/indiebiz-manager'
+            if not embedded.is_file() or sha256(embedded) != sha256(binary):
+                raise RuntimeError('AppImage payload differs from the build')
+        checks['appimage-startup'] = {'status': 'passed', 'detail': smoke(appimage, family, 'AppImage extract-and-run')}
+        archive = one(ROOT / f'artifacts/linux/{arch}', '*.tar.gz')
+        with tempfile.TemporaryDirectory(prefix='opsdeck-portable-') as temp:
+            with tarfile.open(archive) as tar:
+                tar.extractall(temp, filter='data')
+            portable = Path(temp) / 'OpsDeck/indiebiz-manager'
+            if sha256(portable) != sha256(binary):
+                raise RuntimeError('Portable binary differs from the build')
+            checks['portable-startup'] = {'status': 'passed', 'detail': smoke(portable, family, 'Extracted portable binary')}
+        checks['rpm-runtime'] = {'status': 'not-run', 'detail': 'RPM version/architecture inspected on Ubuntu; installation on RPM distributions is not certified by this run'}
+        distribution.update(signing='not-applicable', ready=True, notes=[
+            'Linux checks run on Ubuntu 24.04 of this architecture. RPM runtime compatibility requires target-distribution acceptance.',
+            'The release pipeline must attach and verify GitHub/Sigstore build provenance before publication. No persistent private signing key is exported.',
+        ])
+    elif family == 'macos':
+        app = release / 'bundle/macos/OpsDeck.app'
+        binary = app / 'Contents/MacOS/indiebiz-manager'
+        assert ('x86_64' if arch == 'x64' else 'arm64') in command(['file', str(binary)])
+        with (app / 'Contents/Info.plist').open('rb') as stream:
+            assert plistlib.load(stream)['CFBundleShortVersionString'] == version
+        dmg = one(ROOT / f'artifacts/macos/{arch}', '*.dmg')
+        command(['hdiutil', 'verify', str(dmg)])
+        with tempfile.TemporaryDirectory(prefix='opsdeck-dmg-') as temp:
+            mount = Path(temp) / 'volume'
+            mount.mkdir()
+            command(['hdiutil', 'attach', '-readonly', '-nobrowse', '-mountpoint', str(mount), str(dmg)])
+            try:
+                embedded = mount / 'OpsDeck.app'
+                with (embedded / 'Contents/Info.plist').open('rb') as stream:
+                    if plistlib.load(stream)['CFBundleShortVersionString'] != version:
+                        raise RuntimeError('DMG application version differs from the build')
+                command(['codesign', '--verify', '--deep', '--strict', str(embedded)])
+                if sha256(embedded / 'Contents/MacOS/indiebiz-manager') != sha256(binary):
+                    raise RuntimeError('DMG application binary differs from the build')
+            finally:
+                command(['hdiutil', 'detach', str(mount)])
+        command(['codesign', '--verify', '--deep', '--strict', str(app)])
+        signature = command(['codesign', '--display', '--verbose=4', str(app)])
+        notarized = 'Authority=Developer ID Application:' in signature
+        if notarized:
+            command(['xcrun', 'stapler', 'validate', str(app)])
+            command(['spctl', '--assess', '--type', 'execute', '--verbose=4', str(app)])
+            command(['xcrun', 'stapler', 'validate', str(dmg)])
+        archive = one(ROOT / f'artifacts/macos/{arch}', '*.app.zip')
+        with tempfile.TemporaryDirectory(prefix='opsdeck-app-') as temp:
+            command(['ditto', '-x', '-k', str(archive), temp])
+            restored = Path(temp) / 'OpsDeck.app'
+            command(['codesign', '--verify', '--deep', '--strict', str(restored)])
+            if sha256(restored / 'Contents/MacOS/indiebiz-manager') != sha256(binary):
+                raise RuntimeError('APP ZIP binary differs from the build')
+            checks['app-startup'] = {'status': 'passed', 'detail': smoke(restored / 'Contents/MacOS/indiebiz-manager', family, 'Extracted APP ZIP')}
+        checks['dmg-integrity'] = {'status': 'passed', 'detail': 'hdiutil verify and read-only mount; embedded app version, signature and executable hash match; APP ZIP restored with ditto and codesign --verify --deep --strict'}
+        distribution.update(ready=notarized, signing='publisher-signed' if notarized else 'self-signed',
+                            notarization='notarized' if notarized else 'not-notarized', notes=[] if notarized else [
+            'Ad-hoc signature verifies integrity only. Developer ID signing, Apple notarization and stapling remain required for the trusted public channel.'
+        ])
+    else:
+        # PowerShell performs PE, Authenticode and MSIX inspection with Windows APIs.
+        command(['pwsh', '-NoProfile', '-File', 'scripts/verify-windows-packages.ps1', '-Architecture', arch])
+        native = json.loads((ROOT / f'artifacts/verification/windows-signing-{arch}.json').read_text(encoding='utf-8-sig'))
+        distribution = native['distribution']
+        checks.update(native['checks'])
+        binary = release / 'indiebiz-manager.exe'
+        checks['exe-startup'] = {'status': 'passed', 'detail': smoke(binary, family, 'Standalone EXE')}
+        archive = one(ROOT / 'artifacts/portable', '*.zip')
+        with tempfile.TemporaryDirectory(prefix='opsdeck-portable-') as temp:
+            with zipfile.ZipFile(archive) as bundle:
+                bundle.extractall(temp)
+            restored = Path(temp) / 'OpsDeck/indiebiz-manager.exe'
+            if sha256(restored) != sha256(binary):
+                raise RuntimeError('Portable ZIP binary differs from the build')
+            checks['portable-startup'] = {'status': 'passed', 'detail': smoke(restored, family, 'Extracted portable EXE')}
+    checks['package-structure'] = {'status': 'passed', 'detail': f'Current {version} {family}/{arch} package architecture, version and payload checks passed'}
+    after = package_evidence(package_paths(family, arch))
+    if before != after:
+        raise RuntimeError('Package bytes changed during verification')
+    report = {'schemaVersion': 1, 'platform': family, 'architecture': arch,
+              'version': version, 'sourceCommit': os.environ['GITHUB_SHA'],
+              'runId': os.environ['GITHUB_RUN_ID'], 'checks': checks, 'distribution': distribution, 'packages': after}
+    out = ROOT / f'artifacts/verification/{family}-{arch}.json'
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n', encoding='utf8')
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('platform', choices=['windows', 'macos', 'linux'])
+    parser.add_argument('architecture', choices=['x64', 'arm64'])
+    args = parser.parse_args()
+    verify(args.platform, args.architecture)

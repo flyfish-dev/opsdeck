@@ -29,6 +29,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             platform::platform_load,
             platform::platform_load_recovery,
+            platform::platform_recovery_revision,
             platform::platform_save,
             platform::platform_put_blob,
             platform::platform_get_blob,

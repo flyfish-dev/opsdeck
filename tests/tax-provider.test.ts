@@ -220,6 +220,27 @@ test('oversized or malformed provider responses fail closed and writes remain un
   });
 });
 
+test('wire-level int64 task IDs survive acceptance, feedback and the exact subsequent query', async () => {
+  // Write the integer token directly: JSON.stringify(Number(TASK_ID)) would
+  // already have destroyed the last digits before this transport test began.
+  const acceptance = new Response(`{"code":"2000","success":true,"data":{"taskId":${TASK_ID}}}`);
+  const feedback = new Response(JSON.stringify(pitRaw()).replace(`"taskId":"${TASK_ID}"`, `"taskId":${TASK_ID}`));
+  const wire = clientWith([login(), acceptance, call => {
+    assert.equal(call.json.taskId, TASK_ID);
+    assert.equal(typeof call.json.taskId, 'string');
+    return feedback;
+  }]);
+  const accepted = await wire.client.request('pitSubmit', {});
+  assert.equal(accepted.data.taskId, TASK_ID);
+  const taskId = taskIdFromAcceptance(accepted);
+  const raw = await wire.client.request('pitFeedback', { taskId });
+  assert.equal(raw.data.result.taskId, TASK_ID);
+  assert.equal(raw.data.result.sbqklb[0].ybtse, '123.45');
+  assert.equal(parsePitFeedback(raw, job(), AT).outcome, 'payment_due');
+  assert.equal(wire.calls.filter(call => call.url === API + '/v2/scjy/report/send').length, 1);
+  wire.assertConsumed();
+});
+
 test('redirect errors are never followed or retried with credentials', async () => {
   const wire = clientWith([login(), call => {
     assert.equal(call.init.redirect, 'error');
@@ -279,6 +300,10 @@ test('PIT amount mismatches, precision errors and missing receipts stay unresolv
   for (const fknr of [undefined, '', 'invalid-json', '{}', []]) {
     assert.equal(parsePitFeedback(pitRaw([pitRow({ fknr })]), job(), AT).outcome, 'unknown');
   }
+  for (const reference of [true, {}, ['TEST-REF'], 1.5, -1, Number.MAX_SAFE_INTEGER + 1, '   ', 'x'.repeat(501)]) {
+    const raw = pitRaw([pitRow({ fknr: JSON.stringify({ sblsh: reference }) })]);
+    assert.equal(parsePitFeedback(raw, job(), AT).outcome, 'unknown');
+  }
   assert.equal(parsePitFeedback(pitRaw([pitRow({ fknr: { sbxh: 'TEST-FALLBACK-REF' } })]), job(), AT).reference, 'TEST-FALLBACK-REF');
 });
 
@@ -331,6 +356,9 @@ test('PIT payment evidence needs the known declaration reference and provider qu
   assert.equal(parsePitPayment(paymentRaw(), job(), AT).outcome, 'unknown');
   const raw = paymentRaw(); delete raw.reqId;
   assert.equal(parsePitPayment(raw, { ...job(), externalReference: 'TEST-DECLARATION-REF' }, AT).outcome, 'unknown');
+  for (const reqId of [true, {}, ['TEST-REQ'], 1.5, -1, Number.MAX_SAFE_INTEGER + 1, '   ', 'x'.repeat(501)]) {
+    assert.equal(parsePitPayment({ ...paymentRaw(), reqId }, { ...job(), externalReference: 'TEST-DECLARATION-REF' }, AT).outcome, 'unknown');
+  }
 });
 
 test('conflicting nested task codes cannot override the actual PIT result', () => {
@@ -341,6 +369,19 @@ test('conflicting nested task codes cannot override the actual PIT result', () =
 test('unsafe numeric task identifiers cannot match a rounded PIT task by accident', () => {
   const unsafe = Number.MAX_SAFE_INTEGER + 1;
   assert.equal(parsePitFeedback(pitRaw(undefined, { taskId: unsafe }), { ...job(), providerTaskId: String(unsafe) }, AT).outcome, 'unknown');
+});
+
+test('PIT feedback must carry its own valid task identifier before it can advance a task', () => {
+  for (const taskId of [undefined, null, '', '   ', 0, -1, 1.5, false, {}, [TASK_ID], 'x'.repeat(201)]) {
+    for (const taskStatus of ['1', '3']) {
+      const raw = pitRaw(undefined, { taskId, taskStatus });
+      const parsed = parsePitFeedback(raw, job(), AT);
+      assert.equal(parsed.outcome, 'unknown');
+      assert.equal(parsed.raw, raw);
+      assert.equal(parsed.reference, undefined);
+    }
+  }
+  assert.equal(parsePitFeedback(pitRaw(undefined, { taskId: 123 }), { ...job(), providerTaskId: '123' }, AT).outcome, 'payment_due');
 });
 
 test('VAT task/envelope success remains unknown until a verified return schema is implemented', () => {

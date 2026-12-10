@@ -12,6 +12,10 @@ pub fn platform_load_recovery(app: AppHandle, workspace_key: String) -> Result<O
   platform_store::load_recovery(&db::connect(&app)?, &workspace_key)
 }
 #[tauri::command]
+pub fn platform_recovery_revision(app: AppHandle, workspace_key: String) -> Result<i64, String> {
+  platform_store::recovery_revision(&db::connect(&app)?, &workspace_key)
+}
+#[tauri::command]
 pub fn platform_save(app: AppHandle, workspace_key: String, document: Value, expected_revision: i64, recovery: bool) -> Result<(), String> {
   platform_store::save(&mut db::connect(&app)?, &workspace_key, &document, expected_revision, recovery)
 }

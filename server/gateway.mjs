@@ -203,7 +203,8 @@ export async function createTaxGateway({ config = readTaxConfig(), provider = cr
         snapshot: { financialHash: context.financialHash, calculation: context.calculation, preparedAt: now().toISOString(), evidence, policyCheckedAt: '2026-12-09' } }, { now: now().toISOString() });
       let selected = job;
       await store.transact(state => {
-        const same = state.jobs.find(j => j.idempotencyKey === job.idempotencyKey && !['cancelled', 'failed'].includes(j.status));
+        const same = state.jobs.find(j => j.idempotencyKey === job.idempotencyKey && !['cancelled', 'failed'].includes(j.status)
+          && !(j.status === 'archived' && j.feedback?.outcome === 'cancelled'));
         if (same) { selected = same; return; }
         assertNoDuplicateSubmission(state.jobs, job);
         gate(state.jobs.length < 5000, 'STORE_LIMIT', '申报任务已达本机容量限制，请先备份并联系维护人员。');

@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Workspace } from './workspace/Workspace';
+import { RecoveryScreen } from './workspace/Recovery';
 import type { WorkspaceServices } from './workspace/types';
+import { assertEditUnchanged, type EditSnapshot } from './workspace/edit-snapshot';
 import { applyAction, createDemoState, createEmptyState, defaultProfile, validateState } from './core';
 import type { Attachment, PlatformAction, PlatformState } from './core/types';
-import { getBlob, loadState, loadRecovery, putBlob, readLegacy, requestDurableStorage, saveState, storageLabel, type WorkspaceKey } from './platform/storage';
+import { assertWorkspaceUnchanged, captureWorkspace, getBlob, loadState, loadRecovery, putBlob, readLegacy, requestDurableStorage, saveState, storageLabel, type WorkspaceKey, type WorkspaceSnapshot } from './platform/storage';
 import { migrateLegacy } from './platform/migration';
-import { decodeBackup, encodeBackup, fromBase64, sha256, toBase64 } from './platform/backup';
+import { encodeBackup, fromBase64, sha256, toBase64 } from './platform/backup';
+import { restoreWorkspaceBackup } from './platform/recovery';
 import { downloadBytes, exportFilingBundle, exportFinancialReport, exportRecords } from './platform/exports';
 import { previewTransactionFile, type ImportPreview } from './platform/imports';
 import { ImportPreviewDialog } from './platform/ImportPreview';
@@ -26,31 +29,32 @@ export default function App() {
   const [loadError, setLoadError] = useState('');
   const [importPreview, setImportPreview] = useState<ImportPreview | null>(null);
   const importResolver = useRef<{ resolve:()=>void; reject:(reason:Error)=>void } | null>(null);
+  const importSessionRef = useRef<WorkspaceSnapshot | null>(null);
   const stateRef = useRef<PlatformState | null>(null);
   const keyRef = useRef<WorkspaceKey>('main');
   const busyRef = useRef(false);
   const channelRef = useRef<BroadcastChannel | null>(null);
   const loadsRef = useRef(new Map<WorkspaceKey, Promise<PlatformState>>());
   const publish = useCallback((next:PlatformState) => { stateRef.current=next; setState(next); },[]);
-  const execute = useCallback(async <T,>(operation:()=>Promise<T>):Promise<T> => {
+  const runExclusive = useCallback(async <T,>(operation:()=>Promise<T>):Promise<T> => {
     if(busyRef.current)throw new Error('正在保存上一项操作，请稍候。');
     busyRef.current=true;setBusy(true);
     try{
-      const guarded=async()=>{
-        const snapshot=stateRef.current;
-        if(snapshot){const disk=await loadState(keyRef.current);if(disk&&disk.revision!==snapshot.revision){publish(hydrate(disk));throw new Error('另一窗口已更新账套，当前数据已刷新，请复核后重试。');}}
-        return operation();
-      };
-      return await (typeof navigator!=='undefined'&&navigator.locks?navigator.locks.request('opsdeck-ledger-mutation',guarded):guarded());
+      return await (typeof navigator!=='undefined'&&navigator.locks?navigator.locks.request('opsdeck-ledger-mutation',operation):operation());
     }finally{busyRef.current=false;setBusy(false);}
-  },[publish]);
+  },[]);
+  const execute = useCallback(async <T,>(operation:()=>Promise<T>):Promise<T> => runExclusive(async()=>{
+    const snapshot=stateRef.current;
+    if(snapshot){const disk=await loadState(keyRef.current);if(disk&&disk.revision!==snapshot.revision){const refreshed=hydrate(disk);validateState(refreshed);publish(refreshed);throw new Error('另一窗口已更新账套，当前数据已刷新，请复核后重试。');}}
+    return operation();
+  }),[publish,runExclusive]);
   const current = () => {if(!stateRef.current)throw new Error('账套尚未加载完成。');return stateRef.current;};
   const persist = useCallback(async(next:PlatformState, previous:number, recovery=false)=>{
     validateState(next);await saveState(keyRef.current,next,previous,recovery);publish(next);
     channelRef.current?.postMessage({key:keyRef.current,revision:next.revision});
   },[publish]);
-  const dispatch = useCallback(async(action:PlatformAction)=>execute(async()=>{
-    const before=current();await persist(applyAction(before,action),before.revision);
+  const dispatch = useCallback(async(action:PlatformAction,expected?:EditSnapshot)=>execute(async()=>{
+    const before=current();assertEditUnchanged(before,expected);await persist(applyAction(before,action),before.revision);
   }),[execute,persist]);
   const load = useCallback(async(key:WorkspaceKey)=>{
     let pending=loadsRef.current.get(key);
@@ -75,7 +79,11 @@ export default function App() {
     if('BroadcastChannel' in window){
       const channel=new BroadcastChannel('indiebiz-revisions-v9');channelRef.current=channel;
       channel.onmessage=event=>{
-        if(event.data?.key===keyRef.current && event.data.revision>(stateRef.current?.revision??0) && !busyRef.current)load(keyRef.current).catch(error=>setLoadError(String(error)));
+        if(event.data?.key===keyRef.current && event.data.revision>(stateRef.current?.revision??0) && !busyRef.current){
+          // Reserve the same UI mutation gate as workspace switches before awaiting disk.
+          busyRef.current=true;setBusy(true);
+          load(keyRef.current).catch(error=>setLoadError(String(error))).finally(()=>{busyRef.current=false;setBusy(false);});
+        }
       };
     }
     return()=>{live=false;channelRef.current?.close();channelRef.current=null;};
@@ -161,11 +169,8 @@ export default function App() {
       await downloadBytes(bytes,`个体管家-${snapshot.demo?'演示':'账套'}-${new Date().toISOString().slice(0,10)}.${password?'ibiz9enc':'ibiz9'}`);
     }),
     importBackup:(file,password)=>execute(async()=>{
-      const payload=await decodeBackup(new Uint8Array(await file.arrayBuffer()),password);validateState(payload.state);const before=current();
-      for(const blob of payload.blobs)await putBlob(blob.hash,fromBase64(blob.content));
-      const now=new Date().toISOString();
-      const next={...payload.state,revision:before.revision+1,demo:keyRef.current==='demo',updatedAt:now,auditLog:[...payload.state.auditLog,{id:crypto.randomUUID(),at:now,actor:'本机经营者',action:'restore_backup',entityId:payload.state.id,detail:'由完整性校验通过的备份恢复；恢复前账套保留在本机恢复点。'}]};
-      await persist(next,before.revision,true);
+      const next=await restoreWorkspaceBackup({key:keyRef.current,bytes:new Uint8Array(await file.arrayBuffer()),password,expectedRevision:current().revision});
+      publish(next);channelRef.current?.postMessage({key:keyRef.current,revision:next.revision});
     }),
     restorePrevious:()=>execute(async()=>{
       const recovered=await loadRecovery(keyRef.current);if(!recovered)throw new Error('当前账套尚无还原前恢复点。导入备份时会自动保留一份。');
@@ -176,9 +181,11 @@ export default function App() {
     uploadAttachment:file=>execute(async()=>{
       if(file.size>25*1024*1024)throw new Error('单个附件不能超过25 MB。');
       const bytes=new Uint8Array(await file.arrayBuffer()),hash=await sha256(bytes),before=current(),existing=before.attachments.find(a=>a.sha256===hash);
+      // Re-uploading the original also repairs missing or damaged stored bytes.
+      await putBlob(hash,bytes);
       if(existing)return existing;
       const attachment:Attachment={id:crypto.randomUUID(),name:file.name.replace(/[\\/]/g,'_'),size:file.size,mime:file.type||'application/octet-stream',sha256:hash,storageKey:hash,createdAt:new Date().toISOString()};
-      await putBlob(hash,bytes);await persist(applyAction(before,{type:'add_attachment',attachment}),before.revision);return attachment;
+      await persist(applyAction(before,{type:'add_attachment',attachment}),before.revision);return attachment;
     }),
     openAttachment:async id=>{
       const a=current().attachments.find(x=>x.id===id);if(!a)throw new Error('没有找到该附件。');
@@ -194,8 +201,15 @@ export default function App() {
     }),
     exportData:(kind,period)=>execute(()=>exportRecords(current(),kind,period)),
     importTransactions:async file=>{
-      const parsed=await previewTransactionFile(file);setImportPreview(parsed);
-      await new Promise<void>((resolve,reject)=>{importResolver.current={resolve,reject};});
+      if(importSessionRef.current)throw new Error('已有流水文件正在解析或等待确认，请先完成或取消本次导入。');
+      const session=captureWorkspace(keyRef.current,current());importSessionRef.current=session;
+      try{
+        const parsed=await previewTransactionFile(file);
+        assertWorkspaceUnchanged(session,keyRef.current,current());
+        await new Promise<void>((resolve,reject)=>{importResolver.current={resolve,reject};setImportPreview(parsed);});
+      }finally{
+        if(importSessionRef.current===session)importSessionRef.current=null;
+      }
     },
     loadDemo:()=>execute(async()=>{
       let demo=await loadState('demo');if(!demo){demo={...createDemoState(),revision:1};validateState(demo);await saveState('demo',demo,0);}
@@ -204,11 +218,21 @@ export default function App() {
     resetDemo:()=>execute(()=>load('main')),
   };
   const confirmImport=async()=>{
-    if(!importPreview)return;await dispatch({type:'import_transactions',transactions:importPreview.rows});
+    if(!importPreview||!importSessionRef.current)return;
+    const session=importSessionRef.current;
+    await execute(async()=>{
+      const before=current();assertWorkspaceUnchanged(session,keyRef.current,before);
+      await persist(applyAction(before,{type:'import_transactions',transactions:importPreview.rows}),before.revision);
+    });
     setImportPreview(null);importResolver.current?.resolve();importResolver.current=null;
   };
   const cancelImport=()=>{setImportPreview(null);importResolver.current?.reject(new Error('已取消导入，账套未改变。'));importResolver.current=null;};
-  if(loadError)return <div className="platform-start"><div><h1>账套暂时未能打开</h1><p>{loadError}</p><p>原始数据保留在本机。请关闭其他窗口后重试；如刚升级，请保留旧版数据库。</p><button onClick={()=>load(keyRef.current).catch(e=>setLoadError(String(e)))}>重新读取</button></div></div>;
+  if(loadError)return <RecoveryScreen error={loadError} demo={keyRef.current==='demo'} busy={busy} onRetry={()=>runExclusive(()=>load(keyRef.current))} onRestore={(file,password)=>runExclusive(async()=>{
+    const next=await restoreWorkspaceBackup({key:keyRef.current,bytes:new Uint8Array(await file.arrayBuffer()),password});
+    publish(next);setLoadError('');
+    if(importResolver.current)cancelImport();
+    channelRef.current?.postMessage({key:keyRef.current,revision:next.revision});
+  })}/>;
   if(!state)return <div className="platform-start"><div><span className="platform-spinner"/><h1>正在打开你的账套</h1><p>读取本机资料与账务记录…</p></div></div>;
   return <><Workspace state={state} busy={busy} onAction={dispatch} services={services} storageLabel={storageLabel()}/>{importPreview&&<ImportPreviewDialog preview={importPreview} busy={busy} onConfirm={confirmImport} onCancel={cancelImport}/>}</>;
 }

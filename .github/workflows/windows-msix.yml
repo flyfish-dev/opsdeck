@@ -69,6 +69,10 @@ jobs:
         shell: pwsh
         run: pwsh -NoProfile -File scripts/build-msix.ps1 -Mode "$env:BUILD_MODE"
 
+      - name: Build portable ZIP
+        shell: pwsh
+        run: pwsh -NoProfile -File scripts/build-portable-zip.ps1
+
       - name: Upload Windows packages and build evidence
         uses: actions/upload-artifact@v7
         with:
@@ -77,6 +81,9 @@ jobs:
           path: |
             artifacts/msix/*.msix
             artifacts/msix/*.json
+            artifacts/portable/*.zip
+            artifacts/portable/*.json
+            src-tauri/target/x86_64-pc-windows-msvc/release/indiebiz-manager.exe
             src-tauri/target/x86_64-pc-windows-msvc/release/bundle/msi/*.msi
             src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/*-setup.exe
 
@@ -104,6 +111,8 @@ jobs:
           "@
           $assets = @(
             Get-ChildItem artifacts/msix/*.msix,artifacts/msix/*.json,
+              artifacts/portable/*.zip,artifacts/portable/*.json,
+              src-tauri/target/x86_64-pc-windows-msvc/release/indiebiz-manager.exe,
               src-tauri/target/x86_64-pc-windows-msvc/release/bundle/msi/*.msi,
               src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/*-setup.exe |
               ForEach-Object { $_.FullName }

@@ -4,6 +4,22 @@
 
 直接下载的 NSIS、MSI 和本地测试签名 MSIX 都属于工程验证产物，不能替代 Store 签名正式版。
 
+## 交付产物约定
+
+完整工程交付必须同时包含以下五类文件，不能只提供其中一种。
+
+| 类型 | 构建位置 | 用途与边界 |
+| --- | --- | --- |
+| MSI | `src-tauri/target/x86_64-pc-windows-msvc/release/bundle/msi/` | Windows Installer 安装包，当前未签名 |
+| NSIS | `src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/` | 当前用户安装包，当前未签名 |
+| 独立 EXE | `src-tauri/target/x86_64-pc-windows-msvc/release/indiebiz-manager.exe` | 免安装直接运行，Windows GUI 子系统 |
+| ZIP 免安装版 | `artifacts/portable/` | EXE、启动脚本、许可和隐私说明，账套仍写入用户数据目录 |
+| MSIX | `artifacts/msix/` | preview 用于开发验证，store 用于 Partner Center 提交 |
+
+`scripts/build-portable-zip.ps1` 会校验 EXE 为 AMD64 和 Windows GUI 子系统，并检查 ZIP 内的 EXE、启动脚本、许可、隐私说明和便携版说明。ZIP 不会通过 Store 自动更新。
+
+只有 MSIX 能利用 Microsoft Store 认证后的免费重新签名。MSI、NSIS、独立 EXE 和 ZIP 在 Store 外分发时仍需要各自的受信任发布签名和智能应用控制验证。
+
 ## 发布前需要的人工信息
 
 在 Partner Center 创建开发者账号、保留应用名称，然后打开应用的产品管理和应用身份页面，记录以下三个值。
@@ -20,7 +36,7 @@ Partner Center 账号、服务协议、税务与付款资料、应用名称保�
 
 ## 可复现的 Store 构建
 
-在 Windows 11 x64 或 `windows-latest` 中执行：
+在 Windows 11 x64 或 `windows-latest` 中执行。
 
 ```powershell
 npm ci
@@ -33,6 +49,7 @@ $env:OPSDECK_MSIX_IDENTITY_NAME = '<Partner Center identity name>'
 $env:OPSDECK_MSIX_PUBLISHER = '<Partner Center publisher DN>'
 $env:OPSDECK_MSIX_PUBLISHER_DISPLAY_NAME = '<Partner Center publisher display name>'
 pwsh scripts/build-msix.ps1 -Mode store
+pwsh scripts/build-portable-zip.ps1
 ```
 
 输出位于 `artifacts/msix/`。Store 模式会检查 x64 PE 架构、四段版本号、图标尺寸、清单和包内文件。生成的 MSIX 没有发布签名，应上传 Partner Center，由 Microsoft 在认证后签名。
@@ -41,7 +58,7 @@ Windows x64 CI 位于 `.github/workflows/windows-msix.yml`。RC Tag 使用 Store
 
 ## Parallels 本地预览
 
-先完成 Windows x64 Tauri 构建，再执行：
+先完成 Windows x64 Tauri 构建，再执行。
 
 ```powershell
 pwsh scripts/build-msix.ps1 -Mode preview

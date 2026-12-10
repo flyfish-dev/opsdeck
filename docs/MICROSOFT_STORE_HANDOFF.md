@@ -41,6 +41,7 @@
 | `packaging/windows/AppxManifest.xml` | 参数化 MSIX 清单，Windows 11 x64、FullTrust |
 | `packaging/windows/Assets/` | 44、50、150、310 像素应用图标 |
 | `scripts/build-msix.ps1` | 构建 preview 或 store MSIX，校验 PE、版本、图标和包内文件 |
+| `scripts/build-portable-zip.ps1` | 构建并校验 ZIP 免安装版，强制要求 AMD64 和 Windows GUI 子系统 |
 | `scripts/test-msix-local.ps1` | 仅在测试 Windows 中进行开发签名、安装和启动验证 |
 | `.github/workflows/windows-msix.yml` | Windows x64 测试、Tauri、MSIX 和 RC 预发布流程 |
 | `packaging/store/Screenshots/` | 两张 1920×1080 商店截图 |
@@ -48,6 +49,20 @@
 | `PRIVACY.md` | Partner Center 可使用的公开隐私说明 |
 
 当前 MSIX 清单要求 `10.0.22000.0` 或更高版本，即 Windows 11 x64。该范围利用 Windows 11 自带的 Evergreen WebView2 Runtime，避免客户另行安装运行时。本版没有声明 Windows 10 或原生 ARM64 支持。
+
+完整工程交付必须同时包含以下五类产物。
+
+| 类型 | 文件位置或命名 |
+| --- | --- |
+| MSI | `OpsDeck_0.10.0_x64_en-US.msi` |
+| NSIS | `OpsDeck_0.10.0_x64-setup.exe` |
+| 独立 EXE | `indiebiz-manager.exe`，Windows GUI 子系统 |
+| ZIP 免安装版 | `OpsDeck_0.10.0_x64_portable.zip`，包含 EXE、启动脚本、LICENSE、PRIVACY 和 PORTABLE_README |
+| MSIX | `OpsDeck_0.10.0.0_x64_preview.msix` 或对应 Store 候选包 |
+
+ZIP 免安装版不运行安装器，但账套和附件仍写入当前 Windows 用户的应用数据目录，不会自动保存在 ZIP 文件夹。ZIP 也不会通过 Microsoft Store 自动更新。
+
+只有 MSIX 能通过 Microsoft Store 认证获得免费重新签名。MSI、NSIS、独立 EXE 和 ZIP 在 Store 外分发时仍需受信任发布签名，不能把它们描述为已经通过智能应用控制的正式版本。
 
 ## 3. 本地和虚拟机环境
 

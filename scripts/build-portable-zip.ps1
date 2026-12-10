@@ -1,0 +1,103 @@
+[CmdletBinding()]
+param(
+  [string]$Version = '0.10.0',
+  [string]$BinaryPath,
+  [string]$OutputDirectory
+)
+
+$ErrorActionPreference = 'Stop'
+$ProgressPreference = 'SilentlyContinue'
+$Root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
+if ($env:OS -ne 'Windows_NT') {
+  throw 'build-portable-zip.ps1 must run on Windows.'
+}
+if ($Version -notmatch '^\d+\.\d+\.\d+$') {
+  throw 'Portable ZIP version must look like 0.10.0.'
+}
+if (!$BinaryPath) {
+  $BinaryPath = Join-Path $Root 'src-tauri\target\x86_64-pc-windows-msvc\release\indiebiz-manager.exe'
+}
+if (!$OutputDirectory) {
+  $OutputDirectory = Join-Path $Root 'artifacts\portable'
+}
+if (!(Test-Path $BinaryPath -PathType Leaf)) {
+  throw "Windows x64 application not found: $BinaryPath"
+}
+
+$stream = [IO.File]::OpenRead($BinaryPath)
+try {
+  $reader = New-Object IO.BinaryReader($stream)
+  $stream.Position = 0x3c
+  $pe = $reader.ReadInt32()
+  $stream.Position = $pe + 4
+  $machine = $reader.ReadUInt16()
+  $stream.Position = $pe + 24 + 68
+  $subsystem = $reader.ReadUInt16()
+} finally {
+  $stream.Dispose()
+}
+if ($machine -ne 0x8664) {
+  throw ('Expected an AMD64 application (0x8664), got 0x{0:X4}.' -f $machine)
+}
+if ($subsystem -ne 2) {
+  throw ('Expected a Windows GUI executable (subsystem 2), got subsystem {0}. Refusing to ship a console-window portable build.' -f $subsystem)
+}
+
+$work = Join-Path $env:TEMP "opsdeck-portable-$([Guid]::NewGuid().ToString('N'))"
+$payload = Join-Path $work 'OpsDeck'
+New-Item -ItemType Directory -Force -Path $payload | Out-Null
+New-Item -ItemType Directory -Force -Path $OutputDirectory | Out-Null
+$zipPath = Join-Path $OutputDirectory "OpsDeck_${Version}_x64_portable.zip"
+
+try {
+  Copy-Item $BinaryPath (Join-Path $payload 'indiebiz-manager.exe') -Force
+  Copy-Item (Join-Path $Root 'LICENSE') (Join-Path $payload 'LICENSE') -Force
+  Copy-Item (Join-Path $Root 'PRIVACY.md') (Join-Path $payload 'PRIVACY.md') -Force
+  $readme = Get-Content (Join-Path $Root 'packaging\windows\PORTABLE_README.txt') -Raw -Encoding UTF8
+  $readme = $readme.Replace('{{VERSION}}', $Version)
+  [IO.File]::WriteAllText((Join-Path $payload 'PORTABLE_README.txt'), $readme, (New-Object Text.UTF8Encoding($true)))
+  $launcher = "@echo off`r`nsetlocal`r`nstart `"OpsDeck`" `"%~dp0indiebiz-manager.exe`"`r`nendlocal`r`n"
+  [IO.File]::WriteAllText((Join-Path $payload 'Start-OpsDeck.cmd'), $launcher, [Text.Encoding]::ASCII)
+
+  Add-Type -AssemblyName System.IO.Compression
+  Add-Type -AssemblyName System.IO.Compression.FileSystem
+  [IO.File]::Delete($zipPath)
+  $archive = [IO.Compression.ZipFile]::Open($zipPath, [IO.Compression.ZipArchiveMode]::Create)
+  try {
+    foreach ($file in Get-ChildItem $payload -Recurse -File) {
+      $relative = $file.FullName.Substring($work.Length + 1).Replace('\', '/')
+      [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $file.FullName, $relative, [IO.Compression.CompressionLevel]::Optimal) | Out-Null
+    }
+  } finally {
+    $archive.Dispose()
+  }
+  $archive = [IO.Compression.ZipFile]::OpenRead($zipPath)
+  try {
+    $entries = @($archive.Entries | ForEach-Object { $_.FullName.Replace('\', '/') })
+    foreach ($required in @('OpsDeck/indiebiz-manager.exe', 'OpsDeck/Start-OpsDeck.cmd', 'OpsDeck/PORTABLE_README.txt', 'OpsDeck/LICENSE', 'OpsDeck/PRIVACY.md')) {
+      if ($entries -notcontains $required) { throw "Portable ZIP is missing required entry: $required" }
+    }
+  } finally {
+    $archive.Dispose()
+  }
+} finally {
+  Remove-Item $work -Recurse -Force -ErrorAction SilentlyContinue
+}
+
+$item = Get-Item $zipPath
+$result = [ordered]@{
+  Package = $item.FullName
+  Kind = 'portable-zip'
+  Version = $Version
+  Architecture = 'x64'
+  ExecutableSubsystem = 'Windows GUI'
+  MinimumWindowsVersion = 'Windows 11 x64 with WebView2 Runtime'
+  DataLocation = 'Current Windows user application data directory; not the ZIP folder'
+  DistributionStatus = 'Unsigned engineering artifact; not a substitute for Microsoft Store signing'
+  Size = $item.Length
+  Sha256 = (Get-FileHash $zipPath -Algorithm SHA256).Hash
+  BuiltAtUtc = [DateTime]::UtcNow.ToString('o')
+}
+$result | ConvertTo-Json | Set-Content "$zipPath.json" -Encoding UTF8
+$result | ConvertTo-Json | Write-Output
+Write-Output 'PORTABLE_ZIP_READY'

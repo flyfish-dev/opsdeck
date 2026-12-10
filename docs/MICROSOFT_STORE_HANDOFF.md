@@ -9,15 +9,16 @@
 | 项目 | 当前结果 |
 | --- | --- |
 | 默认分支 | `main`，本地与远程一致 |
-| 功能与 CI 基线提交 | `11b017558d5aa125fc895651a0db2547798fea2e`，交接文档在此之后追加 |
+| 功能与 CI 基线提交 | `64e525f8aa9335c5468bfa43f012d2c3f90556c2`，交接文档在此之后追加 |
 | MSIX 功能提交 | `c92174261342653cda9640e8d8bd8eef3f9fcb9e` |
-| 工程预发布 | `v0.10.0-preview.1`，已发布，不是草稿 |
-| Windows x64/MSIX CI | 成功，运行 ID `48354124799` |
-| 普通 CI | 成功，运行 ID `48354123921` |
+| 工程预发布 | `v0.10.0-preview.2`，已发布，不是草稿，包含五类交付产物 |
+| Windows x64/MSIX/ZIP CI | 成功，运行 ID `48449341495` |
+| 普通 CI | 成功，运行 ID `48449342333` |
 | JavaScript、业务和协议测试 | 179 项通过 |
 | Rust 原生测试 | 5 项通过 |
 | Parallels MSIX 安装与启动 | 已通过 |
 | MSIX 界面交互 | 经营总览、收支流水和记一笔收支表单已通过 |
+| ZIP 免安装版 | 已实际解压启动，主窗口正常响应，ZIP 使用标准 `/` 路径 |
 | 云端 MSIX 结构 | ZIP 可读取，主程序为 `0x8664`，清单为 x64，哈希一致 |
 | WACK | 未通过，ARM 虚拟机中的工具自身仍有 .NET 运行时错误 |
 | Partner Center | 尚未配置应用身份 |
@@ -28,8 +29,8 @@
 重要链接如下。
 
 - 仓库 `https://github.com/flyfish-dev/opsdeck`
-- 工程预发布 `https://github.com/flyfish-dev/opsdeck/releases/tag/v0.10.0-preview.1`
-- 最终 Windows CI `https://github.com/flyfish-dev/opsdeck/actions/runs/48354124799`
+- 工程预发布 `https://github.com/flyfish-dev/opsdeck/releases/tag/v0.10.0-preview.2`
+- 最终 Windows CI `https://github.com/flyfish-dev/opsdeck/actions/runs/48449341495`
 - MSIX 构建指南 `docs/MICROSOFT_STORE.md`
 - 隐私说明 `PRIVACY.md`
 - 商店中文资料 `packaging/store/listing.zh-CN.md`

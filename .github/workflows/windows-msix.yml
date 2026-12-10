@@ -10,6 +10,13 @@ on:
           - preview
           - store
         default: preview
+      architecture:
+        description: Windows package architecture
+        type: choice
+        options:
+          - x64
+          - arm64
+        default: x64
       create_prerelease:
         description: Create a GitHub prerelease for a Store candidate
         type: boolean
@@ -27,13 +34,15 @@ permissions:
 
 env:
   BUILD_MODE: ${{ github.event_name == 'push' && 'store' || inputs.mode }}
+  BUILD_ARCH: ${{ github.event_name == 'push' && 'x64' || inputs.architecture }}
+  RUST_TARGET: ${{ (github.event_name != 'push' && inputs.architecture == 'arm64') && 'aarch64-pc-windows-msvc' || 'x86_64-pc-windows-msvc' }}
   OPSDECK_MSIX_IDENTITY_NAME: ${{ vars.MICROSOFT_STORE_IDENTITY_NAME }}
   OPSDECK_MSIX_PUBLISHER: ${{ vars.MICROSOFT_STORE_PUBLISHER }}
   OPSDECK_MSIX_PUBLISHER_DISPLAY_NAME: ${{ vars.MICROSOFT_STORE_PUBLISHER_DISPLAY_NAME }}
 
 jobs:
   build:
-    runs-on: windows-latest
+    runs-on: ${{ github.event_name != 'push' && inputs.architecture == 'arm64' && 'windows-11-arm' || 'windows-latest' }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
@@ -60,32 +69,32 @@ jobs:
 
       - name: Run native release tests
         shell: pwsh
-        run: cargo test --release --locked --manifest-path src-tauri/Cargo.toml --target x86_64-pc-windows-msvc
+        run: cargo test --release --locked --manifest-path src-tauri/Cargo.toml --target "$env:RUST_TARGET"
 
       - name: Build Windows x64 desktop installers
-        run: npm run tauri -- build --target x86_64-pc-windows-msvc
+        run: npm run tauri -- build --target "$env:RUST_TARGET"
 
       - name: Build MSIX package
         shell: pwsh
-        run: pwsh -NoProfile -File scripts/build-msix.ps1 -Mode "$env:BUILD_MODE"
+        run: pwsh -NoProfile -File scripts/build-msix.ps1 -Mode "$env:BUILD_MODE" -Architecture "$env:BUILD_ARCH"
 
       - name: Build portable ZIP
         shell: pwsh
-        run: pwsh -NoProfile -File scripts/build-portable-zip.ps1
+        run: pwsh -NoProfile -File scripts/build-portable-zip.ps1 -Architecture "$env:BUILD_ARCH"
 
       - name: Upload Windows packages and build evidence
         uses: actions/upload-artifact@v7
         with:
-          name: opsdeck-windows-x64-${{ env.BUILD_MODE }}
+          name: opsdeck-windows-${{ env.BUILD_ARCH }}-${{ env.BUILD_MODE }}
           if-no-files-found: error
           path: |
             artifacts/msix/*.msix
             artifacts/msix/*.json
             artifacts/portable/*.zip
             artifacts/portable/*.json
-            src-tauri/target/x86_64-pc-windows-msvc/release/indiebiz-manager.exe
-            src-tauri/target/x86_64-pc-windows-msvc/release/bundle/msi/*.msi
-            src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/*-setup.exe
+            src-tauri/target/*-pc-windows-msvc/release/indiebiz-manager.exe
+            src-tauri/target/*-pc-windows-msvc/release/bundle/msi/*.msi
+            src-tauri/target/*-pc-windows-msvc/release/bundle/nsis/*-setup.exe
 
       - name: Create engineering prerelease
         if: ${{ success() && env.BUILD_MODE == 'store' && (github.event_name == 'push' || inputs.create_prerelease) }}
@@ -112,9 +121,9 @@ jobs:
           $assets = @(
             Get-ChildItem artifacts/msix/*.msix,artifacts/msix/*.json,
               artifacts/portable/*.zip,artifacts/portable/*.json,
-              src-tauri/target/x86_64-pc-windows-msvc/release/indiebiz-manager.exe,
-              src-tauri/target/x86_64-pc-windows-msvc/release/bundle/msi/*.msi,
-              src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/*-setup.exe |
+              src-tauri/target/*-pc-windows-msvc/release/indiebiz-manager.exe,
+              src-tauri/target/*-pc-windows-msvc/release/bundle/msi/*.msi,
+              src-tauri/target/*-pc-windows-msvc/release/bundle/nsis/*-setup.exe |
               ForEach-Object { $_.FullName }
           )
           & gh release create $tag @assets --repo "$env:GITHUB_REPOSITORY" --prerelease --title "OpsDeck $tag" --notes $notes

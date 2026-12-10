@@ -2,6 +2,8 @@
 param(
   [ValidateSet('preview', 'store')]
   [string]$Mode = 'preview',
+  [ValidateSet('x64', 'arm64')]
+  [string]$Architecture = 'x64',
   [string]$Version = '0.10.0.0',
   [string]$BinaryPath,
   [string]$OutputDirectory,
@@ -14,12 +16,14 @@ $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 $Root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $Mode = $Mode.ToLowerInvariant()
+$Architecture = $Architecture.ToLowerInvariant()
 
 if ($env:OS -ne 'Windows_NT') {
   throw 'build-msix.ps1 must run on Windows with the Windows SDK installed.'
 }
 if (!$BinaryPath) {
-  $BinaryPath = Join-Path $Root 'src-tauri\target\x86_64-pc-windows-msvc\release\indiebiz-manager.exe'
+  $target = if ($Architecture -eq 'arm64') { 'aarch64-pc-windows-msvc' } else { 'x86_64-pc-windows-msvc' }
+  $BinaryPath = Join-Path $Root "src-tauri\target\$target\release\indiebiz-manager.exe"
 }
 if (!$OutputDirectory) {
   $OutputDirectory = Join-Path $Root 'artifacts\msix'
@@ -86,8 +90,9 @@ function Escape-Xml([string]$Value) {
 }
 
 $machine = Get-PeMachine $BinaryPath
-if ($machine -ne 0x8664) {
-  throw ('Expected an AMD64 application (0x8664), got 0x{0:X4}.' -f $machine)
+$expectedMachine = if ($Architecture -eq 'arm64') { 0xAA64 } else { 0x8664 }
+if ($machine -ne $expectedMachine) {
+  throw ('Architecture mismatch. Expected machine 0x{0:X4} for {1}, got 0x{2:X4}.' -f $expectedMachine, $Architecture, $machine)
 }
 
 $assets = @{
@@ -126,17 +131,18 @@ $manifest = $template.
   Replace('{{IDENTITY_NAME}}', (Escape-Xml $IdentityName)).
   Replace('{{PUBLISHER}}', (Escape-Xml $Publisher)).
   Replace('{{VERSION}}', $Version).
+  Replace('{{ARCHITECTURE}}', $Architecture).
   Replace('{{DISPLAY_NAME}}', (Escape-Xml $DisplayName)).
   Replace('{{PUBLISHER_DISPLAY_NAME}}', (Escape-Xml $PublisherDisplayName))
 $manifestPath = Join-Path $layout 'AppxManifest.xml'
 [IO.File]::WriteAllText($manifestPath, $manifest, (New-Object Text.UTF8Encoding($true)))
 [xml]$parsedManifest = $manifest
-if ($parsedManifest.Package.Identity.ProcessorArchitecture -ne 'x64') {
-  throw 'Generated manifest architecture is not x64.'
+if ($parsedManifest.Package.Identity.ProcessorArchitecture -ne $Architecture) {
+  throw "Generated manifest architecture is not $Architecture."
 }
 
 New-Item -ItemType Directory -Force -Path $OutputDirectory | Out-Null
-$packageName = "OpsDeck_${Version}_x64_$Mode.msix"
+$packageName = "OpsDeck_${Version}_${Architecture}_${Mode}.msix"
 $packagePath = Join-Path $OutputDirectory $packageName
 $makeAppx = Find-WindowsSdkTool 'makeappx.exe'
 & $makeAppx pack /o /d $layout /p $packagePath 2>&1 | Write-Output
@@ -163,7 +169,7 @@ $result = [ordered]@{
   Publisher = $Publisher
   PublisherDisplayName = $PublisherDisplayName
   Version = $Version
-  Architecture = 'x64'
+  Architecture = $Architecture
   MinimumWindowsVersion = '10.0.22000.0 (Windows 11)'
   Size = $item.Length
   Sha256 = (Get-FileHash $packagePath -Algorithm SHA256).Hash

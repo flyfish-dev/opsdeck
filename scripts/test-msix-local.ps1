@@ -40,6 +40,7 @@ try {
 
 $identity = $manifest.Package.Identity.Name
 $publisher = $manifest.Package.Identity.Publisher
+$architecture = $manifest.Package.Identity.ProcessorArchitecture.ToString().ToLowerInvariant()
 if ($identity -ne 'OpsDeck.Preview' -or $publisher -ne 'CN=OpsDeck Preview') {
   throw 'This script only installs the dedicated OpsDeck.Preview development package. It must not be used for Store or customer packages.'
 }
@@ -89,8 +90,9 @@ if ($LASTEXITCODE -ne 0) {
 
 Add-AppxPackage -Path $PackagePath -ForceUpdateFromAnyVersion -ErrorAction Stop
 $package = Get-AppxPackage -Name $identity
-if (!$package -or $package.Architecture -ne 'X64') {
-  throw 'The installed preview package was not found or is not x64.'
+$expectedPackageArchitecture = if ($architecture -eq 'arm64') { 'Arm64' } else { 'X64' }
+if (!$package -or $package.Architecture -ne $expectedPackageArchitecture) {
+  throw "The installed preview package was not found or is not $expectedPackageArchitecture."
 }
 $family = $package.PackageFamilyName
 Start-Process explorer.exe "shell:AppsFolder\$family!OpsDeck"

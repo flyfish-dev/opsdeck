@@ -1,0 +1,50 @@
+name: macOS packages
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install Rust targets
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal --component rustfmt,clippy
+          rustup default 1.100.1
+          rustup target add aarch64-apple-darwin x86_64-apple-darwin
+
+      - name: Install JavaScript dependencies
+        run: npm ci
+
+      - name: Validate source and regression tests
+        run: |
+          npm run check
+          npm test
+          npm run build
+
+      - name: Build ARM64 and x64 app bundles and DMGs
+        run: bash scripts/build-macos.sh all
+
+      - name: Inspect application architectures
+        run: |
+          find artifacts/macos -maxdepth 3 -type f -print
+          find src-tauri/target -path '*release/bundle/macos/OpsDeck.app/Contents/MacOS/indiebiz-manager' -exec file {} \;
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: opsdeck-macos-arm64-x64
+          if-no-files-found: error
+          path: artifacts/macos/**

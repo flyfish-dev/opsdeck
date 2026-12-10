@@ -2,6 +2,8 @@
 
 更新日期：2026-12-10。
 
+全平台 Windows、macOS、Linux 交付矩阵和复现命令见 [OpsDeck 全平台构建、交付与正式上架交接](RELEASE_HANDOFF.md)。本文保留 Windows 专用发布细节。
+
 这份文档用于继续完成 Partner Center 提交、Store 签名包验收和公开发布。当前已经完成 Windows x64/MSIX 工程化、Parallels 预览验证和 GitHub 工程预发布，但还没有 Microsoft Store 签名正式版，不能向客户承诺开箱即用。
 
 ## 1. 当前状态

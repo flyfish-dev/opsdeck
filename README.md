@@ -136,7 +136,7 @@ npm run tauri dev
 npm run tauri build
 ```
 
-桌面构建还需要项目指定的 Rust 工具链、Tauri 与各平台系统依赖。Windows 11 x64 完整工程交付包括 MSI、NSIS、独立 EXE、ZIP 免安装版和 MSIX。ZIP 不运行安装器，但账套仍写入用户数据目录，不通过 Store 自动更新。MSIX 构建、Parallels 预览验证和 Microsoft Store 发布流程见 [Microsoft Store 与 MSIX 发布指南](docs/MICROSOFT_STORE.md)。Store 候选包需要使用 Partner Center 的真实应用身份，并在认证后由 Microsoft 免费重新签名；本地测试签名包和未签名 NSIS/MSI 不作为客户正式分发版本。实际生产服务商连接、真实企业报税和缴款同样尚未验收。
+桌面构建还需要项目指定的 Rust 工具链、Tauri 与各平台系统依赖。完整工程交付覆盖 Windows x64/ARM64 的 MSI、NSIS、独立 EXE、ZIP 和 MSIX，macOS ARM64/x64 的 DMG 和 APP ZIP，以及 Linux x64/ARM64 的 DEB、RPM、AppImage 和便携包。ZIP 不运行安装器，但账套仍写入用户数据目录，不通过 Store 自动更新。全平台文件矩阵和复现命令见 [全平台构建、交付与正式上架交接](docs/RELEASE_HANDOFF.md)，Microsoft Store 专用流程见 [Microsoft Store 与 MSIX 发布指南](docs/MICROSOFT_STORE.md)。Store 候选包需要使用 Partner Center 的真实应用身份，并在认证后由 Microsoft 免费重新签名；本地测试签名包和未签名 NSIS/MSI 不作为客户正式分发版本。实际生产服务商连接、真实企业报税和缴款同样尚未验收。
 
 ## 项目结构
 

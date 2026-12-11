@@ -16,6 +16,7 @@ import tempfile
 import time
 import zipfile
 from collect_release_support import ROOT, TARGETS, one, command, sha256, package_paths, package_evidence
+from windows_ci_cleanup import stop_windows_process, temporary_directory
 
 
 def visible_windows(process_id):
@@ -106,26 +107,34 @@ def smoke(binary, family, label):
                              '-ProcessId', str(process.pid), '-OutputPath', str(evidence / f'{key}.png')])
             finally:
                 if family == 'windows':
-                    evidence = ROOT / 'artifacts/verification/windows-client'
-                    evidence.mkdir(parents=True, exist_ok=True)
-                    key = re.sub(r'[^a-z0-9]+', '-', label.lower()).strip('-')
                     try:
-                        last_status = json.loads((db_root / 'startup-status.json').read_text())
-                    except (OSError, ValueError):
-                        last_status = None
-                    (evidence / f'{key}-last-status.json').write_text(json.dumps({
-                        'processId': process.pid, 'exitCodeBeforeCleanup': process.poll(),
-                        'startupStatus': last_status, 'host': host.platform()}, indent=2))
-                    subprocess.run(['taskkill', '/PID', str(process.pid), '/T', '/F'], capture_output=True)
+                        evidence = ROOT / 'artifacts/verification/windows-client'
+                        evidence.mkdir(parents=True, exist_ok=True)
+                        key = re.sub(r'[^a-z0-9]+', '-', label.lower()).strip('-')
+                        try:
+                            last_status = json.loads((db_root / 'startup-status.json').read_text())
+                        except (OSError, ValueError):
+                            last_status = None
+                        cleanup_path = evidence / f'{key}-last-status.json'
+                        cleanup_status = {
+                            'processId': process.pid, 'exitCodeBeforeCleanup': process.poll(),
+                            'startupStatus': last_status, 'host': host.platform()}
+                        cleanup_path.write_text(json.dumps(cleanup_status, indent=2))
+                    finally:
+                        # Evidence-disk failures must not leave the launched app alive.
+                        cleanup_result = stop_windows_process(process)
+                    cleanup_status.update(cleanup_result)
+                    cleanup_path.write_text(json.dumps(cleanup_status, indent=2))
                 else:
                     try:
                         os.killpg(process.pid, signal.SIGTERM)
                     except ProcessLookupError:
                         pass
-                try:
-                    process.wait(timeout=8)
-                except subprocess.TimeoutExpired:
-                    process.kill()
+                    try:
+                        process.wait(timeout=8)
+                    except subprocess.TimeoutExpired:
+                        process.kill()
+                        process.wait(timeout=8)
         detail = 'current-process rendered workspace ready, visible window and captured screenshot; ' if family == 'windows' else ''
         return f'{label}: {detail}process stayed alive with an integrity-checked SQLite database on {host.platform()}'
 
@@ -252,7 +261,7 @@ def verify(family, arch):
         binary = release / 'indiebiz-manager.exe'
         checks['exe-startup'] = {'status': 'passed', 'detail': smoke(binary, family, 'Standalone EXE')}
         archive = one(ROOT / 'artifacts/portable', '*.zip')
-        with tempfile.TemporaryDirectory(prefix='opsdeck-portable-') as temp:
+        with temporary_directory(prefix='opsdeck-portable-') as temp:
             with zipfile.ZipFile(archive) as bundle:
                 bundle.extractall(temp)
             restored = Path(temp) / 'OpsDeck/indiebiz-manager.exe'

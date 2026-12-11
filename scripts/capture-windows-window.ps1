@@ -1,32 +1,142 @@
 [CmdletBinding()]
 param([Parameter(Mandatory)][int]$ProcessId, [Parameter(Mandatory)][string]$OutputPath)
 $ErrorActionPreference = 'Stop'
-if ($env:GITHUB_ACTIONS -ne 'true') { throw 'Window evidence capture is restricted to disposable CI runners.' }
+if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted') {
+  throw 'Window evidence capture is restricted to disposable GitHub-hosted CI runners.'
+}
 Add-Type -AssemblyName System.Drawing
 Add-Type @'
 using System;
 using System.Runtime.InteropServices;
 public static class OpsDeckWindowEvidence {
   [StructLayout(LayoutKind.Sequential)] public struct Rect { public int Left, Top, Right, Bottom; }
+  [StructLayout(LayoutKind.Sequential)] public struct Point { public int X, Y; public Point(int x, int y) { X=x; Y=y; } }
+  [StructLayout(LayoutKind.Sequential)] public struct MonitorInfo { public int Size; public Rect Bounds, Work; public int Flags; }
   [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr window, out Rect rect);
   [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr window);
   [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr window);
+  [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+  [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr window, out uint pid);
+  [DllImport("user32.dll")] public static extern bool AttachThreadInput(uint from, uint to, bool attach);
+  [DllImport("kernel32.dll")] public static extern uint GetCurrentThreadId();
+  [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr window, int command);
+  [DllImport("user32.dll")] public static extern bool BringWindowToTop(IntPtr window);
+  [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr window, IntPtr after, int x, int y, int width, int height, uint flags);
+  [DllImport("user32.dll")] public static extern IntPtr MonitorFromWindow(IntPtr window, uint flags);
+  [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern bool GetMonitorInfo(IntPtr monitor, ref MonitorInfo info);
+  [DllImport("user32.dll")] public static extern IntPtr SetThreadDpiAwarenessContext(IntPtr context);
+  [DllImport("user32.dll")] public static extern IntPtr WindowFromPoint(Point point);
+  [DllImport("user32.dll")] public static extern IntPtr GetAncestor(IntPtr window, uint flags);
+  [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern IntPtr FindWindow(string className, string title);
+  [DllImport("dwmapi.dll")] public static extern int DwmGetWindowAttribute(IntPtr window, int attribute, out int value, int size);
+  [DllImport("user32.dll")] public static extern void keybd_event(byte key, byte scan, uint flags, UIntPtr extra);
+
+  public static void CloseStartMenu() {
+    IntPtr start = FindWindow("Windows.UI.Core.CoreWindow", "Start");
+    int cloaked;
+    if (start != IntPtr.Zero && IsWindowVisible(start) && DwmGetWindowAttribute(start, 14, out cloaked, 4) == 0 && cloaked == 0) {
+      keybd_event(0x1B, 0, 0, UIntPtr.Zero);
+      keybd_event(0x1B, 0, 2, UIntPtr.Zero);
+    }
+  }
+  public static Rect FitInsideWorkArea(IntPtr window) {
+    ShowWindow(window, 9);
+    var monitor = new MonitorInfo { Size=Marshal.SizeOf(typeof(MonitorInfo)) };
+    if (!GetMonitorInfo(MonitorFromWindow(window, 2), ref monitor)) throw new Exception("Cannot read monitor work area.");
+    Rect work=monitor.Work;
+    int width=Math.Min(1360, work.Right-work.Left-16), height=Math.Min(860, work.Bottom-work.Top-16);
+    if (width<760 || height<600) throw new Exception("CI display is too small for the application window.");
+    if (!SetWindowPos(window, IntPtr.Zero, work.Left+8, work.Top+8, width, height, 0x0040)) throw new Exception("Cannot position the application window.");
+    return work;
+  }
+  public static bool Focus(IntPtr window) {
+    uint owner;
+    uint current=GetCurrentThreadId(), foreground=GetWindowThreadProcessId(GetForegroundWindow(), out owner);
+    bool attached=foreground!=0 && foreground!=current && AttachThreadInput(current, foreground, true);
+    try { BringWindowToTop(window); SetForegroundWindow(window); }
+    finally { if (attached) AttachThreadInput(current, foreground, false); }
+    return GetForegroundWindow()==window;
+  }
+  public static bool Unobscured(IntPtr window, uint processId, Rect rect) {
+    uint owner;
+    IntPtr foreground=GetForegroundWindow();
+    GetWindowThreadProcessId(foreground, out owner);
+    if (foreground!=window || owner!=processId) return false;
+    Point[] points={new Point(rect.Left+24,rect.Top+48), new Point(rect.Right-24,rect.Top+48),
+      new Point((rect.Left+rect.Right)/2,(rect.Top+rect.Bottom)/2), new Point(rect.Left+24,rect.Bottom-24),
+      new Point(rect.Right-24,rect.Bottom-24)};
+    foreach (Point point in points) if (GetAncestor(WindowFromPoint(point), 2)!=window) return false;
+    return true;
+  }
 }
 '@
-$process = Get-Process -Id $ProcessId
-$window = $process.MainWindowHandle
-$rect = [OpsDeckWindowEvidence+Rect]::new()
-if ($window -eq [IntPtr]::Zero -or ![OpsDeckWindowEvidence]::IsWindowVisible($window) -or ![OpsDeckWindowEvidence]::GetWindowRect($window, [ref]$rect)) {
-  throw 'The application has no visible top-level window.'
-}
-$width, $height = ($rect.Right - $rect.Left), ($rect.Bottom - $rect.Top)
-if ($width -lt 400 -or $height -lt 300 -or $width -gt 4096 -or $height -gt 4096) { throw 'Unexpected application window dimensions.' }
-[OpsDeckWindowEvidence]::SetForegroundWindow($window) | Out-Null
-Start-Sleep -Milliseconds 300
-$bitmap = [Drawing.Bitmap]::new($width, $height)
-$graphics = [Drawing.Graphics]::FromImage($bitmap)
+# The hosted Windows 11 ARM image can still display its first-sign-in privacy
+# screen over every app. This documented policy only prevents it relaunching;
+# close the two known OOBE processes in this disposable session separately.
+# https://learn.microsoft.com/windows/client-management/mdm/policy-csp-privacy#disableprivacyexperience
+# https://github.com/actions/runner-images/issues/14069
+$policy = 'HKCU:\Software\Policies\Microsoft\Windows\OOBE'
+$valueName = 'DisablePrivacyExperience'
+$policyKey = Get-Item $policy -ErrorAction SilentlyContinue
+$hadValue = $policyKey -and ($policyKey.GetValueNames() -contains $valueName)
+$priorValue = if ($hadValue) { $policyKey.GetValue($valueName) } else { $null }
+$priorKind = if ($hadValue) { $policyKey.GetValueKind($valueName) } else { $null }
+$policyChanged = $false
+$priorDpi = [OpsDeckWindowEvidence]::SetThreadDpiAwarenessContext([IntPtr]::new(-4))
 try {
-  $graphics.CopyFromScreen($rect.Left, $rect.Top, 0, 0, [Drawing.Size]::new($width, $height))
-  $bitmap.Save($OutputPath, [Drawing.Imaging.ImageFormat]::Png)
-} finally { $graphics.Dispose(); $bitmap.Dispose() }
-Write-Output "Saved current-process window evidence: $([IO.Path]::GetFileName($OutputPath))"
+  if ($priorDpi -eq [IntPtr]::Zero) { throw 'Cannot establish consistent DPI coordinates for capture.' }
+  if (!$policyKey) { New-Item $policy -Force | Out-Null }
+  New-ItemProperty $policy -Name $valueName -Value 1 -PropertyType DWord -Force | Out-Null
+  $policyChanged = $true
+  $session = (Get-Process -Id $PID).SessionId
+  foreach ($name in 'UserOOBEBroker', 'WWAHost') {
+    Get-Process -Name $name -ErrorAction SilentlyContinue | Where-Object { $_.SessionId -eq $session } | ForEach-Object {
+      if (!$_.Path -or !$_.Path.StartsWith("$env:WINDIR\", [StringComparison]::OrdinalIgnoreCase)) {
+        throw "Unexpected executable path for CI first-sign-in process $name."
+      }
+      Write-Output "Closing CI first-sign-in process $name ($($_.Id))."
+      Stop-Process -InputObject $_ -Force
+      if (!$_.WaitForExit(5000)) { throw "CI first-sign-in process $name did not exit." }
+    }
+  }
+  [OpsDeckWindowEvidence]::CloseStartMenu()
+  $process = Get-Process -Id $ProcessId
+  $window = $process.MainWindowHandle
+  if ($window -eq [IntPtr]::Zero -or ![OpsDeckWindowEvidence]::IsWindowVisible($window)) {
+    throw 'The application has no visible top-level window.'
+  }
+  $work = [OpsDeckWindowEvidence]::FitInsideWorkArea($window)
+  $rect = [OpsDeckWindowEvidence+Rect]::new()
+  $unobscured = $false
+  for ($attempt = 0; $attempt -lt 10; $attempt++) {
+    [OpsDeckWindowEvidence]::Focus($window) | Out-Null
+    Start-Sleep -Milliseconds 300
+    if (![OpsDeckWindowEvidence]::GetWindowRect($window, [ref]$rect)) { throw 'Cannot read application bounds.' }
+    $unobscured = [OpsDeckWindowEvidence]::Unobscured($window, $ProcessId, $rect)
+    if ($unobscured) { break }
+  }
+  if (!$unobscured) { throw 'Application is not the foreground window or another window covers its content.' }
+  if ($rect.Left -lt $work.Left -or $rect.Top -lt $work.Top -or $rect.Right -gt $work.Right -or $rect.Bottom -gt $work.Bottom) {
+    throw 'Application window extends outside the taskbar-free monitor work area.'
+  }
+  $width, $height = ($rect.Right - $rect.Left), ($rect.Bottom - $rect.Top)
+  if ($width -lt 760 -or $height -lt 600 -or $width -gt 4096 -or $height -gt 4096) { throw 'Unexpected application window dimensions.' }
+  $bitmap = [Drawing.Bitmap]::new($width, $height)
+  $graphics = [Drawing.Graphics]::FromImage($bitmap)
+  try {
+    $graphics.CopyFromScreen($rect.Left, $rect.Top, 0, 0, [Drawing.Size]::new($width, $height))
+    if (![OpsDeckWindowEvidence]::Unobscured($window, $ProcessId, $rect)) { throw 'Application lost foreground ownership during capture.' }
+    $bitmap.Save($OutputPath, [Drawing.Imaging.ImageFormat]::Png)
+  } finally { $graphics.Dispose(); $bitmap.Dispose() }
+  @{
+    processId=$ProcessId; foregroundProcessId=$ProcessId; foregroundVerified=$true; fiveContentHitTestsPassed=$true;
+    width=$width; height=$height; windowInsideWorkArea=$true
+  } | ConvertTo-Json | Set-Content -Encoding utf8 ([IO.Path]::ChangeExtension($OutputPath, '.window.json'))
+  Write-Output "Saved unobscured current-process window evidence: $([IO.Path]::GetFileName($OutputPath))"
+} finally {
+  if ($priorDpi -ne [IntPtr]::Zero) { [OpsDeckWindowEvidence]::SetThreadDpiAwarenessContext($priorDpi) | Out-Null }
+  if ($policyChanged) {
+    if ($hadValue) { New-ItemProperty $policy -Name $valueName -Value $priorValue -PropertyType $priorKind -Force | Out-Null }
+    else { Remove-ItemProperty $policy -Name $valueName }
+  }
+}

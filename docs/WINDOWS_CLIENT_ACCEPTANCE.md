@@ -22,12 +22,20 @@ NSIS 引导器为 x86 不代表其安装的应用是 32 位；必须继续验证
 1. 聚合后再次检查最终下载文件的命名和实际 PE 结构，拒绝没有版本、平台、架构和格式的通用文件名；x64/ARM64 以二进制实际 Machine 字段为准。
 2. 解开 ZIP 和 MSIX，核对应用架构、完整载荷 SHA-256 和 MSIX 身份；NSIS 引导器与内部应用分开识别。
 3. 在 Windows 构建机实际安装 MSI、执行 NSIS 安装器，核对安装后的应用与该批次原始 EXE。Tauri CLI 2.11.2 会把唯一的 `__TAURI_BUNDLE_TYPE_VAR_UNK` 标记替换为 `MSI` 或 `NSS`，再恢复独立 EXE，因此只允许该处 3 字节变化，其余每个字节必须相同。记录实际安装文件 SHA-256、预期安装 SHA-256 和标记偏移，然后启动应用并卸载。参考：[该版本的官方打包实现](https://github.com/tauri-apps/tauri/blob/tauri-cli-v2.11.2/crates/tauri-bundler/src/bundle.rs)。
-4. 启动必须同时满足当前进程的前端工作区就绪报告、可见窗口、持续运行和 SQLite 完整性；不再只依据旧数据库文件或进程存活判定成功。保留窗口截图和不含账务信息的启动记录供人工复核。
+4. 启动必须同时满足当前进程的前端工作区就绪报告、可见窗口、持续运行和 SQLite 完整性；不再只依据旧数据库文件或进程存活判定成功。截图前后都核对当前进程拥有前台窗口，并对窗口内部五个位置执行系统命中测试，防止其他界面覆盖。窗口必须完全位于排除任务栏后的显示工作区。保留实际截图、前台校验记录和不含账务信息的启动记录供人工复核。
 5. 在单独的 Windows 11 ARM64 作业中下载本次 x64 构建产物，不重新编译，重复安装版和便携版启动检查。这只证明该 Windows 11 环境中的 x64 仿真运行。
 
 这些检查在当前批次 CI 实际通过后才构成该批次证据。新增检查的代码本身不等于验收通过。`windows-latest` 的实际运行环境是 Windows Server；它不证明客户使用的 Windows 10/11 Intel/AMD 硬件已经通过测试。原生 Windows 10/11 x64 硬件仍需客户环境或独立测试主机复验。MSIX 未获得受信任签名，不能把工程包安装当作客户分发认证。
 
 参考：[GitHub 托管运行环境](https://github.com/actions/runner-images)、[Tauri Windows 安装器与运行库说明](https://v2.tauri.app/distribute/windows-installer/)。
+
+### 托管测试桌面的两个实际问题
+
+2026-12-11 的[第 8 次完整构建](https://github.com/flyfish-dev/opsdeck/actions/runs/48730480836)中，x64 Server 和 ARM64 构建作业完成了实际安装和启动，但人工查看 ARM64/Win11 截图发现首次登录的 Windows 隐私设置页面遮住了应用。独立 Win11 x64 仿真作业在四种应用启动检查后，还遇到便携 EXE 的删除拒绝。因此这次作业不作为完整验收通过的证据，也不能把 `IsWindowVisible` 单独等同于无障碍可操作。
+
+测试脚本现在仅在 `GITHUB_ACTIONS=true` 且 `RUNNER_ENVIRONMENT=github-hosted` 时准备截图桌面：临时启用当前测试用户的 `DisablePrivacyExperience` 策略，关闭该会话中来自 Windows 系统目录的 `UserOOBEBroker` / `WWAHost`，完成截图后恢复原策略值。不修改客户系统、不自动选择隐私选项，也不关闭安全功能。这个托管镜像问题见 [GitHub runner-images #14069](https://github.com/actions/runner-images/issues/14069)；策略语义见 [Microsoft 官方说明](https://learn.microsoft.com/windows/client-management/mdm/policy-csp-privacy#disableprivacyexperience)。
+
+每个测试进程在结束时记录 `taskkill` 结果，并等待应用确实退出；强制终止后仍超时会失败。只对 Windows 临时目录删除的 `PermissionError` 重试，最多 10 秒，持续占用仍会让发布失败。相关回归测试包含短暂锁、持续锁、非 Windows 权限错误、其他 IO 错误及无法终止的进程，不使用忽略清理错误的选项。
 
 ## 客户应如何选择和核对
 

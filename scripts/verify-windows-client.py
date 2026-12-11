@@ -10,11 +10,11 @@ import json
 import os
 from pathlib import Path
 import shutil
-import tempfile
 import zipfile
 
 from collect_release_support import ROOT, command, sha256
 from windows_pe import inspect_file
+from windows_ci_cleanup import temporary_directory
 
 
 def main(source):
@@ -48,7 +48,7 @@ def main(source):
     native = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(native)
     print(native.smoke(release / 'indiebiz-manager.exe', 'windows', 'Standalone x64 on Windows 11 ARM64'))
-    with tempfile.TemporaryDirectory(prefix='opsdeck-client-') as temporary:
+    with temporary_directory(prefix='opsdeck-client-') as temporary:
         with zipfile.ZipFile(packages['portable']) as package:
             for entry in package.infolist():
                 if Path(entry.filename).is_absolute() or '..' in Path(entry.filename).parts or '\\' in entry.filename:

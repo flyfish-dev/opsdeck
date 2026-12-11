@@ -1,0 +1,44 @@
+{
+  "checkedAt": "2026-12-11T13:27:29.442697+00:00",
+  "websiteSourceCommit": "bea9f9031f8dfa9386dbc8205b49b6b5eb86a6d3",
+  "websiteRunId": 48791568673,
+  "checks": [
+    {
+      "url": "https://opsdeck.flyfish.group/__deployment.json",
+      "status": 200,
+      "size": 412,
+      "sha256": "253b14404dfdcdd7281c9d3e78d3966788cc29974ff0c79c71079c539140be03",
+      "cacheControl": "public, max-age=0, must-revalidate",
+      "cacheStatus": "REVALIDATED",
+      "cloudflareRay": "a684d388e8005531-ORD",
+      "sourceCommit": "bea9f9031f8dfa9386dbc8205b49b6b5eb86a6d3",
+      "fallbackTag": "v0.11.2-preview.19"
+    },
+    {
+      "url": "https://opsdeck.flyfish.group/api/releases/latest?channel=preview",
+      "status": 200,
+      "size": 39553,
+      "sha256": "3cd1a9618ed54f9159a004b9e520f81bb7f450509323671634ad3a52ddee333c",
+      "cacheControl": "public, max-age=30, s-maxage=60, no-transform",
+      "cacheStatus": "MISS",
+      "cloudflareRay": "a684d39e9c565531-ORD",
+      "tag": "v0.11.2-preview.19",
+      "releaseSourceCommit": "5ba5ec4bd6015133ab96292bc607e9d98dacfc45",
+      "assets": 28,
+      "totalBytes": 374032560
+    },
+    {
+      "url": "https://opsdeck.flyfish.group/manual/manifest.json",
+      "status": 200,
+      "size": 4836,
+      "sha256": "5bc0e43775f9bce67b468f4c28639009d700b07b5072856976007ae720b950b4",
+      "cacheControl": "public, max-age=0, must-revalidate",
+      "cacheStatus": "MISS",
+      "cloudflareRay": "a684d3b85d9d5531-ORD",
+      "screenshots": 30,
+      "sourceSha256": "5efc413ac6367acfd13d61f5603a8c2c61adac9ff1d2bd09b22cb9fa7c33a1e6"
+    }
+  ],
+  "manualManifestUnchanged": true,
+  "completeManualReadbackReference": "final-manual-public-readback.json"
+}

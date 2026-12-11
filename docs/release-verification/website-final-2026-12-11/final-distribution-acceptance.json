@@ -1,0 +1,258 @@
+{
+  "verifiedAt": "2026-12-11T13:32:04.347074+00:00",
+  "status": "passed",
+  "website": {
+    "origin": "https://opsdeck.flyfish.group",
+    "sourceCommit": "bea9f9031f8dfa9386dbc8205b49b6b5eb86a6d3",
+    "deploymentRunId": 48791568673,
+    "deploymentRunUrl": "https://github.com/flyfish-dev/opsdeck/actions/runs/48791568673",
+    "ciRunId": 48791568691,
+    "ciConclusion": "success",
+    "deploymentConclusion": "success",
+    "deploymentArtifactFileHashesVerified": 60
+  },
+  "release": {
+    "tag": "v0.11.2-preview.19",
+    "sourceCommit": "5ba5ec4bd6015133ab96292bc607e9d98dacfc45",
+    "url": "https://github.com/flyfish-dev/opsdeck/releases/tag/v0.11.2-preview.19",
+    "catalogSha256": "3cd1a9618ed54f9159a004b9e520f81bb7f450509323671634ad3a52ddee333c",
+    "assets": 28,
+    "totalBytes": 374032560,
+    "latestPointer": "preview",
+    "latestPointerChangedByFinalMirror": false
+  },
+  "fullDistributionVerification": {
+    "environment": "GitHub Actions ubuntu-24.04, mirror job 150007611027; public HTTPS responses from the IAD edge",
+    "verificationCodeSourceCommit": "bea9f9031f8dfa9386dbc8205b49b6b5eb86a6d3",
+    "runId": 48792038537,
+    "runUrl": "https://github.com/flyfish-dev/opsdeck/actions/runs/48792038537",
+    "conclusion": "success",
+    "sourceAssetsDownloadedAndSha256Verified": 28,
+    "privateR2ObjectsReadBackAndSha256Verified": 28,
+    "publicFilesFullyStreamedAndSha256Verified": 28,
+    "publicBytesVerified": 374032560,
+    "publicCheckStartedAt": "2026-12-11T13:28:59Z",
+    "publicCheckCompletedAt": "2026-12-11T13:29:18Z",
+    "httpChecks": [
+      "HTTP 200 exact Content-Length, ETag and filename for every full file",
+      "HEAD metadata",
+      "If-None-Match 304",
+      "Range and If-Range 206 exact prefix bytes",
+      "unsatisfiable range 416",
+      "actual Cf-Cache-Status HIT"
+    ],
+    "cacheEvidence": {
+      "asset": "OpsDeck_0.11.2_linux_x64_appimage.AppImage",
+      "size": 83716600,
+      "sha256": "2dcfbb546a688b7c85bcf71083d132e9cb0f37d1b8d2bf577a5802f6d11ed987",
+      "cacheStatus": "HIT",
+      "cloudflareRay": "a684d616df6911b7-IAD",
+      "etag": "\"sha256-2dcfbb546a688b7c85bcf71083d132e9cb0f37d1b8d2bf577a5802f6d11ed987\""
+    },
+    "artifact": {
+      "id": 16526021819,
+      "name": "opsdeck-release-mirror-48792038537-1",
+      "sha256": "82b7dd630bfe8283c0d08f43eace7c3a15bed0a30867cf722d8bd9d052cd4498"
+    }
+  },
+  "independentColdMiss": {
+    "environment": "independent executor public HTTPS full GET",
+    "asset": "OpsDeck_0.11.2_linux_arm64_appimage.AppImage",
+    "size": 82029064,
+    "sha256": "573092fb364c2e51f0e3bb3395de5b37a6cc537afb1c4301e92d7870c4bfcf1c",
+    "cacheStatus": "MISS",
+    "cloudflareRay": "a684d22c8e1b5531-ORD",
+    "elapsedSeconds": 5.770672277001722,
+    "checkedAt": "2026-12-11T13:26:22.808856+00:00"
+  },
+  "manual": {
+    "url": "https://opsdeck.flyfish.group/manual/",
+    "files": 33,
+    "screenshots": 30,
+    "totalBytes": 3220502,
+    "manifestSha256": "5bc0e43775f9bce67b468f4c28639009d700b07b5072856976007ae720b950b4",
+    "manifestUnchangedAfterWorkerFix": true,
+    "completeIndependentReadback": "final-manual-public-readback.json",
+    "deploymentAlsoVerifiedAll33": true
+  },
+  "history": {
+    "singleWatchdogInsufficient": "preview19-mirror40-public-failure.json",
+    "finalFixLocalEvidence": "byob-local-verification.json",
+    "priorFailuresRetained": true
+  },
+  "assetSet": {
+    "meaning": "Exact catalog assets bound to the successful all=true public verification. The original CI receipt records the complete set count and cache evidence; this table supplies its catalog identities, sizes and expected/verified hashes.",
+    "files": [
+      {
+        "name": "OpsDeck_0.11.2_linux_arm64_appimage.AppImage",
+        "size": 82029064,
+        "sha256": "573092fb364c2e51f0e3bb3395de5b37a6cc537afb1c4301e92d7870c4bfcf1c"
+      },
+      {
+        "name": "OpsDeck_0.11.2_linux_arm64_deb.deb",
+        "size": 8778046,
+        "sha256": "56c0d431ae99cb982d6dafbd91b318aa726190bff8481736bdf0ec0b824dfa64"
+      },
+      {
+        "name": "OpsDeck_0.11.2_linux_arm64_portable.tar.gz",
+        "size": 8507694,
+        "sha256": "468fd047814ab7a5d34c0e73f90ad03d8eff9cf3c3e1282cf7d01cfd442f86c2"
+      },
+      {
+        "name": "OpsDeck_0.11.2_linux_arm64_rpm.rpm",
+        "size": 8778926,
+        "sha256": "dc24697a8d9adbb4a749592e00ec9d785a8a06513e244fdf1da5d43e93969a9b"
+      },
+      {
+        "name": "OpsDeck_0.11.2_linux_arm64_standalone.bin",
+        "size": 25590472,
+        "sha256": "b3193daafc00f63484976e5a9302838fd9594fe98acab4e0f5670f6c12aea6aa"
+      },
+      {
+        "name": "OpsDeck_0.11.2_linux_x64_appimage.AppImage",
+        "size": 83716600,
+        "sha256": "2dcfbb546a688b7c85bcf71083d132e9cb0f37d1b8d2bf577a5802f6d11ed987"
+      },
+      {
+        "name": "OpsDeck_0.11.2_linux_x64_deb.deb",
+        "size": 8622890,
+        "sha256": "9281d0b5ec076f77fd69338a84ee0c45122f7b227c0fd9aa9c99ae38ff392623"
+      },
+      {
+        "name": "OpsDeck_0.11.2_linux_x64_portable.tar.gz",
+        "size": 8416666,
+        "sha256": "1cc90225bb441b85f51fd692c9342e999e04aabcd2a3098302adbdb02805252c"
+      },
+      {
+        "name": "OpsDeck_0.11.2_linux_x64_rpm.rpm",
+        "size": 8623430,
+        "sha256": "228f23f36e8145c32839399ef908bc4f7f16bcfb9b40679bb4dc4dfddb41af19"
+      },
+      {
+        "name": "OpsDeck_0.11.2_linux_x64_standalone.bin",
+        "size": 26823304,
+        "sha256": "5bca314d80ea10c7ea048abb0fb5a7b6329ebf2c62120255e9f048e6b0c4d198"
+      },
+      {
+        "name": "OpsDeck_0.11.2_macos_arm64_app.zip",
+        "size": 6228619,
+        "sha256": "533f3fd38e022b9a2dca3a66196d5976720e6370bc58eaea70ab019b7454e99a"
+      },
+      {
+        "name": "OpsDeck_0.11.2_macos_arm64_dmg.dmg",
+        "size": 6238981,
+        "sha256": "54fc83fd0cae8ea9c8c5e9d4e812584443a41eea213c506e7bb3168386b2b5e9"
+      },
+      {
+        "name": "OpsDeck_0.11.2_macos_x64_app.zip",
+        "size": 6656162,
+        "sha256": "15675ea8b7d123cc491293b5f39d950e1426834ba1a01d67ed6620526a4fa0df"
+      },
+      {
+        "name": "OpsDeck_0.11.2_macos_x64_dmg.dmg",
+        "size": 6662218,
+        "sha256": "a227fd64886161ee8b35da7d1e19842d68c5ab38f1f45a6b3d792ee422c21085"
+      },
+      {
+        "name": "OpsDeck_0.11.2_windows_arm64_msi.msi",
+        "size": 6041600,
+        "sha256": "9a607f1350b8a0ac2551c35685b3bbea91e379acfa6300453206d420ffc49fe4"
+      },
+      {
+        "name": "OpsDeck_0.11.2_windows_arm64_msix.msix",
+        "size": 5892004,
+        "sha256": "0ae35470fbb2eab12ec5aa28a2a6204471f9b6f2141ddd9633d9335548144287"
+      },
+      {
+        "name": "OpsDeck_0.11.2_windows_arm64_portable.zip",
+        "size": 6017102,
+        "sha256": "3b3be39a42d60015a283f0dfe4fc6eb458b5100444e41a8a44a8842052ac430b"
+      },
+      {
+        "name": "OpsDeck_0.11.2_windows_arm64_setup.exe",
+        "size": 3997706,
+        "sha256": "484427dfb80975679ba35ae6799abfaf59ddcd22ba0404aebdd448b4bf160908"
+      },
+      {
+        "name": "OpsDeck_0.11.2_windows_arm64_standalone.exe",
+        "size": 14960640,
+        "sha256": "2b7e2f1c0ff36ff5502f569baba22325aec42823ec45869831c4e1488d651084"
+      },
+      {
+        "name": "OpsDeck_0.11.2_windows_x64_msi.msi",
+        "size": 6463488,
+        "sha256": "7067d6cf83f5559526139451c06591f129709752d72d761ac118e3d85a0cbb23"
+      },
+      {
+        "name": "OpsDeck_0.11.2_windows_x64_msix.msix",
+        "size": 6333406,
+        "sha256": "7cef75ee825aa8ef0d01b1a2701fe75e47c1f5c0dade7d5e1ecf3b3ad15604f3"
+      },
+      {
+        "name": "OpsDeck_0.11.2_windows_x64_portable.zip",
+        "size": 6428554,
+        "sha256": "2966987465af090b3844150b284c676519c6e751c12f5ec227abbd34b59ce63c"
+      },
+      {
+        "name": "OpsDeck_0.11.2_windows_x64_setup.exe",
+        "size": 4562294,
+        "sha256": "6bc96c14dd450c8791e3e1f6df664dd79d4ee38f86b4ba04253b9a25ddce6754"
+      },
+      {
+        "name": "OpsDeck_0.11.2_windows_x64_standalone.exe",
+        "size": 17603072,
+        "sha256": "90d09e333d82383de3826084dbf60403bfdd87deaf154b3405dced413db7d79d"
+      },
+      {
+        "name": "BUILD_PROVENANCE.sigstore.json",
+        "size": 15763,
+        "sha256": "8be409ffed6893d1fee7e0bb32d449e916c52211356566740f05b4ad3f8620b7"
+      },
+      {
+        "name": "RELEASE_MANIFEST.json",
+        "size": 26589,
+        "sha256": "626f3c672b3541a0aed857c97b7a835df28f6ca83ba1e958d9cd4e8230756dfc"
+      },
+      {
+        "name": "RELEASE_NOTES.md",
+        "size": 14597,
+        "sha256": "baf73395241081afeae8672ead4cd83f65a3537e004c4da4e3b7741eeb1e1f4b"
+      },
+      {
+        "name": "SHA256SUMS.txt",
+        "size": 2673,
+        "sha256": "e88e3097033971b8dbc20ec1648b0c53770c5a31ed288b4c3d4169f020e602ee"
+      }
+    ]
+  },
+  "receipts": [
+    {
+      "file": "deployment41-result.json",
+      "sha256": "6741fa498b9775693f2d958f446ebe1b76199e8ce66fd610025dde3e39c4c24b"
+    },
+    {
+      "file": "deployment41-artifact-verification.json",
+      "sha256": "0b3abc1887fede7ba7f695cc25be1ddc785d28e435fa1d0ea8955fd3fc6e98f6"
+    },
+    {
+      "file": "preview19-mirror-final41.json",
+      "sha256": "25177af81731ebd48f9e684e33bc709607ab90ed7497a379a012021ca0065b27"
+    },
+    {
+      "file": "preview19-public28-final41.json",
+      "sha256": "1f7f11a057e57b76232752629fd218867783706ff9b13251c0063bc5862e84df"
+    },
+    {
+      "file": "preview19-cold-miss-after-byob-fix.json",
+      "sha256": "f5ed59fe1a007de934444308d0697ca7adf3faf92f13dd9460a4931c306499fb"
+    },
+    {
+      "file": "final-byob-source-latest-manual-recheck.json",
+      "sha256": "50006e31f0b3edadb5358402225373fcd5c12e3ad178809f4dd6e0f808b4f456"
+    },
+    {
+      "file": "final-manual-public-readback.json",
+      "sha256": "d4074310abb3e83a1a3a7ed7ea54909aef664c87de52cf0a0150ac73bc55dfee"
+    }
+  ]
+}

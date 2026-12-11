@@ -82,11 +82,15 @@ Windows 原生 x64 构建环境为 Windows Server 2025，不能直接等同于�
 
 ## 6. 官网、在线练习与使用手册
 
-主站已经上线，沿用已选择的方案 1：[官网](https://opsdeck.flyfish.group/)、[软件下载](https://opsdeck.flyfish.group/download)、[在线演示](https://opsdeck.flyfish.group/demo/)、[完整图文手册](https://opsdeck.flyfish.group/manual/)。主站、演示和手册均已部署；网站实际提交、公开文件读回和本次应用包镜像验收由 [官网最终证据目录](release-verification/website-final-2026-12-11/) 单独绑定，不能将站点静态缓存等同于应用包加速验收。
+主站已经上线，沿用已选择的方案 1：[官网](https://opsdeck.flyfish.group/)、[软件下载](https://opsdeck.flyfish.group/download)、[在线演示](https://opsdeck.flyfish.group/demo/)、[完整图文手册](https://opsdeck.flyfish.group/manual/)。官网最终部署源码为 `bea9f9031f8dfa9386dbc8205b49b6b5eb86a6d3`，[网站运行 41](https://github.com/flyfish-dev/opsdeck/actions/runs/48791568673) 与 [公开镜像运行 41](https://github.com/flyfish-dev/opsdeck/actions/runs/48792038537) 均成功；应用包仍固定为前述 `5ba5ec4` 源码的 `v0.11.2-preview.19`。
+
+默认下载指向第 19 批。24 个应用包和 4 个元数据文件共 374,032,560 字节，已完成来源核对、R2 完整读回及全部 28 个公网文件的完整下载和 SHA-256 校验，并验证真实缓存 HIT、HEAD、条件请求与断点下载。另在 ORD 边缘节点以真实 MISS 完整下载 82,029,064 字节 ARM64 AppImage，耗时约 5.77 秒、SHA-256 一致。完整文件明细与证据绑定见 [最终分发验收](release-verification/website-final-2026-12-11/final-distribution-acceptance.json)。
+
+先前逐块转发触发了 Workers 免费计划的 CPU 限制，失败记录已单独保留。最终实现使用原生 BYOB 每批最多 1 MiB 的独立缓冲区，保留精确尾批、EOF、长度与 SHA 校验；每批读取预算为 30 秒，等待下游写入不计入该预算。网站 54 项回归、非均匀 82 MB 真实 workerd/R2 验证及上述公开下载门禁通过；没有以旧版热缓存成功代替最终版本的验收。
 
 应用增加独立的公共练习构建：使用虚构账套、独立浏览器存储与广播通道，无法切换到真实账套；官方税务网关保持禁用。公开页面提示不要录入真实经营资料，并提供桌面下载入口。
 
-完整使用手册已提供 [在线阅读](https://opsdeck.flyfish.group/manual/) 与 [仓库文档](USER_GUIDE.md)，覆盖安装、账套、合同、发票、收付款、凭证、报表、结账、税务底稿、报税接入、导入、备份和审计。30 张功能截图均来自真实运行界面中的虚构数据；原客户邮件和财务截图没有公开。后续下载页更新与文档文件交付以本次最终部署和手册交付记录为准。
+完整使用手册已提供 [在线阅读](https://opsdeck.flyfish.group/manual/) 与 [仓库文档](USER_GUIDE.md)，并交付 PDF 和自包含离线 HTML。手册共 20 章，PDF 为 70 页、22 个书签，30 张独立截图共放置 35 处，覆盖安装、账套、合同、发票、收付款、纠错、凭证、报表、结账、税务底稿、报税接入、导入、备份和审计。全部页面已渲染检查，在线正文、样式、清单及图片共 33 个文件的公开字节与最终构建一致；最终下载截图显示第 19 批。截图均来自真实运行界面中的虚构数据，原客户邮件和财务截图没有公开。见 [手册交付检查](release-verification/manual-0.11.2-2026-12-11.json)；保存后的 PDF 还核对了 70 页文字、绘制流和渲染像素、30 张原 JPEG 与 22 个书签，内容保持一致。
 
 ## 7. 报税与平台签名的实际范围
 

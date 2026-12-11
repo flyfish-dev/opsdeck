@@ -1,0 +1,28 @@
+{
+  "verifiedAt": "2026-12-11T13:27:45.828935+00:00",
+  "websiteSourceCommit": "bea9f9031f8dfa9386dbc8205b49b6b5eb86a6d3",
+  "websiteRunId": 48791568673,
+  "websiteJobId": 150005715811,
+  "conclusion": "success",
+  "artifacts": [
+    {
+      "id": 16526830232,
+      "name": "opsdeck-website-deployment-48791568673-1",
+      "sha256": "0e4e31b7094fc8cca05afebe32ea1324cbc3a6535f40a13900328c06ac9d4e04",
+      "compressedBytes": 3035785
+    },
+    {
+      "id": 16524843400,
+      "name": "opsdeck-website-deployment-result-48791568673-1",
+      "sha256": "e08c472e2c00cd4e35bc582466779175d63107586cd19b98665f55711447b1e5",
+      "compressedBytes": 2476
+    }
+  ],
+  "planSha256": "18436afe27b03cde869135ce3e02358d88705a3408c610c6d73a480c98e8bbed",
+  "listedFileHashesVerified": 60,
+  "deployedMarkerMatchesArtifact": true,
+  "manualManifestMatchesArtifactAndPreviousCompleteReadback": true,
+  "deploymentResult": "deployment41-result.json",
+  "publicReadback": "final-byob-source-latest-manual-recheck.json",
+  "completeManualReadbackReference": "final-manual-public-readback.json"
+}

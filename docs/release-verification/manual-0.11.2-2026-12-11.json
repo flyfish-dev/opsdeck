@@ -42,5 +42,6 @@
   "sourceSha256": "5efc413ac6367acfd13d61f5603a8c2c61adac9ff1d2bd09b22cb9fa7c33a1e6",
   "allPlannedScreenshotsComplete": true,
   "outstandingRecaptures": [],
-  "scope": "All screenshots show real application controls populated only with fictional demonstration data. Original customer email and financial screenshots are excluded. Tax provider production submission and payment were not performed. Full CDN asset verification is recorded separately."
+  "scope": "All screenshots show real application controls populated only with fictional demonstration data. Original customer email and financial screenshots are excluded. Tax provider production submission and payment were not performed. Full CDN asset verification is recorded separately.",
+  "savedPdfVerification": "manual-saved-pdf-2026-12-11.json"
 }

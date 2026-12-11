@@ -1,0 +1,28 @@
+{
+  "schema": "opsdeck.saved-pdf-delivery.v1",
+  "checkedAt": "2026-12-11T13:33:08.775393+00:00",
+  "filename": "OpsDeck-0.11.2-Illustrated-User-Guide.pdf",
+  "generatedPdf": {
+    "bytes": 4016197,
+    "sha256": "9ac1873ed8a0a7818e14a17bd017a9e7162078f354460797f83f452411037da6",
+    "page_count": 70
+  },
+  "savedPdf": {
+    "bytes": 4041201,
+    "sha256": "f981f322b06a5fe29974ed5772f299f001c1181ec3de4d2e4080b04684771786",
+    "page_count": 70
+  },
+  "incrementalUpdateType": "C2PA Content Credentials embedded manifest",
+  "byteDelta": 25004,
+  "originalBytesRemainExactPrefix": true,
+  "allPageTextGeometryAndDrawingStreamsIdentical": true,
+  "all70RenderedPagesPixelIdentical": true,
+  "renderScale": 1.25,
+  "originalJpegImages": 30,
+  "imagePlacements": 35,
+  "allImageBytesAndPositionsIdentical": true,
+  "bookmarks": 22,
+  "bookmarksIdentical": true,
+  "documentInfoMetadataChanged": true,
+  "conclusion": "The saved copy adds C2PA Content Credentials. All manual content, page layout, original screenshots and bookmarks are unchanged. The original and saved PDF hashes differ only because of this incremental metadata append."
+}

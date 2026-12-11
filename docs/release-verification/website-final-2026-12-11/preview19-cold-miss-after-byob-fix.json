@@ -1,0 +1,28 @@
+{
+  "checkedAt": "2026-12-11T13:26:22.808856+00:00",
+  "verificationLocation": "independent executor public HTTPS full GET",
+  "websiteSourceCommit": "bea9f9031f8dfa9386dbc8205b49b6b5eb86a6d3",
+  "releaseSourceCommit": "5ba5ec4bd6015133ab96292bc607e9d98dacfc45",
+  "tag": "v0.11.2-preview.19",
+  "asset": "OpsDeck_0.11.2_linux_arm64_appimage.AppImage",
+  "url": "https://opsdeck.flyfish.group/downloads/v0.11.2-preview.19/OpsDeck_0.11.2_linux_arm64_appimage.AppImage",
+  "expectedSize": 82029064,
+  "expectedSha256": "573092fb364c2e51f0e3bb3395de5b37a6cc537afb1c4301e92d7870c4bfcf1c",
+  "clientTotalTimeoutSeconds": 180,
+  "bodyReadTimeoutSeconds": 40,
+  "success": true,
+  "status": 200,
+  "headers": {
+    "Content-Length": "82029064",
+    "Content-Type": "application/octet-stream",
+    "ETag": "\"sha256-573092fb364c2e51f0e3bb3395de5b37a6cc537afb1c4301e92d7870c4bfcf1c\"",
+    "Content-Disposition": "attachment; filename=\"OpsDeck_0.11.2_linux_arm64_appimage.AppImage\"",
+    "Cache-Control": "public, max-age=31536000, immutable, no-transform",
+    "Cf-Cache-Status": "MISS",
+    "Cf-Ray": "a684d22c8e1b5531-ORD"
+  },
+  "actualSize": 82029064,
+  "actualSha256": "573092fb364c2e51f0e3bb3395de5b37a6cc537afb1c4301e92d7870c4bfcf1c",
+  "elapsedSeconds": 5.770672277001722,
+  "coldMissVerified": true
+}

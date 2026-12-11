@@ -40,10 +40,10 @@ public static class OpsDeckWindowEvidence {
   [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern int GetClassName(IntPtr window, StringBuilder text, int count);
   [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern int GetWindowText(IntPtr window, StringBuilder text, int count);
 
-  public static List<string> DismissObservedShellPanels(Rect rect) {
-    // Exact blockers recorded in run 48738845681's desktop-probe.failure.json.
-    // Hide these transient shell panels; do not kill shell processes, change
-    // notification preferences, close arbitrary dialogs, or accept OS prompts.
+  public static List<string> DismissObservedRunnerWindows(Rect rect) {
+    // Exact blockers recorded in runs 48738845681 and 48743890204. Hide only
+    // the observed transient shell panels and system WSL update console; do
+    // not kill their processes, change preferences, or accept OS prompts.
     var dismissed=new List<string>();
     int session;
     using(var current=Process.GetCurrentProcess()) session=current.SessionId;
@@ -56,20 +56,24 @@ public static class OpsDeckWindowEvidence {
     foreach(IntPtr window in candidates) {
       if (window==IntPtr.Zero || !IsWindowVisible(window)) continue;
       var details=DescribeWindow(window);
-      string name=(string)details["processName"], title=(string)details["title"];
-      if ((string)details["className"]!="Windows.UI.Core.CoreWindow") continue;
-      bool observed=(name=="StartMenuExperienceHost" && title=="Start") ||
+      string name=(string)details["processName"], title=(string)details["title"], className=(string)details["className"];
+      bool shellPanel=className=="Windows.UI.Core.CoreWindow" && ((name=="StartMenuExperienceHost" && title=="Start") ||
         (name=="SearchHost" && title=="Search") ||
-        (name=="ShellExperienceHost" && title=="New notification");
-      if (!observed) continue;
+        (name=="ShellExperienceHost" && title=="New notification"));
+      string systemWsl=System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows),"System32","wsl.exe");
+      bool wslConsole=name=="wsl" && className=="ConsoleWindowClass" && String.Equals(title,systemWsl,StringComparison.OrdinalIgnoreCase);
+      if (!shellPanel && !wslConsole) continue;
       try {
         using(var owner=Process.GetProcessById((int)(uint)details["processId"])) {
           if(owner.SessionId!=session) continue;
+          // The observed title alone must never authorize hiding another
+          // executable that happens to name itself wsl or imitate this prompt.
+          if(wslConsole && (owner.MainModule==null || !String.Equals(owner.MainModule.FileName,systemWsl,StringComparison.OrdinalIgnoreCase))) continue;
         }
       } catch(ArgumentException) { continue; } catch(InvalidOperationException) { continue; }
       catch(System.ComponentModel.Win32Exception) { continue; }
       ShowWindow(window, 0); // SW_HIDE affects this specific transient view only.
-      dismissed.Add("Requested dismissal of observed CI shell panel: "+name+" / "+title+" ("+details["processId"]+").");
+      dismissed.Add("Requested dismissal of observed CI "+(wslConsole ? "system WSL update console" : "shell panel")+": "+name+" / "+title+" ("+details["processId"]+").");
     }
     return dismissed;
   }
@@ -145,8 +149,17 @@ public static class OpsDeckWindowEvidence {
       IntPtr root=GetAncestor(WindowFromPoint(point),2);
       hits.Add(new Dictionary<string,object>{{"x",point.X},{"y",point.Y},{"matchesApplication",root==window},{"rootWindow",DescribeWindow(root)}});
     }
+    var caption=new Point(rect.Left+120,rect.Top+16);
+    IntPtr captionRoot=GetAncestor(WindowFromPoint(caption),2);
+    UIntPtr captionHit;
+    IntPtr coordinates=new IntPtr(unchecked((caption.Y<<16) | (caption.X&0xFFFF)));
+    bool captionCompleted=SendMessageTimeout(window,0x0084,IntPtr.Zero,coordinates,0x0003,250,out captionHit)!=IntPtr.Zero;
+    var captionDetails=new Dictionary<string,object>{{"x",caption.X},{"y",caption.Y},
+      {"matchesApplication",captionRoot==window},{"rootWindow",DescribeWindow(captionRoot)},
+      {"nonClientHitTestCompleted",captionCompleted},{"nonClientHitTestResult",captionHit.ToUInt64()},
+      {"isNativeCaption",captionCompleted && captionHit.ToUInt64()==2}};
     return new Dictionary<string,object>{{"passed",false},{"expectedWindow",DescribeWindow(window)},
-      {"foregroundWindow",DescribeWindow(GetForegroundWindow())},{"contentHitTests",hits}};
+      {"foregroundWindow",DescribeWindow(GetForegroundWindow())},{"contentHitTests",hits},{"captionHitTest",captionDetails}};
   }
   public static bool Unobscured(IntPtr window, uint processId, Rect rect) {
     uint owner;
@@ -211,7 +224,7 @@ try {
   $activationClickUsed = $false
   for ($attempt = 0; $attempt -lt 10; $attempt++) {
     if (![OpsDeckWindowEvidence]::GetWindowRect($window, [ref]$rect)) { throw 'Cannot read application bounds.' }
-    [OpsDeckWindowEvidence]::DismissObservedShellPanels($rect) | Write-Output
+    [OpsDeckWindowEvidence]::DismissObservedRunnerWindows($rect) | Write-Output
     [OpsDeckWindowEvidence]::Focus($window) | Out-Null
     Start-Sleep -Milliseconds 300
     if (![OpsDeckWindowEvidence]::GetWindowRect($window, [ref]$rect)) { throw 'Cannot read application bounds.' }

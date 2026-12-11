@@ -13,8 +13,17 @@ const objects = [];
 const makeAsset = (name, extra = {}) => {
   // Exercise the same scale as the first production AppImage, without storing
   // a binary fixture in git. The local runtime does not prove a Free CPU budget.
-  const bytes = objects.length === 0 ? Buffer.alloc(82_029_064, 0x6a)
+  const bytes = objects.length === 0 ? Buffer.alloc(82_029_064)
     : Buffer.from(`Local runtime fixture for ${name}. Do not distribute this as a package.`);
+  if (objects.length === 0) {
+    // Non-uniform blocks detect repeated, reordered or prematurely reused BYOB
+    // buffers; a constant-filled large fixture would miss those regressions.
+    for (let offset = 0; offset < bytes.length; offset += 65536) {
+      bytes.fill((offset / 65536) % 251, offset, Math.min(offset + 65536, bytes.length));
+      bytes.writeUInt32LE(offset, offset);
+    }
+    bytes.writeUInt32LE(bytes.length, bytes.length - 4);
+  }
   const asset = { name, ...extra, size: bytes.length, sha256: digest(bytes),
     downloadUrl: `/downloads/${tag}/${name}`, githubUrl: `https://github.com/${REPOSITORY}/releases/download/${tag}/${name}` };
   objects.push([assetKey(asset), bytes]); return asset;
@@ -34,7 +43,32 @@ objects.push(['catalog/latest/preview.json', Buffer.from(JSON.stringify({ schema
   tag, channel: 'preview', publishedAt: catalog.publishedAt, catalogSha256: digest(catalogBytes) }))]);
 
 const mf = new Miniflare(convertV4MiniflareOptions({
-  modules: ['entry.mjs', 'downloads.mjs'].map((name) => ({ type: 'ESModule', path: fileURLToPath(new URL(name, import.meta.url)) })),
+  modules: [{
+    type: 'ESModule', path: fileURLToPath(new URL('runtime-probe-entry.mjs', import.meta.url)),
+    contents: `import worker from './entry.mjs';
+      const stats = { reads: 0, bytes: 0, maxBatch: 0, lastDataBatch: 0, detached: true };
+      const nativeRead = ReadableStreamBYOBReader.prototype.readAtLeast;
+      if (typeof nativeRead !== 'function') throw new Error('Native readAtLeast is unavailable');
+      ReadableStreamBYOBReader.prototype.readAtLeast = function (minimum, view) {
+        if (minimum < 1 || view.byteLength > 1048576) throw new Error('Unbounded BYOB batch');
+        const originalBuffer = view.buffer;
+        stats.reads++;
+        const pending = nativeRead.call(this, minimum, view);
+        stats.detached = stats.detached && originalBuffer.byteLength === 0;
+        return pending.then(result => {
+          if (result.value?.byteLength) {
+            stats.bytes += result.value.byteLength;
+            stats.maxBatch = Math.max(stats.maxBatch, result.value.byteLength);
+            stats.lastDataBatch = result.value.byteLength;
+          }
+          return result;
+        });
+      };
+      export default { fetch(request, env, ctx) {
+        if (new URL(request.url).pathname === '/__runtime_probe') return Response.json(stats);
+        return worker.fetch(request, env, ctx);
+      } };`,
+  }, ...['entry.mjs', 'downloads.mjs'].map((name) => ({ type: 'ESModule', path: fileURLToPath(new URL(name, import.meta.url)) }))],
   modulesRoot: fileURLToPath(new URL('.', import.meta.url)),
   compatibilityDate: '2026-12-10',
   r2Buckets: ['RELEASE_BUCKET'],
@@ -52,9 +86,14 @@ try {
   assert.equal(full.status, 200);
   assert.equal(full.headers.get('content-length'), String(asset.size));
   const fullHash = createHash('sha256'); let fullBytes = 0;
-  for await (const chunk of full.body) { fullHash.update(chunk); fullBytes += chunk.byteLength; }
+  for await (const chunk of full.body) {
+    fullHash.update(chunk); fullBytes += chunk.byteLength;
+    if (fullBytes < 2 * 1024 * 1024) await new Promise(resolve => setTimeout(resolve, 2));
+  }
   assert.equal(fullBytes, asset.size);
   assert.equal(fullHash.digest('hex'), asset.sha256);
+  const batches = await (await request('/__runtime_probe')).json();
+  assert.deepEqual(batches, { reads: 80, bytes: 82_029_064, maxBatch: 1048576, lastDataBatch: 240136, detached: true });
   const head = await request(asset.downloadUrl, { method: 'HEAD' });
   assert.equal(head.status, 200);
   assert.equal(head.headers.get('content-length'), String(asset.size));
@@ -64,6 +103,10 @@ try {
   assert.equal(range.headers.get('content-range'), `bytes 2-9/${asset.size}`);
   assert.equal(range.headers.get('content-length'), '8');
   assert.deepEqual(Buffer.from(await range.arrayBuffer()), objects[0][1].subarray(2, 10));
+  const boundaryStart = 1024 * 1024 - 13, boundaryEnd = 2 * 1024 * 1024 + 29;
+  const boundary = await request(asset.downloadUrl, { headers: { Range: `bytes=${boundaryStart}-${boundaryEnd}` } });
+  assert.equal(boundary.status, 206);
+  assert.deepEqual(Buffer.from(await boundary.arrayBuffer()), objects[0][1].subarray(boundaryStart, boundaryEnd + 1));
   const cached = await request(asset.downloadUrl, { headers: { 'If-None-Match': `"sha256-${asset.sha256}"` } });
   assert.equal(cached.status, 304);
   assert.equal((await cached.arrayBuffer()).byteLength, 0);
@@ -72,7 +115,7 @@ try {
   assert.equal(unsatisfied.headers.get('content-range'), `bytes */${asset.size}`);
   assert.equal((await unsatisfied.arrayBuffer()).byteLength, 0);
   assert.equal((await request('/api/releases/latest?channel=stable')).status, 404);
-  console.log('Local workerd/R2 verified: 24-package API, 82,029,064-byte streamed SHA-256/Content-Length, HEAD, 206, 304, 416, channel 404. Edge cache and production CPU budget are not claimed.');
+  console.log('Local workerd/R2 verified: 24-package API, non-uniform 82,029,064-byte streamed SHA-256/Content-Length in 80 actual native BYOB reads, short tail/EOF, cross-batch Range, HEAD, 206, 304, 416, channel 404. Edge cache and production CPU budget are not claimed.');
 } finally { await mf.dispose(); }
 
 // Exercise the actual Cloudflare asset parser: overlapping _headers rules

@@ -1,0 +1,48 @@
+{
+  "observedAt": "2026-12-11T13:16:24.434013+00:00",
+  "websiteSourceCommit": "8ad2e4e4ef8388c44133d5c5d0b6c0bbe1d7e05e",
+  "websiteRunId": 48789201567,
+  "websiteConclusion": "success",
+  "mirrorRunId": 48789652613,
+  "mirrorJobId": 149999282501,
+  "mirrorConclusion": "failure",
+  "sourceAndR2Verification": {
+    "status": "success",
+    "assets": 28,
+    "receipt": "preview19-mirror40-source-r2.json"
+  },
+  "public28Verification": {
+    "status": 200,
+    "complete28": false,
+    "failedAt": "2026-12-11T13:14:54Z",
+    "url": "https://opsdeck.flyfish.group/downloads/v0.11.2-preview.19/OpsDeck_0.11.2_windows_x64_setup.exe",
+    "receivedBytes": 2490368,
+    "expectedBytes": 4562294,
+    "elapsedMilliseconds": 263,
+    "contentLength": 4562294,
+    "etag": "\"sha256-6bc96c14dd450c8791e3e1f6df664dd79d4ee38f86b4ba04253b9a25ddce6754\"",
+    "cacheStatus": "MISS",
+    "cloudflareRay": "a684c147ddf82796-IAD",
+    "causeName": "SocketError",
+    "causeCode": "UND_ERR_SOCKET"
+  },
+  "coldLargeFileReference": "preview19-cold-miss-after-stream-fix.json",
+  "assessment": "The ORD 82 MB cold MISS success does not make this IAD full-matrix failure a pass. Per-file received bytes are from the read loop, not cumulative TCP socket counters. No rerun has been used to hide this failure.",
+  "artifactVerification": [
+    {
+      "id": 16523319371,
+      "name": "opsdeck-website-deployment-result-48789201567-1",
+      "sha256": "e05a9f19830b5f08cf6e862c5d4f04fc25d9b5f1fa660ad06d18d08a8cee9719"
+    },
+    {
+      "id": 16522869684,
+      "name": "opsdeck-website-deployment-48789201567-1",
+      "sha256": "1ea72fac040cdb2e72a24eb1866fd1a2b713bf8a7f83837241ba977c7c4955b2"
+    },
+    {
+      "id": 16526140911,
+      "name": "opsdeck-release-mirror-48789652613-1",
+      "sha256": "9ef76be84296fa67666b9fbb37ab5e1c0dac23de753733569ff67f0bab604964"
+    }
+  ]
+}

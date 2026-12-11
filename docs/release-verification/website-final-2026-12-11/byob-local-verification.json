@@ -1,0 +1,76 @@
+{
+  "checkedAt": "2026-12-11T13:22:42.642244+00:00",
+  "baseCommit": "8ad2e4e4ef8388c44133d5c5d0b6c0bbe1d7e05e",
+  "scope": "Native R2 BYOB batching after the single-watchdog production CPU failure",
+  "modifiedFiles": [
+    {
+      "path": "website/worker/downloads.mjs",
+      "sha256": "fbaee8a493a5879e0713c9ad612f5cabd1eeae915109a14182f3b388e969d9ac"
+    },
+    {
+      "path": "website/worker/downloads.test.mjs",
+      "sha256": "05f886fde4f910bdf0a9a4eba2984d4c016328bcf9e63ed3cbea4ca23c44984e"
+    },
+    {
+      "path": "website/worker/runtime-acceptance.mjs",
+      "sha256": "8ecda13b7afd51f24b38508f5949882880d84c31b89cf97376a450a8d8969969"
+    }
+  ],
+  "design": {
+    "maximumNativeReadBytes": 1048576,
+    "upstreamBatchDeadlineMilliseconds": 30000,
+    "deadlineMeaning": "A deadline to complete each at-most-1-MiB native read, stricter than resetting an idle timeout for every small arriving chunk. Downstream writer backpressure is excluded.",
+    "bufferOwnership": "Fresh bounded buffer per native read; submitted BYOB buffers detach and are never reused. Tail and final EOF probe use the exact remaining size and one byte.",
+    "fallback": "Default-reader runtimes retain existing per-read timeout and length checks.",
+    "unchangedGuards": [
+      "FixedLengthStream",
+      "explicit exact-length checks including final EOF/overrun probe",
+      "catalog source and metadata SHA256",
+      "Range/If-Range/206/304/416",
+      "public full-body SHA256 verification"
+    ]
+  },
+  "localVerification": {
+    "websiteTests": {
+      "passed": 54,
+      "failed": 0
+    },
+    "realWorkerd": {
+      "bytes": 82029064,
+      "nonUniformFixture": true,
+      "nativeReadAtLeastCalls": 80,
+      "maximumBatchBytes": 1048576,
+      "lastDataBatchBytes": 240136,
+      "submittedBuffersDetached": true,
+      "fullSha256": true,
+      "crossBatchRange": true,
+      "staticAssetsAndCsp": true
+    },
+    "productionBuild": "passed",
+    "workerDryRun": "passed",
+    "diffCheck": "passed"
+  },
+  "logs": {
+    "websiteTests": {
+      "path": "/tmp/opsdeck-byob-node-tests-final.log",
+      "sha256": "e6992ed33bba3375c2eb30bf35bb7f493f71cf54c79858e8c3d7a49d253fab0c"
+    },
+    "realWorkerd": {
+      "path": "/tmp/opsdeck-byob-runtime-final.log",
+      "sha256": "8c087d9a03051a879c8d6526749988c0b9ec3653237d50a5cce61ca0d95996b3"
+    },
+    "productionBuild": {
+      "path": "/tmp/opsdeck-byob-build.log",
+      "sha256": "1884f0a8df00cb65a4f35ac252fb080a574e6fb801364f7798beaf8f35e5df4f"
+    },
+    "workerDryRun": {
+      "path": "/tmp/opsdeck-byob-dry-run.log",
+      "sha256": "21a949f80573c50e0b9cb6c2e28abc38eac20dfcd81b837d1d5aeb41fa93bdb0"
+    }
+  },
+  "officialReferences": [
+    "https://developers.cloudflare.com/workers/runtime-apis/streams/readablestreambyobreader/",
+    "https://developers.cloudflare.com/workers/configuration/compatibility-flags/#streams-byob-reader-detaches-buffer"
+  ],
+  "limitation": "Local workerd does not prove Cloudflare Free CPU-budget reliability. Deployment, a real cold MISS full-body download, and the public all-28 download gate remain required."
+}

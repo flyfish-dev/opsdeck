@@ -7,6 +7,39 @@ import { verifyDownloadSite } from '../scripts/check-downloads.mjs';
 
 const digest = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const encode = (value) => new TextEncoder().encode(value);
+// Models the documented Cloudflare extension, including buffer transfer and
+// partial EOF batches. The real R2 implementation is exercised in workerd.
+function batchBody(bytes, { tickMs = 0, bytesPerTick = 1024 * 1024 } = {}) {
+  const stats = { reads: [], canceled: false, ticks: 0 };
+  let offset = 0, pending;
+  const body = { getReader(options) {
+    assert.equal(options?.mode, 'byob');
+    return {
+      readAtLeast(minimum, view) {
+        assert.ok(minimum >= 1 && minimum <= view.byteLength);
+        stats.reads.push({ minimum, capacity: view.byteLength });
+        const buffer = structuredClone(view.buffer, { transfer: [view.buffer] });
+        const target = new Uint8Array(buffer);
+        return new Promise((resolve) => {
+          let filled = 0;
+          const finish = () => { clearTimeout(pending?.timer); pending = null;
+            resolve({ value: target.subarray(0, filled), done: filled === 0 }); };
+          const step = () => {
+            stats.ticks++;
+            const count = Math.min(bytesPerTick, target.length - filled, bytes.length - offset);
+            target.set(bytes.subarray(offset, offset + count), filled); offset += count; filled += count;
+            if (filled >= minimum || offset === bytes.length) finish();
+            else pending.timer = setTimeout(step, tickMs);
+          };
+          pending = { finish, timer: setTimeout(step, tickMs) };
+        });
+      },
+      cancel() { stats.canceled = true; pending?.finish(); },
+      releaseLock() {},
+    };
+  } };
+  return { body, stats };
+}
 function fixture() {
   const tag = 'v0.10.1-preview.5';
   const bodies = new Map();
@@ -390,4 +423,80 @@ test('oversized bodies fail and a downstream cancellation cancels the upstream r
   await reader.read(); await reader.cancel('test client stopped');
   await Promise.all(f.waits);
   assert.equal(canceled, true);
+});
+
+test('native batch contract preserves varied bytes, a short tail, EOF probing and slow downstream', async () => {
+  const f = fixture(); const asset = f.catalog.packages[0];
+  const bytes = Buffer.alloc(2 * 1024 * 1024 + 37);
+  bytes.fill(0x12, 0, 1024 * 1024); bytes.fill(0xa7, 1024 * 1024, 2 * 1024 * 1024); bytes.fill(0x5c, 2 * 1024 * 1024);
+  asset.size = bytes.length; asset.sha256 = digest(bytes); f.saveCatalog();
+  const original = f.bucket.get.bind(f.bucket); const source = batchBody(bytes);
+  f.bucket.get = async (key, options) => key === assetKey(asset)
+    ? { size: asset.size, customMetadata: { sha256: asset.sha256 }, body: source.body }
+    : original(key, options);
+  const response = await f.request(asset.downloadUrl, undefined, { streamTimeoutMs: 20 });
+  const reader = response.body.getReader(); const hash = createHash('sha256');
+  for (let next = await reader.read(); !next.done; next = await reader.read()) {
+    hash.update(next.value); await new Promise(resolve => setTimeout(resolve, 35));
+  }
+  assert.equal(hash.digest('hex'), asset.sha256);
+  assert.deepEqual(source.stats.reads.map(item => item.minimum), [1048576, 1048576, 37, 1]);
+  assert.deepEqual(source.stats.reads.map(item => item.capacity), [1048576, 1048576, 37, 1]);
+  assert.equal(source.stats.canceled, false);
+  await Promise.all(f.waits);
+});
+
+test('batch deadline bounds trickling upstream data without becoming a total download deadline', async () => {
+  const f = fixture(); const asset = f.catalog.packages[0]; const original = f.bucket.get.bind(f.bucket);
+  const source = batchBody(f.bodies.get(assetKey(asset)), { tickMs: 2, bytesPerTick: 1 });
+  f.bucket.get = async (key, options) => {
+    const result = await original(key, options);
+    if (key === assetKey(asset)) result.body = source.body;
+    return result;
+  };
+  const response = await f.request(asset.downloadUrl, undefined, { streamTimeoutMs: 20 });
+  await assert.rejects(() => response.arrayBuffer(), /release_storage_timeout/);
+  await Promise.all(f.waits);
+  assert.ok(source.stats.ticks > 1, 'partial bytes arrived while the batch remained pending');
+  assert.equal(source.stats.canceled, true);
+});
+
+test('batch EOF detects truncation and one extra byte; Range preserves its bounded body', async () => {
+  for (const difference of [-1, 1, 0]) {
+    const f = fixture(); const asset = f.catalog.packages[0]; const original = f.bucket.get.bind(f.bucket);
+    let source;
+    f.bucket.get = async (key, options) => {
+      const result = await original(key, options);
+      if (key === assetKey(asset)) {
+        const bytes = options?.range ? f.bodies.get(key).slice(options.range.offset, options.range.offset + options.range.length)
+          : new Uint8Array(asset.size + difference);
+        source = batchBody(bytes); result.body = source.body;
+      }
+      return result;
+    };
+    const response = await f.request(asset.downloadUrl, difference === 0 ? { headers: { Range: 'bytes=2-9' } } : undefined);
+    if (difference) await assert.rejects(() => response.arrayBuffer(), difference < 0 ? /ended before/ : /exceeded/);
+    else {
+      assert.equal(response.status, 206);
+      assert.deepEqual(new Uint8Array(await response.arrayBuffer()), f.bodies.get(assetKey(asset)).slice(2, 10));
+      assert.deepEqual(source.stats.reads.map(item => item.minimum), [8, 1]);
+    }
+    await Promise.all(f.waits);
+  }
+});
+
+test('downstream cancellation also cancels a native batch reader', async () => {
+  const f = fixture(); const asset = f.catalog.packages[0];
+  const bytes = new Uint8Array(3 * 1024 * 1024);
+  asset.size = bytes.length; asset.sha256 = digest(bytes); f.saveCatalog();
+  const original = f.bucket.get.bind(f.bucket); const source = batchBody(bytes);
+  f.bucket.get = async (key, options) => key === assetKey(asset)
+    ? { size: asset.size, customMetadata: { sha256: asset.sha256 }, body: source.body }
+    : original(key, options);
+  const response = await f.request(asset.downloadUrl);
+  const reader = response.body.getReader();
+  await reader.read(); await reader.cancel('test client stopped');
+  await Promise.all(f.waits);
+  assert.equal(source.stats.canceled, true);
+  assert.ok(source.stats.reads.length <= 2, 'backpressure prevents draining the remaining package');
 });

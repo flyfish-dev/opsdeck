@@ -1,0 +1,33 @@
+{
+  "checkedAt": "2026-12-11T13:14:27.879004+00:00",
+  "worker": "opsdeck-web",
+  "deployedSourceCommit": "8ad2e4e4ef8388c44133d5c5d0b6c0bbe1d7e05e",
+  "filter": "Active deployed version",
+  "window": "Past 24 hours",
+  "displayedInvocations": 2,
+  "displayedCpuSummaryMilliseconds": 9,
+  "displayedErrors": 0,
+  "errorCountsByInvocationStatus": {
+    "exceededCpu": 0,
+    "exceededMemory": 0,
+    "internal": 0,
+    "loadShed": 0,
+    "uncaughtException": 0
+  },
+  "allVersionsHistoricalCpuErrors": 5,
+  "scope": "Read-only current dashboard aggregation. Only two invocations were included in the displayed summary at observation time; it is not a per-request CPU trace or proof about every public download. Complete file integrity is established by separate cold-MISS and full-28 transfer receipts.",
+  "sourceEvidence": [
+    {
+      "filename": "cloudflare-active-version-errors-after-fix.txt",
+      "sha256": "1644e3a3abc4b91b8a17a0e9b575a09f58cb47adc26dcaf89b6acc4b2b0a46fc",
+      "published": false
+    },
+    {
+      "filename": "cloudflare-active-version-metrics-after-fix.txt",
+      "sha256": "5a9cecd1973f01664529b0002f2754804b01fe3d0e06a78c1973932a2e7a9458",
+      "published": false
+    }
+  ],
+  "subsequentObservation": "The later complete mirror40 public check failed. A follow-up dashboard read showed 1 CPU-limit error for this active version and 6 across all versions. The initial 2-invocation zero-error sample is not a final production acceptance.",
+  "supersededBy": "stream-watchdog-production-failure.json"
+}

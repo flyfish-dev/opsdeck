@@ -12,6 +12,7 @@ const TAG = /^v[0-9][0-9A-Za-z.-]{0,119}$/;
 const HASH = /^[0-9a-f]{64}$/;
 const MAX_CATALOG_BYTES = 4 * 1024 * 1024;
 const MAX_PACKAGE_BYTES = 512 * 1024 * 1024;
+const STREAM_BATCH_BYTES = 1024 * 1024;
 const IMMUTABLE = 'public, max-age=31536000, immutable, no-transform';
 const LATEST_CACHE = 'public, max-age=30, s-maxage=60, no-transform';
 const OPTIONAL_NOT_RUN = { windows: ['windows-installers-runtime'], linux: ['rpm-runtime'], macos: [] };
@@ -211,17 +212,30 @@ function contentType(name) {
   return 'application/octet-stream';
 }
 
-/** Bounded backpressure, idle timeout and exact length; no package is buffered. */
+function packageReader(body) {
+  // R2 supplies a native byte stream. readAtLeast coalesces small network chunks
+  // inside workerd, avoiding a JavaScript turn for every chunk on a cold MISS.
+  let reader;
+  try { reader = body.getReader({ mode: 'byob' }); }
+  catch { return { reader: body.getReader(), batched: false }; }
+  if (typeof reader.readAtLeast === 'function') return { reader, batched: true };
+  reader.releaseLock();
+  return { reader: body.getReader(), batched: false };
+}
+
+/** Native reads are <=1 MiB; read deadlines exclude downstream backpressure. */
 function boundedBody(body, length, timeout, ctx, assetIdentity) {
   const transport = typeof FixedLengthStream === 'function' ? new FixedLengthStream(length) : new TransformStream();
   const transfer = (async () => {
-    const reader = body.getReader();
+    const { reader, batched } = packageReader(body);
     const writer = transport.writable.getWriter();
     const started = performance.now();
+    const batchBytes = Math.min(STREAM_BATCH_BYTES, length);
     let written = 0, readStarted = null, expired = null, timer;
     // One watchdog per transfer, instead of allocating a timer and Promise.race
-    // for every small R2 chunk. Only a pending upstream read is timed; downstream
-    // backpressure may legitimately take longer than the upstream idle limit.
+    // for every small R2 chunk. Native BYOB has a deadline per <=1 MiB batch,
+    // which is stricter than an idle deadline reset by every arriving byte.
+    // Downstream backpressure never consumes the upstream read budget.
     const watch = () => {
       const remaining = readStarted === null ? timeout : timeout - (performance.now() - readStarted);
       if (remaining > 0) { timer = setTimeout(watch, remaining); return; }
@@ -233,7 +247,12 @@ function boundedBody(body, length, timeout, ctx, assetIdentity) {
       while (true) {
         readStarted = performance.now();
         let next;
-        try { next = await reader.read(); }
+        try {
+          const nextBatchBytes = Math.min(batchBytes, Math.max(1, length - written));
+          next = batched
+            ? await reader.readAtLeast(nextBatchBytes, new Uint8Array(nextBatchBytes))
+            : await reader.read();
+        }
         finally { readStarted = null; }
         if (expired) throw expired;
         const { value, done } = next;
@@ -241,6 +260,9 @@ function boundedBody(body, length, timeout, ctx, assetIdentity) {
         written += value.byteLength;
         if (written > length) throw new Error('Release object exceeded its verified length');
         await writer.write(value);
+        // A fresh bounded buffer avoids detaching bytes a downstream consumer
+        // may still retain. No next read starts before this write completes.
+        // Once written === length, the next read still probes for EOF/overrun.
       }
       if (written !== length) throw new Error('Release object ended before its verified length');
       await writer.close();
@@ -250,7 +272,8 @@ function boundedBody(body, length, timeout, ctx, assetIdentity) {
       console.error('release_download_stream_failed', {
         asset: assetIdentity, receivedBytes: written, expectedBytes: length,
         elapsedMilliseconds: Math.round(performance.now() - started),
-        reason: expired ? 'upstream_idle_timeout' : written > length ? 'exceeded_length'
+        readerMode: batched ? 'native_batch' : 'default', batchBytes: batched ? batchBytes : null,
+        reason: expired ? 'upstream_read_timeout' : written > length ? 'exceeded_length'
           : error?.message === 'Release object ended before its verified length' ? 'truncated' : 'stream_error',
       });
       await Promise.allSettled([writer.abort(error), reader.cancel(error)]);

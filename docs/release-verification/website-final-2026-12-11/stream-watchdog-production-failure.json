@@ -1,0 +1,21 @@
+{
+  "checkedAt": "2026-12-11T13:18:42.030170+00:00",
+  "websiteSourceCommit": "8ad2e4e4ef8388c44133d5c5d0b6c0bbe1d7e05e",
+  "scope": "Read-only Cloudflare metrics for the active deployed version following the failed mirror40 public transfer. Historical per-request logs remain disabled.",
+  "status": "not_accepted_for_final_distribution",
+  "activeVersionCpuErrors": 1,
+  "allVersionsCpuErrors": 6,
+  "otherActiveVersionErrors": {
+    "exceededMemory": 0,
+    "internal": 0,
+    "loadShed": 0,
+    "uncaughtException": 0
+  },
+  "relatedPublicFailureReceipt": "preview19-mirror40-public-failure.json",
+  "sourceEvidence": {
+    "filename": "cloudflare-active-version-failure-recheck.txt",
+    "sha256": "82c19ca4eca43dd60f8f5d7b907b943f7f670aacf9f548cea31765f0ba2b9242",
+    "published": false
+  },
+  "nextStep": "Evaluate native bounded BYOB batch reads to reduce per-chunk JavaScript work, with an explicit per-batch read budget, preserved downstream backpressure and unchanged byte, SHA and range validation."
+}

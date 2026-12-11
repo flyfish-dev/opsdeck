@@ -1,0 +1,59 @@
+{
+  "checkedAt": "2026-12-11T13:08:29.960654+00:00",
+  "baseCommit": "fb6b1a9b68f354b73a75e9ee2104f1b0f308f7d6",
+  "applicationSourceCommit": "5ba5ec4bd6015133ab96292bc607e9d98dacfc45",
+  "changedCodeBlobs": {
+    "website/worker/downloads.mjs": "0f44820e7fec08ddbc0daa7f99b3c0f98611fe7e",
+    "website/worker/downloads.test.mjs": "f5470b171346d89382851981ef42797c0e052033",
+    "website/worker/runtime-acceptance.mjs": "5ae2017de7cb1fdecf0adee9152fd5bc60508122",
+    "website/scripts/check-downloads.mjs": "1b2b9c756e5efe7e03cd5684e2d6727cf2928cb4"
+  },
+  "localWebsiteTests": {
+    "passed": 50,
+    "failed": 0
+  },
+  "productionBuildPassed": true,
+  "workerdLargeR2TransferBytes": 82029064,
+  "workerdCompleteShaAndHttpPassed": true,
+  "independentReadOnlyReview": "PASS",
+  "change": "Replace per-chunk deadline timers and Promise.race with one per-stream watchdog, timing only pending upstream reads. Preserve native FixedLengthStream, explicit byte limits, downstream backpressure and all existing public-download integrity and range gates. Add bounded public diagnostic fields for failures.",
+  "validationLogs": [
+    {
+      "file": "opsdeck-stream-tests-final.log",
+      "sha256": "4db5aafe9a686c67e46c864f0f2b0a95d6f4bb12f0c9f04a41c770142cc8116f",
+      "tail": [
+        "ℹ tests 50",
+        "ℹ suites 0",
+        "ℹ pass 50",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 7790.575798"
+      ]
+    },
+    {
+      "file": "opsdeck-stream-build.log",
+      "sha256": "6a1d0d53a7be1b32324f16dcd0b446b957cee2d0afb0f2119ec20df6e80a9a2e",
+      "tail": [
+        "✓ 1584 modules transformed.",
+        "rendering chunks...",
+        "computing gzip size...",
+        "dist/client/index.html                   1.81 kB │ gzip:   0.91 kB",
+        "dist/client/assets/index-B_pQ6vAV.css   42.01 kB │ gzip:   8.71 kB",
+        "dist/client/assets/index-LYolN-en.js   312.02 kB │ gzip: 100.29 kB",
+        "✓ built in 2.56s",
+        "Prepared Sites build: dist/server/index.js and dist/.openai/hosting.json"
+      ]
+    },
+    {
+      "file": "opsdeck-stream-runtime-final.log",
+      "sha256": "2aa777a5c7620711c80ba0e381a3d4c893d2ae96b105d1e34fbc4efb1f1edca4",
+      "tail": [
+        "Local workerd/R2 verified: 24-package API, 82,029,064-byte streamed SHA-256/Content-Length, HEAD, 206, 304, 416, channel 404. Edge cache and production CPU budget are not claimed.",
+        "Local workerd/ASSETS verified: exact built bytes, direct SPA routes, one effective cache policy per asset, CSP, and API/download JSON errors. Public deployment verification remains separate."
+      ]
+    }
+  ],
+  "productionAcceptance": "Recorded separately after deployment. Local checks do not prove Workers Free CPU sufficiency."
+}

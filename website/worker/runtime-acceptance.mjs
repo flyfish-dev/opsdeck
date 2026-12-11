@@ -11,7 +11,10 @@ const manifest = JSON.parse(await readFile(new URL('../scripts/tests/fixtures/re
 const tag = 'v0.10.1-preview.5';
 const objects = [];
 const makeAsset = (name, extra = {}) => {
-  const bytes = Buffer.from(`Local runtime fixture for ${name}. Do not distribute this as a package.`);
+  // Exercise the same scale as the first production AppImage, without storing
+  // a binary fixture in git. The local runtime does not prove a Free CPU budget.
+  const bytes = objects.length === 0 ? Buffer.alloc(82_029_064, 0x6a)
+    : Buffer.from(`Local runtime fixture for ${name}. Do not distribute this as a package.`);
   const asset = { name, ...extra, size: bytes.length, sha256: digest(bytes),
     downloadUrl: `/downloads/${tag}/${name}`, githubUrl: `https://github.com/${REPOSITORY}/releases/download/${tag}/${name}` };
   objects.push([assetKey(asset), bytes]); return asset;
@@ -48,7 +51,10 @@ try {
   const full = await request(asset.downloadUrl);
   assert.equal(full.status, 200);
   assert.equal(full.headers.get('content-length'), String(asset.size));
-  assert.equal(digest(Buffer.from(await full.arrayBuffer())), asset.sha256);
+  const fullHash = createHash('sha256'); let fullBytes = 0;
+  for await (const chunk of full.body) { fullHash.update(chunk); fullBytes += chunk.byteLength; }
+  assert.equal(fullBytes, asset.size);
+  assert.equal(fullHash.digest('hex'), asset.sha256);
   const head = await request(asset.downloadUrl, { method: 'HEAD' });
   assert.equal(head.status, 200);
   assert.equal(head.headers.get('content-length'), String(asset.size));
@@ -66,7 +72,7 @@ try {
   assert.equal(unsatisfied.headers.get('content-range'), `bytes */${asset.size}`);
   assert.equal((await unsatisfied.arrayBuffer()).byteLength, 0);
   assert.equal((await request('/api/releases/latest?channel=stable')).status, 404);
-  console.log('Local workerd/R2 verified: 24-package API, streamed SHA-256/Content-Length, HEAD, 206, 304, 416, channel 404. Edge cache is not claimed.');
+  console.log('Local workerd/R2 verified: 24-package API, 82,029,064-byte streamed SHA-256/Content-Length, HEAD, 206, 304, 416, channel 404. Edge cache and production CPU budget are not claimed.');
 } finally { await mf.dispose(); }
 
 // Exercise the actual Cloudflare asset parser: overlapping _headers rules

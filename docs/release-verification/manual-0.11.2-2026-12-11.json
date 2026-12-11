@@ -1,0 +1,46 @@
+{
+  "schema": "opsdeck.manual-delivery.v1",
+  "status": "final_verified",
+  "guideSourceCommit": "fb6b1a9b68f354b73a75e9ee2104f1b0f308f7d6",
+  "applicationSourceCommit": "5ba5ec4bd6015133ab96292bc607e9d98dacfc45",
+  "releaseTag": "v0.11.2-preview.19",
+  "publicUrl": "https://opsdeck.flyfish.group/manual/",
+  "chapters": 20,
+  "pdf": {
+    "pages": 70,
+    "outline_entries": 22,
+    "image_placements": 35,
+    "unique_original_images": 30,
+    "all_embedded_jpegs_byte_identical_to_sources": true,
+    "blank_pages": [],
+    "out_of_bounds_items": [],
+    "caption_failures": [],
+    "all_pages_rendered": true,
+    "rendered_page_count": 70,
+    "render_scale": 1.25,
+    "pages_changed_since_prior_visual_review": [
+      1,
+      5
+    ],
+    "visual_review_status": "all_70_pages_visually_reviewed; final_pages_1_and_5_rechecked",
+    "visual_review_completed": true,
+    "visual_review_method": "All 70 pages were rendered at 1.25 scale and visually reviewed. Each real source screenshot was inspected individually. Application recaptures changed nine pages, which were rechecked; the final release label and download screenshot changed pages 1 and 5, both rechecked at full rendered size. Chinese glyphs, tables, image clarity, captions and footer spacing were inspected.",
+    "chinese_glyphs_visually_checked": true
+  },
+  "artifacts": {
+    "pdf": {
+      "filename": "OpsDeck-0.11.2-Illustrated-User-Guide.pdf",
+      "bytes": 4016197,
+      "sha256": "9ac1873ed8a0a7818e14a17bd017a9e7162078f354460797f83f452411037da6"
+    },
+    "html": {
+      "filename": "OpsDeck-0.11.2-Illustrated-User-Guide.html",
+      "bytes": 9730660,
+      "sha256": "0c1c7a5ab3da4fb4e7e6a91a465c2c88f280a3354316087f7efe3d72e516eaf4"
+    }
+  },
+  "sourceSha256": "5efc413ac6367acfd13d61f5603a8c2c61adac9ff1d2bd09b22cb9fa7c33a1e6",
+  "allPlannedScreenshotsComplete": true,
+  "outstandingRecaptures": [],
+  "scope": "All screenshots show real application controls populated only with fictional demonstration data. Original customer email and financial screenshots are excluded. Tax provider production submission and payment were not performed. Full CDN asset verification is recorded separately."
+}

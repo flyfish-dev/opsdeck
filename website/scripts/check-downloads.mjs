@@ -5,11 +5,12 @@ import { pathToFileURL } from 'node:url';
 import { validateCatalog } from '../worker/downloads.mjs';
 
 function requireCheck(condition, message) { if (!condition) throw new Error(message); }
-async function readBytes(response, expectedSize, expectedSha) {
+async function readBytes(response, expectedSize, expectedSha, assetUrl) {
   requireCheck(response.body, 'Download response has no body');
   const hash = createHash('sha256');
   const reader = response.body.getReader();
   let size = 0;
+  const started = performance.now();
   const prefix = Buffer.alloc(Math.min(32, expectedSize));
   try {
     while (true) {
@@ -19,9 +20,18 @@ async function readBytes(response, expectedSize, expectedSha) {
       if (size < prefix.length) prefix.set(value.subarray(0, prefix.length - size), size);
       hash.update(value); size += value.byteLength;
     }
+    requireCheck(size === expectedSize && hash.digest('hex') === expectedSha, 'Public download SHA-256 or length mismatch');
+    return prefix;
+  } catch (cause) {
+    const error = new Error(`Public download verification failed for ${assetUrl}: ${cause.message}`, { cause });
+    error.transfer = {
+      url: assetUrl, receivedBytes: size, expectedBytes: expectedSize,
+      elapsedMilliseconds: Math.round(performance.now() - started), status: response.status,
+      contentLength: response.headers.get('content-length'), etag: response.headers.get('etag'),
+      cacheStatus: response.headers.get('cf-cache-status'), cloudflareRay: response.headers.get('cf-ray'),
+    };
+    throw error;
   } finally { await reader.cancel().catch(() => {}); reader.releaseLock(); }
-  requireCheck(size === expectedSize && hash.digest('hex') === expectedSha, 'Public download SHA-256 or length mismatch');
-  return prefix;
 }
 
 export async function verifyDownloadSite(baseUrl, { channel = 'preview', tag, all = false, fetcher = fetch } = {}) {
@@ -53,7 +63,7 @@ export async function verifyDownloadSite(baseUrl, { channel = 'preview', tag, al
     const etag = `"sha256-${asset.sha256}"`;
     requireCheck(full.headers.get('etag') === etag, `Incorrect ETag: ${asset.name}`);
     requireCheck(full.headers.get('content-disposition') === `attachment; filename="${asset.name}"`, 'Incorrect download filename');
-    const prefix = await readBytes(full, asset.size, asset.sha256);
+    const prefix = await readBytes(full, asset.size, asset.sha256, new URL(asset.downloadUrl, base).href);
     if (asset.name !== largest.name) continue;
     const head = await request(asset.downloadUrl, { method: 'HEAD' });
     requireCheck(head.status === 200 && head.headers.get('content-length') === String(asset.size), 'HEAD metadata mismatch');
@@ -91,6 +101,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     console.log(JSON.stringify(result, null, 2));
   } catch (error) {
     console.error(`Download acceptance failed: ${error.message}`);
+    const causeCode = error.cause?.code ?? error.cause?.cause?.code;
+    if (error.transfer) console.error(JSON.stringify({ transfer: error.transfer,
+      cause: { name: typeof error.cause?.name === 'string' ? error.cause.name.slice(0, 80) : undefined,
+        code: typeof causeCode === 'string' ? causeCode.slice(0, 80) : undefined } }));
     process.exitCode = 1;
   }
 }

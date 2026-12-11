@@ -212,15 +212,31 @@ function contentType(name) {
 }
 
 /** Bounded backpressure, idle timeout and exact length; no package is buffered. */
-function boundedBody(body, length, timeout, ctx) {
+function boundedBody(body, length, timeout, ctx, assetIdentity) {
   const transport = typeof FixedLengthStream === 'function' ? new FixedLengthStream(length) : new TransformStream();
   const transfer = (async () => {
     const reader = body.getReader();
     const writer = transport.writable.getWriter();
-    let written = 0;
+    const started = performance.now();
+    let written = 0, readStarted = null, expired = null, timer;
+    // One watchdog per transfer, instead of allocating a timer and Promise.race
+    // for every small R2 chunk. Only a pending upstream read is timed; downstream
+    // backpressure may legitimately take longer than the upstream idle limit.
+    const watch = () => {
+      const remaining = readStarted === null ? timeout : timeout - (performance.now() - readStarted);
+      if (remaining > 0) { timer = setTimeout(watch, remaining); return; }
+      expired = new HttpError(504, 'release_storage_timeout');
+      void Promise.allSettled([writer.abort(expired), reader.cancel(expired)]);
+    };
+    timer = setTimeout(watch, timeout);
     try {
       while (true) {
-        const { value, done } = await deadline(reader.read(), timeout);
+        readStarted = performance.now();
+        let next;
+        try { next = await reader.read(); }
+        finally { readStarted = null; }
+        if (expired) throw expired;
+        const { value, done } = next;
         if (done) break;
         written += value.byteLength;
         if (written > length) throw new Error('Release object exceeded its verified length');
@@ -229,8 +245,16 @@ function boundedBody(body, length, timeout, ctx) {
       if (written !== length) throw new Error('Release object ended before its verified length');
       await writer.close();
     } catch (error) {
+      // Public asset identity and counters only; never log request headers,
+      // credentials, storage keys, or arbitrary upstream error messages.
+      console.error('release_download_stream_failed', {
+        asset: assetIdentity, receivedBytes: written, expectedBytes: length,
+        elapsedMilliseconds: Math.round(performance.now() - started),
+        reason: expired ? 'upstream_idle_timeout' : written > length ? 'exceeded_length'
+          : error?.message === 'Release object ended before its verified length' ? 'truncated' : 'stream_error',
+      });
       await Promise.allSettled([writer.abort(error), reader.cancel(error)]);
-    } finally { reader.releaseLock(); writer.releaseLock(); }
+    } finally { clearTimeout(timer); reader.releaseLock(); writer.releaseLock(); }
   })();
   // Transfer failures error the body. A response already being streamed cannot
   // become a JSON 502; the downloader observes a failed/truncated transfer.
@@ -282,7 +306,7 @@ async function download(request, bucket, catalog, name, timeouts, ctx) {
   const length = range?.length ?? asset.size;
   headers.set('Content-Length', String(length));
   if (range) headers.set('Content-Range', `bytes ${range.offset}-${range.offset + length - 1}/${asset.size}`);
-  return new Response(boundedBody(stored.body, length, timeouts.stream, ctx), { status: range ? 206 : 200, headers });
+  return new Response(boundedBody(stored.body, length, timeouts.stream, ctx, `${catalog.tag}/${asset.name}`), { status: range ? 206 : 200, headers });
 }
 
 /** Return null for UI/static paths, so any website framework can compose this. */

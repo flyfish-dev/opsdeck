@@ -274,6 +274,29 @@ test('public acceptance hashes all 28 exact-version assets and requires actual c
   await assert.rejects(() => verifyDownloadSite('https://opsdeck.flyfish.group', { tag: '../../other', fetcher }), /Invalid exact/);
 });
 
+test('a failed public transfer reports its asset and actual body bytes, not socket lifetime counters', async () => {
+  const f = fixture(); const asset = f.catalog.packages[0];
+  const fetcher = async (url, init) => {
+    if (url.pathname.startsWith('/api/')) return f.request(url.pathname + url.search, init);
+    let reads = 0;
+    return new Response(new ReadableStream({ pull(controller) {
+      if (reads++ === 0) controller.enqueue(new Uint8Array([1, 2, 3]));
+      else controller.error(new Error('test transport closed'));
+    } }), { status: 200, headers: { 'Content-Length': String(asset.size),
+      ETag: `"sha256-${asset.sha256}"`, 'Content-Disposition': `attachment; filename="${asset.name}"`,
+      'Cf-Cache-Status': 'MISS', 'Cf-Ray': 'test-only-diagnostic-ray' } });
+  };
+  await assert.rejects(() => verifyDownloadSite('https://opsdeck.flyfish.group', { all: true, tag: f.tag, fetcher }), error => {
+    assert.equal(error.transfer.url, `https://opsdeck.flyfish.group${asset.downloadUrl}`);
+    assert.equal(error.transfer.receivedBytes, 3);
+    assert.equal(error.transfer.expectedBytes, asset.size);
+    assert.equal(error.transfer.cacheStatus, 'MISS');
+    assert.equal(error.transfer.cloudflareRay, 'test-only-diagnostic-ray');
+    assert.equal(error.cause.message, 'test transport closed');
+    return true;
+  });
+});
+
 test('missing or altered R2 objects fail closed instead of returning success bytes', async () => {
   for (const kind of ['missing', 'metadata', 'size']) {
     const f = fixture(); const asset = f.catalog.packages[0]; const key = assetKey(asset);
@@ -316,4 +339,55 @@ test('a stalled payload errors with a bounded stream idle timeout', async () => 
   };
   const response = await f.request(asset.downloadUrl, undefined, { streamTimeoutMs: 5 });
   await assert.rejects(() => response.arrayBuffer(), /release_storage_timeout/);
+});
+
+test('slow downstream consumption is not mistaken for an idle R2 read', async () => {
+  const f = fixture(); const asset = f.catalog.packages[0];
+  const response = await f.request(asset.downloadUrl, undefined, { streamTimeoutMs: 10 });
+  // The first write remains backpressured for several complete watchdog cycles.
+  await new Promise(resolve => setTimeout(resolve, 45));
+  assert.equal(digest(Buffer.from(await response.arrayBuffer())), asset.sha256);
+  await Promise.all(f.waits);
+});
+
+test('a read that stalls after progress receives its own full idle deadline', async () => {
+  const f = fixture(); const asset = f.catalog.packages[0]; const original = f.bucket.get.bind(f.bucket);
+  let pulls = 0, stalledAt;
+  f.bucket.get = async (key, options) => {
+    const result = await original(key, options);
+    if (key === assetKey(asset)) result.body = new ReadableStream({ async pull(controller) {
+      if (pulls++ === 0) { await new Promise(resolve => setTimeout(resolve, 12)); controller.enqueue(encode('one')); }
+      else { stalledAt = performance.now(); await new Promise(() => {}); }
+    } });
+    return result;
+  };
+  const response = await f.request(asset.downloadUrl, undefined, { streamTimeoutMs: 25 });
+  await assert.rejects(() => response.arrayBuffer(), /release_storage_timeout/);
+  assert.ok(performance.now() - stalledAt >= 22, 'the later read must not inherit the stream-start deadline');
+});
+
+test('oversized bodies fail and a downstream cancellation cancels the upstream reader', async () => {
+  const f = fixture(); const asset = f.catalog.packages[0]; const original = f.bucket.get.bind(f.bucket);
+  let canceled = false;
+  f.bucket.get = async (key, options) => {
+    const result = await original(key, options);
+    if (key === assetKey(asset)) result.body = new ReadableStream({
+      start(controller) { controller.enqueue(new Uint8Array(asset.size + 1)); controller.close(); },
+    });
+    return result;
+  };
+  const oversized = await f.request(asset.downloadUrl);
+  await assert.rejects(() => oversized.arrayBuffer(), /exceeded its verified length/);
+  f.bucket.get = async (key, options) => {
+    const result = await original(key, options);
+    if (key === assetKey(asset)) result.body = new ReadableStream({
+      pull(controller) { controller.enqueue(encode('x')); }, cancel() { canceled = true; },
+    });
+    return result;
+  };
+  const response = await f.request(asset.downloadUrl);
+  const reader = response.body.getReader();
+  await reader.read(); await reader.cancel('test client stopped');
+  await Promise.all(f.waits);
+  assert.equal(canceled, true);
 });

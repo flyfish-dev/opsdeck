@@ -1,0 +1,45 @@
+{
+  "observedAt": "2026-12-11T12:57:23.516820+00:00",
+  "worker": "opsdeck-web",
+  "observationMethod": "Read-only Cloudflare dashboard through the existing authenticated browser session. No plan or runtime setting was changed.",
+  "metricsWindow": "Past 24 hours",
+  "requestCountDisplayed": 121,
+  "errorCountDisplayed": 5,
+  "errorCountsByInvocationStatus": {
+    "exceededCpu": 5,
+    "exceededMemory": 0,
+    "internal": 0,
+    "loadShed": 0,
+    "uncaughtException": 0
+  },
+  "workersPlan": "Free (current plan)",
+  "displayedCpuLimitMsPerRequest": 10,
+  "workersLogsEnabled": false,
+  "workersTracesEnabled": false,
+  "cpuChartObserved": {
+    "bucketEpochMs1796992200000": {
+      "p90Ms": 2009.999
+    },
+    "bucketEpochMs1796993100000": {
+      "p90Ms": 89.612
+    }
+  },
+  "limitation": "Aggregate dashboard counters cannot bind each error to an individual Cf-Ray. Historical per-request logs were not enabled. These observations establish actual CPU-limit errors and the current plan, but not an exact byte threshold or complete per-request causal mapping.",
+  "privateSourceEvidence": [
+    {
+      "filename": "cloudflare-cpu-errors-20261211.txt",
+      "sha256": "8997f55df894a010585a7c00153650543219b05001c9857f90d9ee6fbcf06a3a",
+      "published": false
+    },
+    {
+      "filename": "cloudflare-cpu-errors-20261211.jpg",
+      "sha256": "c339bae52c6619f92a9a2b1f1e7fcaf072cd512b4d1e62461f4d4d4fc630e9b6",
+      "published": false
+    },
+    {
+      "filename": "cloudflare-workers-plan-20261211.txt",
+      "sha256": "d1e58d2bea6143446f0cc87c35e32762a5d57925ad259b004560a2735e3d4061",
+      "published": false
+    }
+  ]
+}

@@ -30,37 +30,40 @@ public static class OpsDeckWindowEvidence {
   [DllImport("user32.dll")] public static extern IntPtr SetThreadDpiAwarenessContext(IntPtr context);
   [DllImport("user32.dll")] public static extern IntPtr WindowFromPoint(Point point);
   [DllImport("user32.dll")] public static extern IntPtr GetAncestor(IntPtr window, uint flags);
-  public delegate bool EnumWindowCallback(IntPtr window, IntPtr data);
-  [DllImport("user32.dll")] public static extern bool EnumWindows(EnumWindowCallback callback, IntPtr data);
   [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern int GetClassName(IntPtr window, StringBuilder text, int count);
   [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern int GetWindowText(IntPtr window, StringBuilder text, int count);
 
-  public static List<string> DismissObservedShellPanels() {
+  public static List<string> DismissObservedShellPanels(Rect rect) {
     // Exact blockers recorded in run 48738845681's desktop-probe.failure.json.
     // Hide these transient shell panels; do not kill shell processes, change
     // notification preferences, close arbitrary dialogs, or accept OS prompts.
     var dismissed=new List<string>();
     int session;
     using(var current=Process.GetCurrentProcess()) session=current.SessionId;
-    EnumWindows((window, data) => {
-      if (!IsWindowVisible(window)) return true;
+    // EnumWindows only guarantees desktop-app windows on Windows 8+. These
+    // modern shell views were absent from that enumeration in run 12, while
+    // foreground/hit-test handles identified them. Operate on those live,
+    // directly observed handles, still requiring the exact whitelist below.
+    var candidates=new HashSet<IntPtr>{GetForegroundWindow()};
+    foreach(Point point in ContentPoints(rect)) candidates.Add(GetAncestor(WindowFromPoint(point),2));
+    foreach(IntPtr window in candidates) {
+      if (window==IntPtr.Zero || !IsWindowVisible(window)) continue;
       var details=DescribeWindow(window);
       string name=(string)details["processName"], title=(string)details["title"];
-      if ((string)details["className"]!="Windows.UI.Core.CoreWindow") return true;
+      if ((string)details["className"]!="Windows.UI.Core.CoreWindow") continue;
       bool observed=(name=="StartMenuExperienceHost" && title=="Start") ||
         (name=="SearchHost" && title=="Search") ||
         (name=="ShellExperienceHost" && title=="New notification");
-      if (!observed) return true;
+      if (!observed) continue;
       try {
         using(var owner=Process.GetProcessById((int)(uint)details["processId"])) {
-          if(owner.SessionId!=session) return true;
+          if(owner.SessionId!=session) continue;
         }
-      } catch(ArgumentException) { return true; } catch(InvalidOperationException) { return true; }
-      catch(System.ComponentModel.Win32Exception) { return true; }
+      } catch(ArgumentException) { continue; } catch(InvalidOperationException) { continue; }
+      catch(System.ComponentModel.Win32Exception) { continue; }
       ShowWindow(window, 0); // SW_HIDE affects this specific transient view only.
-      dismissed.Add("Dismissed observed CI shell panel: "+name+" / "+title+" ("+details["processId"]+").");
-      return true;
-    }, IntPtr.Zero);
+      dismissed.Add("Requested dismissal of observed CI shell panel: "+name+" / "+title+" ("+details["processId"]+").");
+    }
     return dismissed;
   }
   public static Rect FitInsideWorkArea(IntPtr window) {
@@ -91,11 +94,11 @@ public static class OpsDeckWindowEvidence {
     GetWindowThreadProcessId(window, out owner);
     var title=new StringBuilder(256); var className=new StringBuilder(256);
     GetWindowText(window, title, title.Capacity); GetClassName(window, className, className.Capacity);
-    string name="(exited)";
-    try { using(var process=Process.GetProcessById((int)owner)) name=process.ProcessName; }
+    string name="(exited)"; int session=-1;
+    try { using(var process=Process.GetProcessById((int)owner)) { name=process.ProcessName; session=process.SessionId; } }
     catch(ArgumentException) {} catch(InvalidOperationException) {} catch(System.ComponentModel.Win32Exception) {}
     return new Dictionary<string,object>{{"handle",window.ToInt64()},{"processId",owner},
-      {"processName",name},{"className",className.ToString()},{"title",title.ToString()}};
+      {"processName",name},{"sessionId",session},{"className",className.ToString()},{"title",title.ToString()}};
   }
   public static Dictionary<string,object> Diagnose(IntPtr window, Rect rect) {
     var hits=new List<object>();
@@ -158,7 +161,6 @@ try {
       if (!$_.WaitForExit(5000)) { throw "CI first-sign-in process $name did not exit." }
     }
   }
-  [OpsDeckWindowEvidence]::DismissObservedShellPanels() | Write-Output
   $process = Get-Process -Id $ProcessId
   $window = $process.MainWindowHandle
   if ($window -eq [IntPtr]::Zero -or ![OpsDeckWindowEvidence]::IsWindowVisible($window)) {
@@ -168,7 +170,8 @@ try {
   $rect = [OpsDeckWindowEvidence+Rect]::new()
   $unobscured = $false
   for ($attempt = 0; $attempt -lt 10; $attempt++) {
-    [OpsDeckWindowEvidence]::DismissObservedShellPanels() | Write-Output
+    if (![OpsDeckWindowEvidence]::GetWindowRect($window, [ref]$rect)) { throw 'Cannot read application bounds.' }
+    [OpsDeckWindowEvidence]::DismissObservedShellPanels($rect) | Write-Output
     [OpsDeckWindowEvidence]::Focus($window) | Out-Null
     Start-Sleep -Milliseconds 300
     if (![OpsDeckWindowEvidence]::GetWindowRect($window, [ref]$rect)) { throw 'Cannot read application bounds.' }

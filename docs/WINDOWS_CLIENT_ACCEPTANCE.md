@@ -39,6 +39,8 @@ NSIS 引导器为 x86 不代表其安装的应用是 32 位；必须继续验证
 
 [第 11 次构建](https://github.com/flyfish-dev/opsdeck/actions/runs/48738845681)的编译前探针进一步确认：当前前台为 `SearchHost` 的 `Search`，中央位置被 `StartMenuExperienceHost` 的 `Start` 遮挡，右下位置被 `ShellExperienceHost` 的 `New notification` 自动播放通知遮挡。因此只在同一临时 CI 会话内，对进程名、窗口类和标题均与这三项记录完全一致的宿主面板调用 [ShowWindow(SW_HIDE)](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-showwindow)；不终止这些 shell 进程、不更改通知设置、不关闭其他对话框。隐藏请求后仍必须实际通过前台、五点命中及截图检查，未知遮挡会继续导致失败。
 
+这些面板直接从当前前台和五个实际命中位置取得窗口句柄，再核对上述白名单和同一会话。不能依赖全局 `EnumWindows` 枚举现代 shell 窗口；[微软文档](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-enumwindows)明确说明 Windows 8 起它只枚举桌面应用的顶层窗口。第 12 次构建保留的失败证据也显示，面板出现在实际命中结果里，却未被该枚举匹配。
+
 每个测试进程在结束时记录 `taskkill` 结果，并等待应用确实退出；强制终止后仍超时会失败。只对 Windows 临时目录删除的 `PermissionError` 重试，最多 10 秒，持续占用仍会让发布失败。相关回归测试包含短暂锁、持续锁、非 Windows 权限错误、其他 IO 错误及无法终止的进程，不使用忽略清理错误的选项。
 
 ## 客户应如何选择和核对

@@ -35,6 +35,8 @@ NSIS 引导器为 x86 不代表其安装的应用是 32 位；必须继续验证
 
 测试脚本现在仅在 `GITHUB_ACTIONS=true` 且 `RUNNER_ENVIRONMENT=github-hosted` 时准备截图桌面：临时启用当前测试用户的 `DisablePrivacyExperience` 策略，关闭该会话中来自 Windows 系统目录的 `UserOOBEBroker` / `WWAHost`，完成截图后恢复原策略值。不修改客户系统、不自动选择隐私选项，也不关闭安全功能。这个托管镜像问题见 [GitHub runner-images #14069](https://github.com/actions/runner-images/issues/14069)；策略语义见 [Microsoft 官方说明](https://learn.microsoft.com/windows/client-management/mdm/policy-csp-privacy#disableprivacyexperience)。
 
+编译前还会运行标为 `CI desktop probe` 的临时窗口检查，及早识别托管桌面被遮挡的问题，避免编译完所有安装包后才发现测试桌面不可用。探针不代表 OpsDeck 启动成功；之后仍须完成四种真实应用的安装/启动与截图检查。捕获失败时，独立保存 `.failure.json` 的前台与五个命中位置的窗口/PID/进程名以及 `.failure.png`，随后继续让作业失败；这些失败文件不能作为通过证据。
+
 每个测试进程在结束时记录 `taskkill` 结果，并等待应用确实退出；强制终止后仍超时会失败。只对 Windows 临时目录删除的 `PermissionError` 重试，最多 10 秒，持续占用仍会让发布失败。相关回归测试包含短暂锁、持续锁、非 Windows 权限错误、其他 IO 错误及无法终止的进程，不使用忽略清理错误的选项。
 
 ## 客户应如何选择和核对

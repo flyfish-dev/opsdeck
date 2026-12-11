@@ -41,6 +41,8 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
+      - name: Verify hosted desktop before compiling application packages
+        run: pwsh -NoProfile -File scripts/verify-windows-desktop.ps1
       - name: Install project Rust toolchain
         shell: pwsh
         run: |
@@ -85,6 +87,8 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
+      - name: Verify fresh hosted desktop before installing x64 packages
+        run: pwsh -NoProfile -File scripts/verify-windows-desktop.ps1
       - uses: actions/download-artifact@v8
         with:
           name: opsdeck-windows-x64

@@ -7,7 +7,10 @@ if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hoste
 Add-Type -AssemblyName System.Drawing
 Add-Type @'
 using System;
+using System.Collections.Generic;
+using System.Diagnostics;
 using System.Runtime.InteropServices;
+using System.Text;
 public static class OpsDeckWindowEvidence {
   [StructLayout(LayoutKind.Sequential)] public struct Rect { public int Left, Top, Right, Bottom; }
   [StructLayout(LayoutKind.Sequential)] public struct Point { public int X, Y; public Point(int x, int y) { X=x; Y=y; } }
@@ -27,6 +30,8 @@ public static class OpsDeckWindowEvidence {
   [DllImport("user32.dll")] public static extern IntPtr SetThreadDpiAwarenessContext(IntPtr context);
   [DllImport("user32.dll")] public static extern IntPtr WindowFromPoint(Point point);
   [DllImport("user32.dll")] public static extern IntPtr GetAncestor(IntPtr window, uint flags);
+  [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern int GetClassName(IntPtr window, StringBuilder text, int count);
+  [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern int GetWindowText(IntPtr window, StringBuilder text, int count);
   [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern IntPtr FindWindow(string className, string title);
   [DllImport("dwmapi.dll")] public static extern int DwmGetWindowAttribute(IntPtr window, int attribute, out int value, int size);
   [DllImport("user32.dll")] public static extern void keybd_event(byte key, byte scan, uint flags, UIntPtr extra);
@@ -57,19 +62,54 @@ public static class OpsDeckWindowEvidence {
     finally { if (attached) AttachThreadInput(current, foreground, false); }
     return GetForegroundWindow()==window;
   }
+  static Point[] ContentPoints(Rect rect) {
+    return new Point[]{new Point(rect.Left+24,rect.Top+48), new Point(rect.Right-24,rect.Top+48),
+      new Point((rect.Left+rect.Right)/2,(rect.Top+rect.Bottom)/2), new Point(rect.Left+24,rect.Bottom-24),
+      new Point(rect.Right-24,rect.Bottom-24)};
+  }
+  static Dictionary<string,object> DescribeWindow(IntPtr window) {
+    uint owner;
+    GetWindowThreadProcessId(window, out owner);
+    var title=new StringBuilder(256); var className=new StringBuilder(256);
+    GetWindowText(window, title, title.Capacity); GetClassName(window, className, className.Capacity);
+    string name="(exited)";
+    try { using(var process=Process.GetProcessById((int)owner)) name=process.ProcessName; }
+    catch(ArgumentException) {} catch(InvalidOperationException) {} catch(System.ComponentModel.Win32Exception) {}
+    return new Dictionary<string,object>{{"handle",window.ToInt64()},{"processId",owner},
+      {"processName",name},{"className",className.ToString()},{"title",title.ToString()}};
+  }
+  public static Dictionary<string,object> Diagnose(IntPtr window, Rect rect) {
+    var hits=new List<object>();
+    foreach(Point point in ContentPoints(rect)) {
+      IntPtr root=GetAncestor(WindowFromPoint(point),2);
+      hits.Add(new Dictionary<string,object>{{"x",point.X},{"y",point.Y},{"matchesApplication",root==window},{"rootWindow",DescribeWindow(root)}});
+    }
+    return new Dictionary<string,object>{{"passed",false},{"expectedWindow",DescribeWindow(window)},
+      {"foregroundWindow",DescribeWindow(GetForegroundWindow())},{"contentHitTests",hits}};
+  }
   public static bool Unobscured(IntPtr window, uint processId, Rect rect) {
     uint owner;
     IntPtr foreground=GetForegroundWindow();
     GetWindowThreadProcessId(foreground, out owner);
     if (foreground!=window || owner!=processId) return false;
-    Point[] points={new Point(rect.Left+24,rect.Top+48), new Point(rect.Right-24,rect.Top+48),
-      new Point((rect.Left+rect.Right)/2,(rect.Top+rect.Bottom)/2), new Point(rect.Left+24,rect.Bottom-24),
-      new Point(rect.Right-24,rect.Bottom-24)};
-    foreach (Point point in points) if (GetAncestor(WindowFromPoint(point), 2)!=window) return false;
+    foreach (Point point in ContentPoints(rect)) if (GetAncestor(WindowFromPoint(point), 2)!=window) return false;
     return true;
   }
 }
 '@
+function Save-FailedWindowEvidence([IntPtr]$Window, [OpsDeckWindowEvidence+Rect]$Bounds) {
+  # Explicit failure evidence never substitutes for the successful .png/.window.json.
+  [OpsDeckWindowEvidence]::Diagnose($Window, $Bounds) | ConvertTo-Json -Depth 8 |
+    Set-Content -Encoding utf8 ([IO.Path]::ChangeExtension($OutputPath, '.failure.json'))
+  $failureWidth, $failureHeight = ($Bounds.Right - $Bounds.Left), ($Bounds.Bottom - $Bounds.Top)
+  if ($failureWidth -lt 1 -or $failureHeight -lt 1 -or $failureWidth -gt 4096 -or $failureHeight -gt 4096) { return }
+  $failureBitmap = [Drawing.Bitmap]::new($failureWidth, $failureHeight)
+  $failureGraphics = [Drawing.Graphics]::FromImage($failureBitmap)
+  try {
+    $failureGraphics.CopyFromScreen($Bounds.Left, $Bounds.Top, 0, 0, [Drawing.Size]::new($failureWidth, $failureHeight))
+    $failureBitmap.Save([IO.Path]::ChangeExtension($OutputPath, '.failure.png'), [Drawing.Imaging.ImageFormat]::Png)
+  } finally { $failureGraphics.Dispose(); $failureBitmap.Dispose() }
+}
 # The hosted Windows 11 ARM image can still display its first-sign-in privacy
 # screen over every app. This documented policy only prevents it relaunching;
 # close the two known OOBE processes in this disposable session separately.
@@ -115,7 +155,10 @@ try {
     $unobscured = [OpsDeckWindowEvidence]::Unobscured($window, $ProcessId, $rect)
     if ($unobscured) { break }
   }
-  if (!$unobscured) { throw 'Application is not the foreground window or another window covers its content.' }
+  if (!$unobscured) {
+    Save-FailedWindowEvidence $window $rect
+    throw 'Application is not the foreground window or another window covers its content. See .failure.json/.failure.png.'
+  }
   if ($rect.Left -lt $work.Left -or $rect.Top -lt $work.Top -or $rect.Right -gt $work.Right -or $rect.Bottom -gt $work.Bottom) {
     throw 'Application window extends outside the taskbar-free monitor work area.'
   }
@@ -125,7 +168,10 @@ try {
   $graphics = [Drawing.Graphics]::FromImage($bitmap)
   try {
     $graphics.CopyFromScreen($rect.Left, $rect.Top, 0, 0, [Drawing.Size]::new($width, $height))
-    if (![OpsDeckWindowEvidence]::Unobscured($window, $ProcessId, $rect)) { throw 'Application lost foreground ownership during capture.' }
+    if (![OpsDeckWindowEvidence]::Unobscured($window, $ProcessId, $rect)) {
+      Save-FailedWindowEvidence $window $rect
+      throw 'Application lost foreground ownership during capture. See .failure.json/.failure.png.'
+    }
     $bitmap.Save($OutputPath, [Drawing.Imaging.ImageFormat]::Png)
   } finally { $graphics.Dispose(); $bitmap.Dispose() }
   @{

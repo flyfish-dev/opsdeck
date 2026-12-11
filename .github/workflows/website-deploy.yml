@@ -66,6 +66,9 @@ jobs:
           python-version: '3.13'
       - name: Install the locked website dependencies
         run: npm ci --prefix website
+      - name: Install pinned bootstrap verification dependency
+        run: |
+          python -m pip install --require-hashes --only-binary=:all: -r website/scripts/requirements-cloudflare-bootstrap.txt
       - name: Prepare a verified public-release fallback without R2 credentials
         env:
           GH_TOKEN: ${{ github.token }}

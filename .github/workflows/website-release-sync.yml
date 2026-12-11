@@ -38,12 +38,16 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
+      - name: Install the locked local Worker runtime and bootstrap test dependency
+        run: |
+          npm ci --prefix website
+          python -m pip install --require-hashes --only-binary=:all: -r website/scripts/requirements-cloudflare-bootstrap.txt
+      - name: Build the actual static assets for runtime verification
+        run: npm run build --prefix website
       - name: Verify edge HTTP behavior and conditional mirror publishing
         run: |
           node --test website/worker/*.test.mjs
           python -m unittest discover -s website/scripts/tests -v
-      - name: Install the locked local Worker runtime
-        run: npm ci --prefix website
       - name: Exercise actual workerd and R2 bindings without network storage
         run: node website/worker/runtime-acceptance.mjs
 

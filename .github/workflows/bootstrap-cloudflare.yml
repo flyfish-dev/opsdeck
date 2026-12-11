@@ -1,0 +1,130 @@
+name: Initialize the reviewed OpsDeck Cloudflare Worker
+
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: Plan is read-only; apply requires the exact previously reviewed plan
+        type: choice
+        options: [plan, apply]
+        default: plan
+      deployment_artifact_id:
+        description: Exact retained opsdeck-website-deployment artifact ID
+        type: string
+        required: true
+      deployment_artifact_sha256:
+        description: Reviewed complete artifact ZIP SHA-256 from GitHub
+        type: string
+        required: true
+      deployment_source_sha:
+        description: Complete 40-character website source commit
+        type: string
+        required: true
+      upload_method:
+        description: Explicit plan choice; apply uses the retained choice without fallback
+        type: choice
+        options: [strict-cli, direct-api]
+        default: strict-cli
+      approved_plan_artifact_id:
+        description: Apply only - artifact ID from the successful read-only plan run
+        type: string
+        required: false
+      approved_plan_sha256:
+        description: Apply only - exact reviewed BOOTSTRAP_PLAN.json SHA-256
+        type: string
+        required: false
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: opsdeck-production-website
+  cancel-in-progress: false
+
+jobs:
+  initialize:
+    if: github.repository == 'flyfish-dev/opsdeck' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Install pinned review dependencies
+        run: |
+          npm ci --prefix website
+          python -m pip install --require-hashes --only-binary=:all: -r website/scripts/requirements-cloudflare-bootstrap.txt
+      - name: Verify bootstrap refusal and staging behavior
+        run: python -m unittest discover -s website/scripts/tests -p 'test_bootstrap_cloudflare.py' -v
+      - name: Prepare isolated temporary paths
+        shell: bash
+        run: |
+          printf 'BOOTSTRAP_DIR=%s/opsdeck-bootstrap\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/opsdeck-bootstrap/review" "$RUNNER_TEMP/opsdeck-bootstrap/result"
+      - name: Fetch the exact verified website artifact without Cloudflare credentials
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ inputs.deployment_artifact_id }}
+          ARTIFACT_SHA: ${{ inputs.deployment_artifact_sha256 }}
+          SOURCE_SHA: ${{ inputs.deployment_source_sha }}
+        run: >-
+          python website/scripts/bootstrap-cloudflare.py fetch-source
+          --artifact-id "$ARTIFACT_ID" --artifact-sha256 "$ARTIFACT_SHA" --source-sha "$SOURCE_SHA"
+          --directory "$BOOTSTRAP_DIR/source" --receipt "$BOOTSTRAP_DIR/source-receipt.json"
+      - name: Create the read-only bootstrap plan
+        if: inputs.operation == 'plan'
+        env:
+          CLOUDFLARE_ACCOUNT_ID: '0602f2b38062606e1a22971acaccd4ee'
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          OPSDECK_RELEASE_BUCKET: opsdeck-releases
+          UPLOAD_METHOD: ${{ inputs.upload_method }}
+        run: >-
+          python website/scripts/bootstrap-cloudflare.py plan
+          --directory "$BOOTSTRAP_DIR/source" --receipt "$BOOTSTRAP_DIR/source-receipt.json"
+          --method "$UPLOAD_METHOD" --review "$BOOTSTRAP_DIR/review/BOOTSTRAP_PLAN.json"
+      - name: Retain the plan for review before any Cloudflare write
+        if: inputs.operation == 'plan'
+        uses: actions/upload-artifact@v7
+        with:
+          name: opsdeck-cloudflare-bootstrap-plan-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.BOOTSTRAP_DIR }}/review/BOOTSTRAP_PLAN.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Fetch only the explicitly approved plan
+        if: inputs.operation == 'apply'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PLAN_ARTIFACT_ID: ${{ inputs.approved_plan_artifact_id }}
+          PLAN_SHA: ${{ inputs.approved_plan_sha256 }}
+        run: >-
+          python website/scripts/bootstrap-cloudflare.py fetch-plan
+          --artifact-id "$PLAN_ARTIFACT_ID" --plan-sha256 "$PLAN_SHA"
+          --directory "$BOOTSTRAP_DIR/approved" --receipt "$BOOTSTRAP_DIR/plan-receipt.json"
+      - name: Apply only the reviewed initialization and verify exact production
+        if: inputs.operation == 'apply'
+        env:
+          CLOUDFLARE_ACCOUNT_ID: '0602f2b38062606e1a22971acaccd4ee'
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          OPSDECK_RELEASE_BUCKET: opsdeck-releases
+          PLAN_SHA: ${{ inputs.approved_plan_sha256 }}
+        run: >-
+          python website/scripts/bootstrap-cloudflare.py apply
+          --directory "$BOOTSTRAP_DIR/source" --receipt "$BOOTSTRAP_DIR/source-receipt.json"
+          --review "$BOOTSTRAP_DIR/approved/BOOTSTRAP_PLAN.json" --plan-sha256 "$PLAN_SHA"
+          --result "$BOOTSTRAP_DIR/result/BOOTSTRAP_RESULT.json"
+      - name: Retain sanitized outcome even when staging or verification fails
+        if: always() && inputs.operation == 'apply'
+        uses: actions/upload-artifact@v7
+        with:
+          name: opsdeck-cloudflare-bootstrap-result-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.BOOTSTRAP_DIR }}/result/BOOTSTRAP_RESULT.json
+          if-no-files-found: warn
+          retention-days: 30

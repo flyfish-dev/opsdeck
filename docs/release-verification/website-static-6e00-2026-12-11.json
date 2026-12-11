@@ -1,0 +1,456 @@
+{
+  "schemaVersion": 1,
+  "verifiedAt": "2026-12-11T06:58:42.282777+00:00",
+  "siteUrl": "https://opsdeck.flyfish.group",
+  "mode": "static-assets-with-verified-GitHub-download-fallback",
+  "sourceCommit": "6e00a0f6403a0c56d08bf13b9ac72ce563b6f015",
+  "deploymentMarker": {
+    "matchesPreparedArtifact": true,
+    "size": 411,
+    "sha256": "491fcc8e536d728a7bfd3516df0b809d80a878544b7306f22866d8b35b95062f",
+    "content": {
+      "fallbackSha256": "066e5eecf4193532c412c80e854628c2a1a83313d95969951046280e6d6d42f1",
+      "fallbackSourceCommit": "8b78b692228364b666b37e28775c73f6f372680b",
+      "fallbackTag": "v0.11.0-preview.6",
+      "hostname": "opsdeck.flyfish.group",
+      "repository": "flyfish-dev/opsdeck",
+      "schemaVersion": 1,
+      "sourceCommit": "6e00a0f6403a0c56d08bf13b9ac72ce563b6f015",
+      "version": "0.11.1",
+      "worker": "opsdeck-web"
+    }
+  },
+  "verifiedFallback": {
+    "tag": "v0.11.0-preview.6",
+    "sourceCommit": "8b78b692228364b666b37e28775c73f6f372680b",
+    "fileSha256": "066e5eecf4193532c412c80e854628c2a1a83313d95969951046280e6d6d42f1",
+    "canonicalSha256": "ede5a2c3fe9fef0d5ff2717607bc249ab10df2dbbdb34153b38f6364e033bd7b",
+    "matchesPreparedArtifact": true,
+    "matchesVerifiedCiCatalogRunId": "48727077672",
+    "packageCount": 24,
+    "metadataCount": 4
+  },
+  "publicPages": [
+    {
+      "path": "/",
+      "status": 200,
+      "url": "https://opsdeck.flyfish.group/",
+      "size": 3293,
+      "sha256": "9473f7f9f9d86bd00a1003c8552354f248a95f2d3565a0d43ead67905d9a3858",
+      "headers": {
+        "content-type": "text/html",
+        "cf-cache-status": "HIT",
+        "cache-control": "public, max-age=0, must-revalidate",
+        "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=()",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "x-content-type-options": "nosniff",
+        "server": "envoy",
+        "cf-ray": "a6828d4818988114-ORD"
+      },
+      "matchesPreparedIndex": false
+    },
+    {
+      "path": "/download?platform=windows&arch=x64",
+      "status": 200,
+      "url": "https://opsdeck.flyfish.group/download?platform=windows&arch=x64",
+      "size": 3293,
+      "sha256": "a4b30e7ea257966bc2f9b6bf868261e8488658c256a771d3cf8c03551bfb6a13",
+      "headers": {
+        "content-type": "text/html",
+        "cf-cache-status": "HIT",
+        "cache-control": "public, max-age=0, must-revalidate",
+        "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=()",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "x-content-type-options": "nosniff",
+        "server": "envoy",
+        "cf-ray": "a6828d48189c8114-ORD"
+      },
+      "matchesPreparedIndex": false
+    },
+    {
+      "path": "/guide",
+      "status": 200,
+      "url": "https://opsdeck.flyfish.group/guide",
+      "size": 3293,
+      "sha256": "edea1d576e86dc5e108f43e15f854b631933b413f9848016fc509af068ef0df6",
+      "headers": {
+        "content-type": "text/html",
+        "cf-cache-status": "HIT",
+        "cache-control": "public, max-age=0, must-revalidate",
+        "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=()",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "x-content-type-options": "nosniff",
+        "server": "envoy",
+        "cf-ray": "a6828d4809bf4848-ORD"
+      },
+      "matchesPreparedIndex": false
+    },
+    {
+      "path": "/opsdeck-audit-not-found",
+      "status": 200,
+      "url": "https://opsdeck.flyfish.group/opsdeck-audit-not-found",
+      "size": 3293,
+      "sha256": "38a0986d8af1e0c0b33840499176f1364ac0a73cbb5ae321a5c7869a26e55cc3",
+      "headers": {
+        "content-type": "text/html",
+        "cf-cache-status": "HIT",
+        "cache-control": "public, max-age=0, must-revalidate",
+        "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=()",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "x-content-type-options": "nosniff",
+        "server": "envoy",
+        "cf-ray": "a6828d4809bc4848-ORD"
+      },
+      "matchesPreparedIndex": false
+    }
+  ],
+  "publicStaticAssets": [
+    {
+      "path": "/THIRD_PARTY_NOTICES.txt",
+      "status": 200,
+      "url": "https://opsdeck.flyfish.group/THIRD_PARTY_NOTICES.txt",
+      "size": 20125,
+      "sha256": "333394d441b312be389d6a79570429dc8221064029292109bb9d5a6046aa2ba8",
+      "headers": {
+        "content-type": "text/plain",
+        "content-length": "20125",
+        "cf-cache-status": "HIT",
+        "cache-control": "public, max-age=0, must-revalidate",
+        "etag": "\"4d5d020883321c3a6b9188dc31478e56\"",
+        "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=()",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "x-content-type-options": "nosniff",
+        "server": "envoy",
+        "cf-ray": "a6828d6729628114-ORD"
+      },
+      "matchesPreparedAsset": true
+    },
+    {
+      "path": "/robots.txt",
+      "status": 200,
+      "url": "https://opsdeck.flyfish.group/robots.txt",
+      "size": 112,
+      "sha256": "a452d6b2c65f505d9dbb217ef37bd868d2cbbfb0a8c18de6311ef802b1314f8f",
+      "headers": {
+        "content-type": "text/plain",
+        "content-length": "112",
+        "cf-cache-status": "MISS",
+        "cache-control": "public, max-age=0, must-revalidate",
+        "etag": "\"7557dfcfc154b6c3fd0caeca8aa35b1d\"",
+        "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=()",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "x-content-type-options": "nosniff",
+        "server": "envoy",
+        "cf-ray": "a6828d671f944848-ORD"
+      },
+      "matchesPreparedAsset": true
+    },
+    {
+      "path": "/__deployment.json",
+      "status": 200,
+      "url": "https://opsdeck.flyfish.group/__deployment.json",
+      "size": 411,
+      "sha256": "491fcc8e536d728a7bfd3516df0b809d80a878544b7306f22866d8b35b95062f",
+      "headers": {
+        "content-type": "application/json",
+        "content-length": "411",
+        "cf-cache-status": "MISS",
+        "cache-control": "public, max-age=0, must-revalidate",
+        "etag": "\"279a4d4ba4dfa9e533f776a7016d1c32\"",
+        "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=()",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "x-content-type-options": "nosniff",
+        "server": "envoy",
+        "cf-ray": "a6828d8228248114-ORD"
+      },
+      "matchesPreparedAsset": true
+    },
+    {
+      "path": "/sitemap.xml",
+      "status": 200,
+      "url": "https://opsdeck.flyfish.group/sitemap.xml",
+      "size": 288,
+      "sha256": "62b926365378777aa66e0a6bf90917995084a1f106cd66ac728345434c5fbefb",
+      "headers": {
+        "content-type": "application/xml",
+        "content-length": "288",
+        "cf-cache-status": "HIT",
+        "cache-control": "public, max-age=0, must-revalidate",
+        "etag": "\"0100fc5554cb5b9ce913006f154154da\"",
+        "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=()",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "x-content-type-options": "nosniff",
+        "server": "envoy",
+        "cf-ray": "a6828d822db94848-ORD"
+      },
+      "matchesPreparedAsset": true
+    },
+    {
+      "path": "/assets/index-BbXID9B9.css",
+      "status": 200,
+      "url": "https://opsdeck.flyfish.group/assets/index-BbXID9B9.css",
+      "size": 41833,
+      "sha256": "64e130d62353f01cbe30888cdb83f0c45eb2d4d2096f4261a5b0a492106dd099",
+      "headers": {
+        "content-type": "text/css",
+        "content-length": "41833",
+        "cf-cache-status": "HIT",
+        "cache-control": "public, max-age=0, must-revalidate, public, max-age=31536000, immutable",
+        "etag": "\"e959cbb1be2824e01339f57a324f5622\"",
+        "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=()",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "x-content-type-options": "nosniff",
+        "server": "envoy",
+        "cf-ray": "a6828d822db74848-ORD"
+      },
+      "matchesPreparedAsset": true
+    },
+    {
+      "path": "/assets/index-DE8J2jpc.js",
+      "status": 200,
+      "url": "https://opsdeck.flyfish.group/assets/index-DE8J2jpc.js",
+      "size": 311290,
+      "sha256": "c42bb08c1a406829be702bb1d979ddffb7d14913018fa1efbc49c964bdfa65f5",
+      "headers": {
+        "content-type": "application/javascript",
+        "content-length": "311290",
+        "cf-cache-status": "HIT",
+        "cache-control": "public, max-age=0, must-revalidate, public, max-age=31536000, immutable",
+        "etag": "\"2362070ab56bc1becd5facd385dcc92e\"",
+        "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=()",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "x-content-type-options": "nosniff",
+        "server": "envoy",
+        "cf-ray": "a6828d9c0dfc4848-ORD"
+      },
+      "matchesPreparedAsset": true
+    },
+    {
+      "path": "/releases/fallback.json",
+      "status": 200,
+      "url": "https://opsdeck.flyfish.group/releases/fallback.json",
+      "size": 42201,
+      "sha256": "066e5eecf4193532c412c80e854628c2a1a83313d95969951046280e6d6d42f1",
+      "headers": {
+        "content-type": "application/json",
+        "content-length": "42201",
+        "cf-cache-status": "HIT",
+        "cache-control": "public, max-age=0, must-revalidate, public, max-age=60, must-revalidate",
+        "etag": "\"8585cd2d97e37c88655324b06b3fe589\"",
+        "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=()",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "x-content-type-options": "nosniff",
+        "server": "envoy",
+        "cf-ray": "a6828d9c0dfa4848-ORD"
+      },
+      "matchesPreparedAsset": true
+    },
+    {
+      "path": "/product/workspace.png",
+      "status": 200,
+      "url": "https://opsdeck.flyfish.group/product/workspace.png",
+      "size": 272799,
+      "sha256": "2e7721efa56acbf11be7f14c9510a9bc454125b2f18ca8710191b3fecc8f0d91",
+      "headers": {
+        "content-type": "image/png",
+        "content-length": "272799",
+        "cf-cache-status": "HIT",
+        "cache-control": "public, max-age=0, must-revalidate, public, max-age=86400",
+        "etag": "\"219174e7f8aff45b6918d1c1ca7a0a2d\"",
+        "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=()",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "x-content-type-options": "nosniff",
+        "server": "envoy",
+        "cf-ray": "a6828d9c1afb8114-ORD"
+      },
+      "matchesPreparedAsset": true
+    },
+    {
+      "path": "/brand/opsdeck-512.png",
+      "status": 200,
+      "url": "https://opsdeck.flyfish.group/brand/opsdeck-512.png",
+      "size": 13391,
+      "sha256": "4766a9f4ab8e32416a6f3973159772e65f77c93b1ea2bc820d6fca6ef63e07e1",
+      "headers": {
+        "content-type": "image/png",
+        "content-length": "13391",
+        "cf-cache-status": "HIT",
+        "cache-control": "public, max-age=0, must-revalidate, public, max-age=86400",
+        "etag": "\"59184dbced04a8686bd3d62259b8110f\"",
+        "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=()",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "x-content-type-options": "nosniff",
+        "server": "envoy",
+        "cf-ray": "a6828db6fb0a4848-ORD"
+      },
+      "matchesPreparedAsset": true
+    },
+    {
+      "path": "/brand/opsdeck.png",
+      "status": 200,
+      "url": "https://opsdeck.flyfish.group/brand/opsdeck.png",
+      "size": 3994,
+      "sha256": "f7c3213664db744edb4795e5a177a9917b6a73d6bd13a12f19bcd46845354e7e",
+      "headers": {
+        "content-type": "image/png",
+        "content-length": "3994",
+        "cf-cache-status": "HIT",
+        "cache-control": "public, max-age=0, must-revalidate, public, max-age=86400",
+        "etag": "\"01bad7fd5e1dced0434b226f39489b56\"",
+        "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'",
+        "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=()",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "x-content-type-options": "nosniff",
+        "server": "envoy",
+        "cf-ray": "a6828db6ffc78114-ORD"
+      },
+      "matchesPreparedAsset": true
+    }
+  ],
+  "githubFallbackHeadChecks": [
+    {
+      "name": "OpsDeck_0.11.0_windows_x64_setup.exe",
+      "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.0-preview.6/OpsDeck_0.11.0_windows_x64_setup.exe",
+      "status": 200,
+      "contentLength": 4547823,
+      "contentType": "application/octet-stream",
+      "contentDisposition": "attachment; filename=OpsDeck_0.11.0_windows_x64_setup.exe",
+      "catalogSizeMatched": true
+    },
+    {
+      "name": "OpsDeck_0.11.0_windows_x64_standalone.exe",
+      "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.0-preview.6/OpsDeck_0.11.0_windows_x64_standalone.exe",
+      "status": 200,
+      "contentLength": 17604096,
+      "contentType": "application/octet-stream",
+      "contentDisposition": "attachment; filename=OpsDeck_0.11.0_windows_x64_standalone.exe",
+      "catalogSizeMatched": true
+    }
+  ],
+  "htmlTransformations": {
+    "preparedBytes": 1812,
+    "observedLiveBytes": 3293,
+    "allApplicationMarkupOtherwiseUnchanged": true,
+    "observedAdditions": [
+      "Cloudflare inline JavaScript detection bootstrap using /cdn-cgi/challenge-platform/",
+      "Cloudflare Web Analytics beacon at static.cloudflareinsights.com"
+    ],
+    "cspPreserved": true,
+    "note": "HTML is not byte-identical due to these platform-injected scripts. Exact source identity is independently established by deployment marker and all application static assets."
+  },
+  "openDeploymentLimitations": {
+    "releaseEdgeMirrorVerified": false,
+    "apiAndDownloadResponses": [
+      {
+        "path": "/api/releases/latest?channel=preview",
+        "status": 200,
+        "url": "https://opsdeck.flyfish.group/api/releases/latest?channel=preview",
+        "size": 3293,
+        "sha256": "10ab63be2cb373ff2da796607efefc7c9df1370c53a6d6b32444e3fb0110d8df",
+        "headers": {
+          "content-type": "text/html",
+          "cf-cache-status": "HIT",
+          "cache-control": "public, max-age=0, must-revalidate",
+          "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'",
+          "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=()",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "x-content-type-options": "nosniff",
+          "server": "envoy",
+          "cf-ray": "a6828d6729638114-ORD"
+        }
+      },
+      {
+        "path": "/downloads/v0.11.0-preview.6/OpsDeck_0.11.0_windows_x64_setup.exe",
+        "status": 200,
+        "url": "https://opsdeck.flyfish.group/downloads/v0.11.0-preview.6/OpsDeck_0.11.0_windows_x64_setup.exe",
+        "size": 3293,
+        "sha256": "c228b3c7d70114ff639767cae4b75705a6f689ab291186d95a7b922d4a99c113",
+        "headers": {
+          "content-type": "text/html",
+          "cf-cache-status": "HIT",
+          "cache-control": "public, max-age=0, must-revalidate",
+          "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'",
+          "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=()",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "x-content-type-options": "nosniff",
+          "server": "envoy",
+          "cf-ray": "a6828d671f974848-ORD"
+        }
+      }
+    ],
+    "explanation": "The public assets-only deployment uses direct GitHub links. API and edge download paths currently receive SPA HTML; they are not accepted as JSON by the client and are not represented as working release mirror links.",
+    "cacheControl": {
+      "observedIssue": "Matching global and specific _headers rules concatenate conflicting max-age values.",
+      "fixedSourceCommit": "1adb167bf8b975d9282fc5a375037a731a90f221",
+      "productionFixVerified": false,
+      "localRuntimeVerified": true,
+      "localTest": "website/worker/runtime-acceptance.mjs using actual Miniflare/workerd ASSETS parser",
+      "docs": "https://developers.cloudflare.com/workers/static-assets/headers/"
+    }
+  },
+  "verificationLimits": [
+    "This report records the first public static deployment at source6e00; later source changes require new live HTTP verification.",
+    "Cloudflare cache HIT on static website files does not establish release-package edge acceleration.",
+    "GitHub fallback HEAD checks confirm availability and sizes; full public package integrity is separately recorded in the release verification report."
+  ],
+  "completeSourceReadback": {
+    "schemaVersion": 1,
+    "sourceCommit": "6e00a0f6403a0c56d08bf13b9ac72ce563b6f015",
+    "fallbackTag": "v0.11.0-preview.6",
+    "testedAt": "2026-12-11T07:37:16.152939+00:00",
+    "requestedOrigin": "https://opsdeck.flyfish.group",
+    "publicReadbacks": [
+      {
+        "url": "https://opsdeck.flyfish.group/__deployment.json",
+        "status": 200,
+        "contentType": "application/json",
+        "cacheControl": "public, max-age=0, must-revalidate",
+        "contentSecurityPolicy": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'",
+        "cfRay": "a682d2e02a2110b2-ORD"
+      },
+      {
+        "url": "https://opsdeck.flyfish.group/releases/fallback.json",
+        "status": 200,
+        "contentType": "application/json",
+        "cacheControl": "public, max-age=0, must-revalidate, public, max-age=60, must-revalidate",
+        "contentSecurityPolicy": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'",
+        "cfRay": "a682d30029db10b2-ORD"
+      },
+      {
+        "url": "https://opsdeck.flyfish.group/",
+        "status": 200,
+        "contentType": "text/html",
+        "cacheControl": "public, max-age=0, must-revalidate",
+        "contentSecurityPolicy": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'",
+        "cfRay": "a682d321d8f510b2-ORD"
+      }
+    ],
+    "expectedHtmlSha256": "43ece6dbd29d775d4dd7f189493e31a92dd733d8cb4214b5fc5b7f5cca0d5e4a",
+    "verification": {
+      "httpsSourceCommitVerified": true,
+      "fallbackSha256Verified": true,
+      "htmlBytesVerified": true,
+      "htmlVerificationRepresentation": "xmlhttprequest",
+      "releaseCacheHitVerified": false
+    },
+    "result": "passed",
+    "verifier": "website/scripts/deploy-cloudflare.py::verify_live",
+    "verifierFileSha256": "564c08dfc098f37d975c21f3a6f34ba5ad98f50e17f48098db3b2ab0d5529153",
+    "requestUserAgent": "OpsDeck-deployment-verification/1.0 (+https://github.com/flyfish-dev/opsdeck)",
+    "navigationHtmlSeparatelyReviewed": true,
+    "cloudflareSecurityConfigurationChanged": false
+  }
+}

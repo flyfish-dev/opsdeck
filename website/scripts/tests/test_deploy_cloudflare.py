@@ -313,20 +313,52 @@ class DeploymentTests(unittest.TestCase):
         class Opener:
             html = None
             redirect = False
+            html_status = 200
+            html_type = "text/html"
+            def __init__(self):
+                self.request_headers = []
             def open(self, request, timeout):
                 url = request if isinstance(request, str) else request.full_url
+                self.request_headers.append(dict(request.header_items()) if not isinstance(request, str) else {})
                 path = urllib.parse.urlsplit(url).path
                 file = fixture.output / "client" / ("index.html" if path == "/" else path.lstrip("/"))
                 data = self.html if path == "/" and self.html is not None else file.read_bytes()
+                if path == "/":
+                    self.html_headers = dict(request.header_items()) if not isinstance(request, str) else {}
+                    if self.html_headers.get("X-requested-with") != "XMLHttpRequest":
+                        data += b"<script>platform navigation injection</script>"
                 final = "https://other.invalid/" if path == "/" and self.redirect else url
-                return Response(data, final, content_type="text/html" if path == "/" else "application/json")
+                return Response(data, final, content_type=self.html_type if path == "/" else "application/json",
+                                status=self.html_status if path == "/" else 200)
         opener = Opener()
-        self.assertTrue(deploy.verify_live(self.output, plan, opener=opener)["htmlBytesVerified"])
+        result = deploy.verify_live(self.output, plan, opener=opener)
+        self.assertTrue(result["htmlBytesVerified"])
+        self.assertEqual(result["htmlVerificationRepresentation"], "xmlhttprequest")
+        self.assertEqual(opener.html_headers["Accept-encoding"], "identity")
+        self.assertEqual(opener.html_headers["Accept"], "text/html,application/json;q=0.9")
+        self.assertEqual(len(opener.request_headers), 3)
+        self.assertTrue(all(headers.get("User-agent") == "OpsDeck-deployment-verification/1.0 (+https://github.com/flyfish-dev/opsdeck)"
+                            for headers in opener.request_headers))
         opener.html = b"old website"
+        with self.assertRaisesRegex(deploy.DeployError, "HTML differs"):
+            deploy.verify_live(self.output, plan, opener=opener)
+        # The original-asset response must still match every byte. Do not
+        # silently strip a script merely because it resembles Cloudflare.
+        opener.html = (self.output / "client/index.html").read_bytes() + b"<script>platform injection</script>"
         with self.assertRaisesRegex(deploy.DeployError, "HTML differs"):
             deploy.verify_live(self.output, plan, opener=opener)
         opener.html = None; opener.redirect = True
         with self.assertRaisesRegex(deploy.DeployError, "own HTML"):
+            deploy.verify_live(self.output, plan, opener=opener)
+        opener.redirect = False
+        for status, content_type in [(201, "text/html"), (200, "application/json")]:
+            with self.subTest(status=status, content_type=content_type):
+                opener.html_status, opener.html_type = status, content_type
+                with self.assertRaisesRegex(deploy.DeployError, "own HTML"):
+                    deploy.verify_live(self.output, plan, opener=opener)
+        opener.html_status, opener.html_type = 200, "text/html"
+        (self.output / "client/releases/fallback.json").write_bytes(b'{"modified": true}')
+        with self.assertRaisesRegex(deploy.DeployError, "fallback catalog"):
             deploy.verify_live(self.output, plan, opener=opener)
 
 

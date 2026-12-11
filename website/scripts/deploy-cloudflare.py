@@ -356,11 +356,15 @@ def bind_domain(api, ownership):
 def verify_live(directory, plan, *, opener=None, wait=time.sleep):
     opener = opener or urllib.request.build_opener()
     expected = (directory / "client/__deployment.json").read_bytes()
+    public_headers = {
+        "Accept-Encoding": "identity",
+        "User-Agent": "OpsDeck-deployment-verification/1.0 (+https://github.com/flyfish-dev/opsdeck)",
+    }
     for attempt in range(6):
         if attempt:
             wait(10)
         try:
-            request = urllib.request.Request(f"https://{HOSTNAME}/__deployment.json", headers={"Accept-Encoding": "identity", "Cache-Control": "no-cache"})
+            request = urllib.request.Request(f"https://{HOSTNAME}/__deployment.json", headers={**public_headers, "Cache-Control": "no-cache"})
             with opener.open(request, timeout=20) as response:
                 data = response.read(len(expected) + 1)
                 final_url = response.geturl()
@@ -370,18 +374,27 @@ def verify_live(directory, plan, *, opener=None, wait=time.sleep):
             continue
     else:
         raise DeployError("Cloudflare accepted the deployment, but HTTPS/DNS/certificate propagation or source-SHA read-back is not yet verified.")
-    request = urllib.request.Request(f"https://{HOSTNAME}/releases/fallback.json", headers={"Accept-Encoding": "identity"})
+    request = urllib.request.Request(f"https://{HOSTNAME}/releases/fallback.json", headers=public_headers)
     with opener.open(request, timeout=30) as response:
         data = response.read(4 * 1024 * 1024 + 1)
         require(response.geturl() == f"https://{HOSTNAME}/releases/fallback.json", "Public fallback unexpectedly redirected.")
     require(hashlib.sha256(data).hexdigest() == plan["fallbackSha256"], "Public fallback catalog does not match the verified build artifact.")
-    with opener.open(f"https://{HOSTNAME}/", timeout=30) as response:
+    # Request the original asset representation. Cloudflare can append its own
+    # detection/analytics scripts to navigation HTML; XHR returns the retained
+    # static bytes without relaxing source identity or the exact-byte check.
+    request = urllib.request.Request(f"https://{HOSTNAME}/", headers={
+        **public_headers,
+        "Accept": "text/html,application/json;q=0.9",
+        "X-Requested-With": "XMLHttpRequest",
+    })
+    with opener.open(request, timeout=30) as response:
         require(response.geturl() == f"https://{HOSTNAME}/" and response.status == 200
                 and "text/html" in response.headers.get("Content-Type", ""), "The public website did not serve its own HTML entrypoint.")
         expected_html = (directory / "client/index.html").read_bytes()
         require(response.read(len(expected_html) + 1) == expected_html, "Public HTML differs from the retained website build.")
     return {"httpsSourceCommitVerified": True, "fallbackSha256Verified": True,
-            "htmlBytesVerified": True, "releaseCacheHitVerified": False}
+            "htmlBytesVerified": True, "htmlVerificationRepresentation": "xmlhttprequest",
+            "releaseCacheHitVerified": False}
 
 
 def deploy_artifact(directory, environment, *, api_factory=Cloudflare, runner=command, live=verify_live):

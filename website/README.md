@@ -120,8 +120,15 @@ Wrangler 4.172.1 在该路径下会打开域名/DNS 覆盖选项。本脚本先�
 桶存在时保持其设置；如果已开放 `r2.dev` 或公开自定义域名，会停止而不是改变该桶。
 
 成功后读取生产 HTTPS 的 `__deployment.json`、备用目录和首页，逐项核对源码 SHA、
-目录 SHA-256 和 HTML 字节，保存 `DEPLOYMENT_RESULT.json`。DNS/证书尚未传播或返回旧
-页面时不会标记成功。该结果不会把网站部署成功冒充为下载镜像或缓存命中成功。
+目录 SHA-256 和 HTML 字节，保存 `DEPLOYMENT_RESULT.json`。首页使用明确的
+`X-Requested-With: XMLHttpRequest` 和 `Accept-Encoding: identity` 请求原始资源表示，
+与保留的 `index.html` 逐字节比较；结果记录 `htmlVerificationRepresentation`。
+Cloudflare 对普通页面导航可能附加检测或统计脚本，导航显示和交互仍须通过浏览器验收。
+这不会移除响应中的脚本、接受改写后的字节或放宽 CSP；原始表示不同、跳转、状态或内容
+类型错误都会失败。公开读回的 User-Agent 明确标识 `OpsDeck-deployment-verification/1.0`，
+遵循 Cloudflare 对应用客户端的要求，不伪装浏览器或更改站点保护。
+DNS/证书尚未传播、访问受阻或返回旧页面时也不会标记成功。
+该结果不会把网站部署成功冒充为下载镜像或缓存命中成功。
 
 ## Actions 自动闭环
 

@@ -41,6 +41,8 @@ NSIS 引导器为 x86 不代表其安装的应用是 32 位；必须继续验证
 
 这些面板直接从当前前台和五个实际命中位置取得窗口句柄，再核对上述白名单和同一会话。不能依赖全局 `EnumWindows` 枚举现代 shell 窗口；[微软文档](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-enumwindows)明确说明 Windows 8 起它只枚举桌面应用的顶层窗口。第 12 次构建保留的失败证据也显示，面板出现在实际命中结果里，却未被该枚举匹配。
 
+第 13 次构建中这三项面板已消失，实际截图和五个命中点都归测试窗口，但隐藏的 Search 窗口仍持有前台焦点。对此只在窗口内容和标题栏命中都已归当前应用、且有超时的 `WM_NCHITTEST` 明确返回原生标题栏 `HTCAPTION` 时，通过 [SendInput](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-sendinput) 在该位置发送一次普通鼠标激活，并恢复光标位置；不点击业务按钮、不修改系统焦点锁设置。随后必须重新核对真实前台 PID 和五点命中，不能凭发送输入成功判为通过。成功证据的 `titleBarActivationClick` 会注明是否使用过该激活步骤。
+
 每个测试进程在结束时记录 `taskkill` 结果，并等待应用确实退出；强制终止后仍超时会失败。只对 Windows 临时目录删除的 `PermissionError` 重试，最多 10 秒，持续占用仍会让发布失败。相关回归测试包含短暂锁、持续锁、非 Windows 权限错误、其他 IO 错误及无法终止的进程，不使用忽略清理错误的选项。
 
 ## 客户应如何选择和核对

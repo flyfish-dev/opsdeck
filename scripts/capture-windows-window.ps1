@@ -15,6 +15,8 @@ public static class OpsDeckWindowEvidence {
   [StructLayout(LayoutKind.Sequential)] public struct Rect { public int Left, Top, Right, Bottom; }
   [StructLayout(LayoutKind.Sequential)] public struct Point { public int X, Y; public Point(int x, int y) { X=x; Y=y; } }
   [StructLayout(LayoutKind.Sequential)] public struct MonitorInfo { public int Size; public Rect Bounds, Work; public int Flags; }
+  [StructLayout(LayoutKind.Sequential)] public struct MouseInput { public int X, Y; public uint Data, Flags, Time; public UIntPtr Extra; }
+  [StructLayout(LayoutKind.Sequential)] public struct Input { public uint Type; public MouseInput Mouse; }
   [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr window, out Rect rect);
   [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr window);
   [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr window);
@@ -30,6 +32,11 @@ public static class OpsDeckWindowEvidence {
   [DllImport("user32.dll")] public static extern IntPtr SetThreadDpiAwarenessContext(IntPtr context);
   [DllImport("user32.dll")] public static extern IntPtr WindowFromPoint(Point point);
   [DllImport("user32.dll")] public static extern IntPtr GetAncestor(IntPtr window, uint flags);
+  [DllImport("user32.dll")] public static extern int GetSystemMetrics(int metric);
+  [DllImport("user32.dll", SetLastError=true)] public static extern bool GetCursorPos(out Point point);
+  [DllImport("user32.dll", SetLastError=true)] public static extern bool SetCursorPos(int x, int y);
+  [DllImport("user32.dll", SetLastError=true)] public static extern uint SendInput(uint count, Input[] inputs, int size);
+  [DllImport("user32.dll", CharSet=CharSet.Unicode, SetLastError=true)] public static extern IntPtr SendMessageTimeout(IntPtr window, uint message, IntPtr wParam, IntPtr lParam, uint flags, uint timeout, out UIntPtr result);
   [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern int GetClassName(IntPtr window, StringBuilder text, int count);
   [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern int GetWindowText(IntPtr window, StringBuilder text, int count);
 
@@ -83,6 +90,38 @@ public static class OpsDeckWindowEvidence {
     try { BringWindowToTop(window); SetForegroundWindow(window); }
     finally { if (attached) AttachThreadInput(current, foreground, false); }
     return GetForegroundWindow()==window;
+  }
+  public static bool ActivateByVerifiedCaptionClick(IntPtr window, Rect rect) {
+    // A hidden shell Search window can retain foreground ownership even after
+    // all app content is exposed. Use one ordinary user-style activation, only
+    // at a verified point on this app's blank caption, never a business control.
+    foreach(Point point in ContentPoints(rect)) if(GetAncestor(WindowFromPoint(point),2)!=window) return false;
+    var caption=new Point(rect.Left+120,rect.Top+16);
+    if(GetAncestor(WindowFromPoint(caption),2)!=window) return false;
+    UIntPtr hit;
+    IntPtr coordinates=new IntPtr(unchecked((caption.Y<<16) | (caption.X&0xFFFF)));
+    // WM_NCHITTEST must explicitly report HTCAPTION, not a client control.
+    if(SendMessageTimeout(window,0x0084,IntPtr.Zero,coordinates,0x0003,250,out hit)==IntPtr.Zero || hit.ToUInt64()!=2) return false;
+    Point previous;
+    if(!GetCursorPos(out previous)) throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
+    int left=GetSystemMetrics(76), top=GetSystemMetrics(77), width=GetSystemMetrics(78), height=GetSystemMetrics(79);
+    if(width<1 || height<1) throw new Exception("Cannot read virtual screen dimensions for caption activation.");
+    int x=(int)(((long)(caption.X-left)*2+1)*65536/(2*width));
+    int y=(int)(((long)(caption.Y-top)*2+1)*65536/(2*height));
+    var down=new Input { Type=0, Mouse=new MouseInput { X=x, Y=y, Flags=0xC003 } };
+    var up=new Input { Type=0, Mouse=new MouseInput { X=x, Y=y, Flags=0xC005 } };
+    int size=Marshal.SizeOf(typeof(Input));
+    if(size!=(IntPtr.Size==8 ? 40 : 28)) throw new Exception("Unexpected native INPUT layout.");
+    uint sent=0;
+    try {
+      sent=SendInput(2,new Input[]{down,up},size);
+      if(sent!=2) throw new Exception("Verified caption activation did not deliver both input events: "+sent+", Win32 error "+Marshal.GetLastWin32Error()+".");
+      System.Threading.Thread.Sleep(250);
+    } finally {
+      if(sent==1) SendInput(1,new Input[]{up},size); // Never leave a button held after partial delivery.
+      if(!SetCursorPos(previous.X,previous.Y)) throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
+    }
+    return true;
   }
   static Point[] ContentPoints(Rect rect) {
     return new Point[]{new Point(rect.Left+24,rect.Top+48), new Point(rect.Right-24,rect.Top+48),
@@ -169,6 +208,7 @@ try {
   $work = [OpsDeckWindowEvidence]::FitInsideWorkArea($window)
   $rect = [OpsDeckWindowEvidence+Rect]::new()
   $unobscured = $false
+  $activationClickUsed = $false
   for ($attempt = 0; $attempt -lt 10; $attempt++) {
     if (![OpsDeckWindowEvidence]::GetWindowRect($window, [ref]$rect)) { throw 'Cannot read application bounds.' }
     [OpsDeckWindowEvidence]::DismissObservedShellPanels($rect) | Write-Output
@@ -176,6 +216,15 @@ try {
     Start-Sleep -Milliseconds 300
     if (![OpsDeckWindowEvidence]::GetWindowRect($window, [ref]$rect)) { throw 'Cannot read application bounds.' }
     $unobscured = [OpsDeckWindowEvidence]::Unobscured($window, $ProcessId, $rect)
+    if (!$unobscured -and !$activationClickUsed) {
+      $activationClickUsed = [OpsDeckWindowEvidence]::ActivateByVerifiedCaptionClick($window, $rect)
+      if ($activationClickUsed) {
+        Write-Output 'Activated the verified application caption with one input click; rechecking real foreground ownership.'
+        [OpsDeckWindowEvidence]::Focus($window) | Out-Null
+        Start-Sleep -Milliseconds 300
+        $unobscured = [OpsDeckWindowEvidence]::Unobscured($window, $ProcessId, $rect)
+      }
+    }
     if ($unobscured) { break }
   }
   if (!$unobscured) {
@@ -199,7 +248,7 @@ try {
   } finally { $graphics.Dispose(); $bitmap.Dispose() }
   @{
     processId=$ProcessId; foregroundProcessId=$ProcessId; foregroundVerified=$true; fiveContentHitTestsPassed=$true;
-    width=$width; height=$height; windowInsideWorkArea=$true
+    width=$width; height=$height; windowInsideWorkArea=$true; titleBarActivationClick=$activationClickUsed
   } | ConvertTo-Json | Set-Content -Encoding utf8 ([IO.Path]::ChangeExtension($OutputPath, '.window.json'))
   Write-Output "Saved unobscured current-process window evidence: $([IO.Path]::GetFileName($OutputPath))"
 } finally {

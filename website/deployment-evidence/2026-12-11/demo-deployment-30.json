@@ -1,0 +1,18 @@
+{
+  "accountId": "0602f2b38062606e1a22971acaccd4ee",
+  "artifactPlanSha256": "966d1d79c4dbb81e2ce142bb356e3295cec8ba9ac63d55607391f74d08db4c6b",
+  "bucketCreated": false,
+  "fallbackSha256Verified": true,
+  "fallbackTag": "v0.11.1-preview.16",
+  "htmlBytesVerified": true,
+  "htmlVerificationRepresentation": "xmlhttprequest",
+  "httpsSourceCommitVerified": true,
+  "publicDemoHtmlBytesVerified": true,
+  "publicDemoNetworkBlockedByCsp": true,
+  "releaseCacheHitVerified": false,
+  "schemaVersion": 1,
+  "sourceCommit": "a5ae1948ca345fc79b4fac301624daad9a5fd5b2",
+  "success": true,
+  "url": "https://opsdeck.flyfish.group",
+  "worker": "opsdeck-web"
+}

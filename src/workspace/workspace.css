@@ -11,6 +11,8 @@ body:has(.workspace-root) { min-width: 0; background: #f7f8fa; }
 .workspace-root input:focus,.workspace-root select:focus,.workspace-root textarea:focus { border-color:var(--ws-green); box-shadow:0 0 0 3px #176b5710; }
 .workspace-root input[type=checkbox] { width:15px; height:15px; min-height:0; margin:0; accent-color:var(--ws-green); border-radius:3px; }
 .workspace-root input[type=month],.workspace-root input[type=date] { font-variant-numeric:tabular-nums; }
+/* Native month names can be longer than a numeric date in other locales. */
+.ws-head-actions input[type=month] { min-width:180px; }
 .workspace-root textarea { min-height:88px; resize:vertical; line-height:1.65; }
 .workspace-root h1,.workspace-root h2,.workspace-root h3,.workspace-root p { margin:0; }
 .workspace-root h1 { font-size:24px; line-height:1.3; font-weight:650; letter-spacing:-.5px; }

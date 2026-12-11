@@ -12,6 +12,7 @@
 npm ci
 npm ci --prefix website
 npm run build:website-demo
+python3 website/scripts/build-user-guide.py --website
 npm run build --prefix website
 npm test --prefix website
 python3 -m unittest discover -s website/scripts/tests -v
@@ -25,6 +26,8 @@ python3 website/scripts/sync-release.py \
   --prepare-only --channel preview \
   --assets-dir /absolute/path/release-input \
   --catalog-output website/public/releases/fallback.json
+npm run build:website-demo
+python3 website/scripts/build-user-guide.py --website
 npm run build --prefix website
 npm test --prefix website
 ```
@@ -41,6 +44,19 @@ npm test --prefix website
 应用的动态布局允许内联样式，仍保留同源脚本、禁用对象嵌入及表单提交等约束。
 主站的 CSP 不变。进入演示使用常规链接加载独立应用，不交给官网的 SPA 路由。
 实际演示 HTML 字节与 CSP 会在生产部署后读回核验。
+
+## 图文操作手册
+
+`https://opsdeck.flyfish.group/manual/` 从 `docs/USER_GUIDE.md`、
+`docs/USER_GUIDE_SCREENSHOT_PLAN.json` 和 `docs/user-guide/screenshots/` 构建。
+工作流在官网 build 之前运行 `python3 website/scripts/build-user-guide.py --website`。
+生成器会拒绝截图占位符、缺失图片和未覆盖的必需截图，再输出 HTML、独立 CSS、
+原始截图和带 SHA-256 的清单。生成的 `website/public/manual/` 不重复提交到 Git。
+
+手册入口使用常规链接加载，样式不依赖内联 CSS，继续使用主站严格 CSP。
+部署前核对整个手册文件集合、图片引用与清单；部署后逐项读取公开 HTML、CSS、
+清单和全部截图，核对精确字节、内容类型与主站 CSP。手册正文或截图更新会单独触发
+官网部署，不需要修改应用源码或重新生成安装包。
 
 完整测试包含构建产物检查，因此干净检出时必须先构建；正式发布会对 prepare 后的
 实际版本目录及新生成的网页再次验收。

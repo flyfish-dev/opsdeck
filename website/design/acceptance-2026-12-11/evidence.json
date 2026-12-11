@@ -1,0 +1,52 @@
+{
+  "captured_at": "2026-12-11",
+  "source": "../reference.png",
+  "source_pixels": [
+    1487,
+    1058
+  ],
+  "implementation_pixels": [
+    1348,
+    926
+  ],
+  "source_scale": 0.9065232010759919,
+  "normalized_source_pixels": [
+    1348,
+    959
+  ],
+  "crop": "none",
+  "screenshots": {
+    "01-home-live.jpg": {
+      "sha256": "739d5cb245fb35a63dd02210df099cdb5babc7a8aa7b187fe846e55cc93f4bec",
+      "pixels": [
+        1348,
+        926
+      ]
+    },
+    "02-download-live.jpg": {
+      "sha256": "0444570644c5a368a459719b12db98e6b07d323c720e4ea29a3306e00e2e4e55",
+      "pixels": [
+        1348,
+        926
+      ]
+    },
+    "03-guide-live.jpg": {
+      "sha256": "509c455ff4006494152f362c16a6f2332a7a9b55a8c0c903420901f97d632e56",
+      "pixels": [
+        1348,
+        926
+      ]
+    }
+  },
+  "browser_dom": {
+    "innerWidth": 1363,
+    "innerHeight": 936,
+    "devicePixelRatio": 1,
+    "documentElement_scrollWidth": 1348,
+    "source": "root read-only live guide DOM observation; content capture pixels differ"
+  },
+  "live_source_commit": "6e00a0f6403a0c56d08bf13b9ac72ce563b6f015",
+  "release_catalog": "v0.11.0-preview.6",
+  "delivery_source": "GitHub fallback; R2 edge mirror pending at capture",
+  "interaction_observations_source": "Root current live-browser audit; specific observations listed in ../../design-qa.md"
+}

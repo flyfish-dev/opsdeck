@@ -3,6 +3,10 @@ import { transactionDirection } from '../core/policy';
 import type { PlatformAction, Transaction, TransactionKind } from '../core/types';
 import { sha256 } from './backup';
 
+export class TransactionImportCancelled extends Error {
+  constructor() { super('已取消导入，账套未改变。'); this.name = 'TransactionImportCancelled'; }
+}
+
 export type TransactionDraft = Partial<Transaction> & Pick<Transaction, 'date'|'kind'|'amountMinor'|'counterparty'>;
 export interface ImportPreview { fileName: string; rows: TransactionDraft[]; warnings: string[]; }
 export function parseCsv(text: string): string[][] {

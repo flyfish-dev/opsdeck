@@ -1,0 +1,131 @@
+{
+  "checkedAt": "2026-12-11T09:38:22.773605+00:00",
+  "sourceCommit": "b37aa920b5c452a6c61925729bc07b801433d32c",
+  "fallbackTag": "v0.11.1-preview.16",
+  "live": {
+    "httpsSourceCommitVerified": true,
+    "fallbackSha256Verified": true,
+    "htmlBytesVerified": true,
+    "htmlVerificationRepresentation": "xmlhttprequest",
+    "releaseCacheHitVerified": false
+  },
+  "assets": [
+    {
+      "path": "/THIRD_PARTY_NOTICES.txt",
+      "size": 20224,
+      "sha256": "116a78cdc4051996f193e8da732381b3f8b8f2b51282b98a44bdccfcb9707f88",
+      "status": 200,
+      "contentType": "text/plain",
+      "cacheControl": "public, max-age=0, must-revalidate",
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'"
+    },
+    {
+      "path": "/__deployment.json",
+      "size": 412,
+      "sha256": "624766c49b1201ccc001c73dc995d2fc31c145be05c17529121cc9afe26e6a1a",
+      "status": 200,
+      "contentType": "application/json",
+      "cacheControl": "public, max-age=0, must-revalidate",
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'"
+    },
+    {
+      "path": "/assets/index-C2gOAUbH.css",
+      "size": 41851,
+      "sha256": "889f1c8a1011cf4d84e1268752298320150b42f6d54f6eef55eb3443526ac4f9",
+      "status": 200,
+      "contentType": "text/css",
+      "cacheControl": "public, max-age=31536000, immutable",
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'"
+    },
+    {
+      "path": "/assets/index-C9sW1tqm.js",
+      "size": 311323,
+      "sha256": "c2df56a8c3e3674f84dae308f90e5dcb5f0eff794a5617e875f52c48f796bae9",
+      "status": 200,
+      "contentType": "text/javascript",
+      "cacheControl": "public, max-age=31536000, immutable",
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'"
+    },
+    {
+      "path": "/brand/opsdeck-512.png",
+      "size": 13391,
+      "sha256": "4766a9f4ab8e32416a6f3973159772e65f77c93b1ea2bc820d6fca6ef63e07e1",
+      "status": 200,
+      "contentType": "image/png",
+      "cacheControl": "public, max-age=86400",
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'"
+    },
+    {
+      "path": "/brand/opsdeck.png",
+      "size": 3994,
+      "sha256": "f7c3213664db744edb4795e5a177a9917b6a73d6bd13a12f19bcd46845354e7e",
+      "status": 200,
+      "contentType": "image/png",
+      "cacheControl": "public, max-age=86400",
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'"
+    },
+    {
+      "path": "/",
+      "size": 1812,
+      "sha256": "3b2846c4fd8bb195c02edb7d725718803e4c138cf24778cdfdc15d1be4f750b9",
+      "status": 200,
+      "contentType": "text/html",
+      "cacheControl": "public, max-age=0, must-revalidate",
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'"
+    },
+    {
+      "path": "/product/workspace.png",
+      "size": 99645,
+      "sha256": "965ec84057a6e27142c612912c655e3da05b836236498f33d609d66d0597ac5f",
+      "status": 200,
+      "contentType": "image/png",
+      "cacheControl": "public, max-age=86400",
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'"
+    },
+    {
+      "path": "/releases/fallback.json",
+      "size": 39537,
+      "sha256": "f73bfb0f911b720465f9a6d9d96bba817a16a4d0b97b0bada684f2eaf5ae546c",
+      "status": 200,
+      "contentType": "application/json",
+      "cacheControl": "public, max-age=60, must-revalidate",
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'"
+    },
+    {
+      "path": "/robots.txt",
+      "size": 112,
+      "sha256": "a452d6b2c65f505d9dbb217ef37bd868d2cbbfb0a8c18de6311ef802b1314f8f",
+      "status": 200,
+      "contentType": "text/plain",
+      "cacheControl": "public, max-age=0, must-revalidate",
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'"
+    },
+    {
+      "path": "/sitemap.xml",
+      "size": 288,
+      "sha256": "62b926365378777aa66e0a6bf90917995084a1f106cd66ac728345434c5fbefb",
+      "status": 200,
+      "contentType": "application/xml",
+      "cacheControl": "public, max-age=0, must-revalidate",
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'"
+    },
+    {
+      "path": "/download?platform=windows&arch=x64",
+      "size": 1812,
+      "sha256": "3b2846c4fd8bb195c02edb7d725718803e4c138cf24778cdfdc15d1be4f750b9",
+      "status": 200,
+      "contentType": "text/html",
+      "cacheControl": "public, max-age=0, must-revalidate",
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'"
+    },
+    {
+      "path": "/guide",
+      "size": 1812,
+      "sha256": "3b2846c4fd8bb195c02edb7d725718803e4c138cf24778cdfdc15d1be4f750b9",
+      "status": 200,
+      "contentType": "text/html",
+      "cacheControl": "public, max-age=0, must-revalidate",
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'"
+    }
+  ]
+}

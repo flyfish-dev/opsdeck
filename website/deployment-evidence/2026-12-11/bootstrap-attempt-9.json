@@ -1,0 +1,28 @@
+{
+  "observedDeploymentAfterFailure": {
+    "id": "065ac1cd-a381-4fb2-8de0-47c675f8a4eb",
+    "strategy": "percentage",
+    "versions": [
+      {
+        "percentage": 100,
+        "version_id": "ea20d453-b705-4884-b002-48fa0c1bf80c"
+      }
+    ]
+  },
+  "phase": "promotion-requested",
+  "planSha256": "5da575012596bbf5f8cb76fbf82ffcef03b39c2000806e51ba3fca6beaf48ed3",
+  "priorDeploymentId": "b77c6c2d-de03-438e-b8b8-cc7e596e209f",
+  "priorVersionId": "102f8923-7fc8-43b2-ba1d-04a793d53c84",
+  "schemaVersion": 1,
+  "sourceCommit": "b37aa920b5c452a6c61925729bc07b801433d32c",
+  "stagedVerification": {
+    "configurationSha256": "9ee2375629473d190a06e15f5b6e3c7cbeb7ef810cd4e4c730ba59a86e93014c",
+    "moduleSha256": {
+      "_headers": "cea6ec7d4d34feddca76cc5207b41ae062de004452ae617f6027efbfb2a2188d",
+      "entry.js": "bbaa45176b89186ac2c73efb569cc7c4db743300bb394e68f5b4c9ceb6b07a56"
+    },
+    "versionId": "ea20d453-b705-4884-b002-48fa0c1bf80c"
+  },
+  "stagedVersionId": "ea20d453-b705-4884-b002-48fa0c1bf80c",
+  "success": false
+}

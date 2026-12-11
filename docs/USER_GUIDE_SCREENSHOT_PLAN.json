@@ -1,0 +1,801 @@
+{
+  "schema": "opsdeck.user-guide.screenshot-plan.v1",
+  "updated": "2026-12-11",
+  "manual": "docs/USER_GUIDE.md",
+  "status": "captured_all_30_pending_final_release_recaptures",
+  "image_directory": "docs/user-guide/screenshots",
+  "markdown_image_prefix": "user-guide/screenshots/",
+  "capture": {
+    "tool": "CUA actual browser screenshot",
+    "format": "JPEG",
+    "viewport": {
+      "width": 1363,
+      "height": 936
+    },
+    "environment": "isolated public demo at /demo/; website screenshot on actual deployed main site",
+    "rule": "仅从实际运行界面截图；不制作或拼接假界面。截图使用虚构演示账套，禁止客户邮件原图、真实身份、真实支付与税务材料。",
+    "website_viewport": {
+      "width": 1348,
+      "height": 926
+    },
+    "dimensions_rule": "Per-image width and height record the actual captured pixels; website screenshot differs from application screenshots."
+  },
+  "api_rule": "公共演示不可连接网关。API只能截图实际不可用、演示限制与接入条件，不伪造申报成功、实缴、生产联调、完税PDF。",
+  "notes": [
+    "优先使用同一示例账套、期间和一致的4,000元销售链。示例金额3,960.40+39.60=4,000，仅用于讲解，不代表推荐税率。",
+    "编辑器中以 <!-- SCREENSHOT: UGxx --> 标记插入点。采集后用对应相对路径图片与准确图注替换标记。",
+    "UG15/UG16/UG17需最终新功能可运行后拍摄；不以静态设计稿代替。",
+    "全文发布前核对实际版本号、下载可用性、新按钮、真实截图及验证结果。",
+    "共30张独立截图，通过复用UG18、UG11、UG25、UG02、UG33覆盖所有20章；不单独截图不存在的API成功/完税状态或破坏数据制造恢复页。"
+  ],
+  "screenshots": [
+    {
+      "id": "UG02",
+      "file": "02-profit-report.jpg",
+      "path": "docs/user-guide/screenshots/02-profit-report.jpg",
+      "markdown_path": "user-guide/screenshots/02-profit-report.jpg",
+      "chapter": 1,
+      "caption": "利润表：收入只确认一次",
+      "page": "reports",
+      "steps": "选择与UG18同一演示月份的利润表，展示实际示例收入、费用、利润和仅已过账提示；手册开头4,000元为独立文字例子，图注注明截图使用内置演示账套。",
+      "assertion": "与UG01同一账套、同一期间，收入和资金口径说明一致。",
+      "required": true,
+      "status": "captured_and_visually_checked",
+      "chapters": [
+        1,
+        17
+      ],
+      "actual_caption": "2026年12月利润表：补关联更正已过账，营业收入与利润均为3,960.40元，成本为0；未过账的10元练习凭证不计入报表。",
+      "sha256": "d0aab0196fa0bcd1408667e7a1c6b386af8d7b6fba82f44c46e5228cd234a84c",
+      "width": 1363,
+      "height": 936,
+      "recapture": "pending_final_release"
+    },
+    {
+      "id": "UG03",
+      "file": "03-download-page.jpg",
+      "path": "docs/user-guide/screenshots/03-download-page.jpg",
+      "markdown_path": "user-guide/screenshots/03-download-page.jpg",
+      "chapter": 2,
+      "caption": "官网：按系统和架构下载",
+      "page": "website",
+      "steps": "打开主站下载区域或下载页，展示真实版本、系统/架构选择、安装包入口和预发布说明。",
+      "assertion": "必须是实际上线页面；不伪造发布成功或安装结果。",
+      "required": true,
+      "status": "captured_and_visually_checked",
+      "chapters": [
+        2
+      ],
+      "actual_caption": "官网下载页：按操作系统和处理器架构选择安装包，并核对签名、公证与预发布说明。截图为当时已发布版本，实际下载以页面实时版本为准。",
+      "sha256": "0b6b6f1033263c4fa9448cd1716bbd610beabee5669c09c715ec0d05f5569beb",
+      "width": 1348,
+      "height": 926,
+      "recapture": "pending_final_release"
+    },
+    {
+      "id": "UG04",
+      "file": "04-profile-settings.jpg",
+      "path": "docs/user-guide/screenshots/04-profile-settings.jpg",
+      "markdown_path": "user-guide/screenshots/04-profile-settings.jpg",
+      "chapter": 3,
+      "caption": "主体与税务设置",
+      "page": "settings",
+      "steps": "进入主体与税务，使用虚构主体资料，展示主体名称、税号、开始记账月份和征收方式。",
+      "assertion": "不要出现真实客户或用户税号、银行账户。",
+      "required": true,
+      "status": "captured_and_visually_checked",
+      "chapters": [
+        3
+      ],
+      "actual_caption": "导入虚构练习账套后的主体与税务设置。税号、银行和登记信息均为演示资料，确认勾选不代表真实税务核验。",
+      "sha256": "9489303a4394736e8bb2550a4d2172a18a8eb9ac69dc4aca08a7b75e12e0e481",
+      "width": 1363,
+      "height": 936
+    },
+    {
+      "id": "UG05",
+      "file": "05-demo-workspace.jpg",
+      "path": "docs/user-guide/screenshots/05-demo-workspace.jpg",
+      "markdown_path": "user-guide/screenshots/05-demo-workspace.jpg",
+      "chapter": 3,
+      "caption": "独立演示账套",
+      "page": "settings",
+      "steps": "官网/demo/打开账套设置→备份与恢复，展示在线演示虚构资料、下载桌面版与隔离说明。官网不出现返回真实账套按钮，手册另外解释客户端内演示切换。",
+      "assertion": "演示隔离说明与实际公共演示行为一致。",
+      "required": true,
+      "status": "captured_and_visually_checked",
+      "chapters": [
+        3
+      ],
+      "actual_caption": "导入练习备份前的默认在线演示：3份合同、3张发票、5笔流水、8张凭证；演示账套独立保存，正式记账使用桌面版。",
+      "sha256": "e32816a06c74529472cdd389f0c4b0bef7235c92d484e12d6a1ff57a910e7c63",
+      "width": 1363,
+      "height": 936
+    },
+    {
+      "id": "UG06",
+      "file": "06-dashboard.jpg",
+      "path": "docs/user-guide/screenshots/06-dashboard.jpg",
+      "markdown_path": "user-guide/screenshots/06-dashboard.jpg",
+      "chapter": 4,
+      "caption": "经营总览和功能导航",
+      "page": "dashboard",
+      "steps": "展示完整左侧菜单、总览指标、待处理事项、顶部搜索功能入口。",
+      "assertion": "窗口完整，不裁掉菜单/主要金额，演示标识可见。",
+      "required": true,
+      "status": "captured_and_visually_checked",
+      "chapters": [
+        4
+      ],
+      "actual_caption": "2026年12月更正后的经营总览：当月收入3,960.40元、成本0，银行累计61,060元；37,788元应收来自11月其他业务。",
+      "sha256": "b5a89953e65d05b5379228a01e5c71bf6c234647c6cac36125dd21c2876a7c8f",
+      "width": 1363,
+      "height": 936,
+      "recapture": "pending_final_release"
+    },
+    {
+      "id": "UG07",
+      "file": "07-contract-detail.jpg",
+      "path": "docs/user-guide/screenshots/07-contract-detail.jpg",
+      "markdown_path": "user-guide/screenshots/07-contract-detail.jpg",
+      "chapter": 5,
+      "caption": "合同详情：履约及关联回款",
+      "page": "contracts",
+      "steps": "打开虚构合同详情，展示合同金额、已回款/未回款、履约按钮和关联收付款。",
+      "assertion": "合同只是业务跟踪，不显示未发生的签约或支付。",
+      "required": true,
+      "status": "captured_and_visually_checked",
+      "chapters": [
+        5
+      ],
+      "actual_caption": "合同详情：38,000元合同已回款25,000元，关联发票含税金额38,380元；合同金额、票据金额和实际回款分别核对。",
+      "sha256": "1a74d15c0846f5cbc4cf3ec619268208b799c6495e32655b8a79b27621889446",
+      "width": 1363,
+      "height": 936
+    },
+    {
+      "id": "UG08",
+      "file": "08-sales-invoice-form.jpg",
+      "path": "docs/user-guide/screenshots/08-sales-invoice-form.jpg",
+      "markdown_path": "user-guide/screenshots/08-sales-invoice-form.jpg",
+      "chapter": 6,
+      "caption": "录入销项发票",
+      "page": "invoices",
+      "steps": "点击录入发票，打开销项表单，填入虚构单据和示例金额，展示方向、日期、号码、交易方及金额。",
+      "assertion": "字段名称与指南一致；尚未确认时画面保持草稿语境。",
+      "required": true,
+      "status": "captured_and_visually_checked",
+      "chapters": [
+        6
+      ],
+      "actual_caption": "销项发票录入示例：不含税3,960.40元、税额39.60元。画面为尚未保存的虚构表单，实际业务按原票填写。",
+      "sha256": "ea319f1d4608fee5cce5161fa6f4af393179c03fe275d2c0795357ca0c435b88",
+      "width": 1363,
+      "height": 936
+    },
+    {
+      "id": "UG10",
+      "file": "10-purchase-invoice.jpg",
+      "path": "docs/user-guide/screenshots/10-purchase-invoice.jpg",
+      "markdown_path": "user-guide/screenshots/10-purchase-invoice.jpg",
+      "chapter": 7,
+      "caption": "进项发票与采购性质",
+      "page": "invoices",
+      "steps": "录入发票切换进项，展示采购科目、供应商、金额和附件区域。",
+      "assertion": "进项方向清晰，采购科目可读。",
+      "required": true,
+      "status": "captured_and_visually_checked",
+      "chapters": [
+        7
+      ],
+      "actual_caption": "进项发票表单：选择采购取得及实际采购科目；此处用虚构的200元办公采购演示，尚未保存。",
+      "sha256": "9915a87d7c9807639cc73893ff5eac51de721ccf069fe8f2284b46ed451808eb",
+      "width": 1363,
+      "height": 936
+    },
+    {
+      "id": "UG11",
+      "file": "11-linked-transaction.jpg",
+      "path": "docs/user-guide/screenshots/11-linked-transaction.jpg",
+      "markdown_path": "user-guide/screenshots/11-linked-transaction.jpg",
+      "chapter": 8,
+      "caption": "流水分类和关联发票",
+      "page": "transactions",
+      "steps": "打开示例流水编辑或从发票带入的记一笔抽屉，展示业务类型、金额、真实示例日期和关联发票选择。",
+      "assertion": "银行编号仅虚构DEMO编号；不得出现真实账户。",
+      "required": true,
+      "status": "captured_and_visually_checked",
+      "chapters": [
+        6,
+        8
+      ],
+      "actual_caption": "从DEMO-INV-2026-1带入收款表单，预填尚未关联的13,380元。按本次实际到账修改金额；画面尚未保存，不代表又收到这笔钱。",
+      "sha256": "458c215aea76b5c8b9df30a0a9484c692f10b53f2c3eba145985eb1625563d7a",
+      "width": 1363,
+      "height": 936
+    },
+    {
+      "id": "UG12",
+      "file": "12-partial-payment.jpg",
+      "path": "docs/user-guide/screenshots/12-partial-payment.jpg",
+      "markdown_path": "user-guide/screenshots/12-partial-payment.jpg",
+      "chapter": 8,
+      "caption": "分次收付款的未保存表单",
+      "page": "invoices",
+      "steps": "同一张DEMO-INV-2026-1发票预填待关联13,380元，改为本次1,000元但不保存，准确展示分次回款录入。",
+      "assertion": "余额与保存状态对应；不能用预填金额冒充已到账。",
+      "required": true,
+      "status": "captured_and_visually_checked",
+      "chapters": [
+        8
+      ],
+      "actual_caption": "分次回款的填写示例：将同一张发票的本次金额改为1,000元，并注明实际到账用途。本图尚未保存，原13,380元待关联余额没有改变。",
+      "sha256": "ef190fd35d3d5c851384d1b57089effbb09f193b32fe424cde8b110028882cdb",
+      "width": 1363,
+      "height": 936
+    },
+    {
+      "id": "UG13",
+      "file": "13-late-invoice.jpg",
+      "path": "docs/user-guide/screenshots/13-late-invoice.jpg",
+      "markdown_path": "user-guide/screenshots/13-late-invoice.jpg",
+      "chapter": 9,
+      "caption": "已记账未开票收入的补票关联",
+      "page": "invoices",
+      "steps": "打开销项发票表单相关下半部分，展示补开已记账未开票收入字段与可选示例流水。",
+      "assertion": "必须真实存在合格示例流水；无可选记录时如实展示空状态。",
+      "required": true,
+      "status": "captured_and_visually_checked",
+      "chapters": [
+        9
+      ],
+      "actual_caption": "补票表单可选择已过账的4,000元未开票收款；选定符合条件的补票关联后不重复生成收入凭证。本图尚未保存，不与后续补关联更正重复办理。",
+      "sha256": "9d2e1af92024ba613a7df1253cd309e203ec59c22c59fff29c0d29b4c92c0ca2",
+      "width": 1363,
+      "height": 936
+    },
+    {
+      "id": "UG14",
+      "file": "14-red-invoice.jpg",
+      "path": "docs/user-guide/screenshots/14-red-invoice.jpg",
+      "markdown_path": "user-guide/screenshots/14-red-invoice.jpg",
+      "chapter": 9,
+      "caption": "红字发票关联原蓝票",
+      "page": "invoices",
+      "steps": "从示例已确认蓝票选择登记红字，展示红字对应蓝票及金额输入；标注使用虚构演示单据。",
+      "assertion": "不把本地演示红票称作税局开票。",
+      "required": true,
+      "status": "captured_and_visually_checked",
+      "chapters": [
+        9
+      ],
+      "actual_caption": "红字发票登记表单已带入原蓝票GUIDE-INVOICE-4000。本图只演示本地关联入口，未保存，也没有向税局开票。",
+      "sha256": "b5e83705074493ee8a562b10e7f0439e18d589b4e11ecfa7fabb026c1265e427",
+      "width": 1363,
+      "height": 936
+    },
+    {
+      "id": "UG15",
+      "file": "15-invoice-recycle-action.jpg",
+      "path": "docs/user-guide/screenshots/15-invoice-recycle-action.jpg",
+      "markdown_path": "user-guide/screenshots/15-invoice-recycle-action.jpg",
+      "chapter": 10,
+      "caption": "误录发票移入回收站",
+      "page": "invoices",
+      "steps": "新功能完成后，打开可删除的误录示例记录，展示删除本地记录和原因确认抽屉。",
+      "assertion": "按钮、阻断条件与最终实现核对；仅演示记录操作。",
+      "required": true,
+      "status": "captured_and_visually_checked",
+      "chapters": [
+        10
+      ],
+      "actual_caption": "误录本地票据的删除确认：填写原因后移入回收站，原字段、附件和日志仍保留；这不是税局作废操作。",
+      "sha256": "7ab5aba9eada514de9144a977f7b8537cbd7008f8ca9dbfb9ce6f39418442c54",
+      "width": 1363,
+      "height": 936
+    },
+    {
+      "id": "UG16",
+      "file": "16-invoice-recycle-restore.jpg",
+      "path": "docs/user-guide/screenshots/16-invoice-recycle-restore.jpg",
+      "markdown_path": "user-guide/screenshots/16-invoice-recycle-restore.jpg",
+      "chapter": 10,
+      "caption": "回收站记录恢复为草稿",
+      "page": "invoices",
+      "steps": "筛选回收站，打开UG15移入的示例记录，展示删除原因、原资料和恢复为草稿。",
+      "assertion": "保留历史；恢复状态不能显示已查验或已入账。",
+      "required": true,
+      "status": "captured_and_visually_checked",
+      "chapters": [
+        10
+      ],
+      "actual_caption": "回收站中的88.80元虚构误录记录：删除原因与原附件仍可见，可恢复为待核验草稿。",
+      "sha256": "2154b647a780554ab5a071d5c26c87f0e9bd8f7f06b08a2587bb9b3bf567c387",
+      "width": 1363,
+      "height": 936
+    },
+    {
+      "id": "UG17",
+      "file": "17-link-correction.jpg",
+      "path": "docs/user-guide/screenshots/17-link-correction.jpg",
+      "markdown_path": "user-guide/screenshots/17-link-correction.jpg",
+      "chapter": 10,
+      "caption": "已过账流水补关联发票",
+      "page": "transactions",
+      "steps": "使用同月开放期间的未关联已过账示例流水，打开补关联发票，展示目标发票、原因及生成更正草稿说明。",
+      "assertion": "审核前不能声称已完成更正；银行不重复增减的提示可见。",
+      "required": true,
+      "status": "captured_and_visually_checked",
+      "chapters": [
+        10
+      ],
+      "actual_caption": "已过账的4,000元收款补关联：核对目标发票、同月日期与说明后生成更正草稿，审核过账才更新关联，银行余额不变。",
+      "sha256": "3a9dba120b293d33a839a9ee74d9f0b2c8b2658e029ab2d9ad0ba0dcafde4508",
+      "width": 1363,
+      "height": 936
+    },
+    {
+      "id": "UG18",
+      "file": "18-voucher-review.jpg",
+      "path": "docs/user-guide/screenshots/18-voucher-review.jpg",
+      "markdown_path": "user-guide/screenshots/18-voucher-review.jpg",
+      "chapter": 11,
+      "caption": "凭证生成、审核与过账",
+      "page": "accounting",
+      "steps": "展示真实演示凭证列表、已过账状态、业务用途与本期营业收入；开头4,000元例子仅作文字演算，不要求截图金额刚好相同。",
+      "assertion": "列表状态是真实业务状态，必要时按正常流程创建示例。",
+      "required": true,
+      "status": "captured_and_visually_checked",
+      "chapters": [
+        1,
+        11
+      ],
+      "actual_caption": "2026年12月凭证列表：原发票、原收款与补关联更正共3张已过账凭证，营业收入为3,960.40元；10元练习凭证已撤回为草稿。",
+      "sha256": "62fdbda57c7ce8e83bcee73c051cf8fdc4f242db36c38829cdf742096562f499",
+      "width": 1363,
+      "height": 936,
+      "recapture": "pending_final_release"
+    },
+    {
+      "id": "UG19",
+      "file": "19-voucher-detail.jpg",
+      "path": "docs/user-guide/screenshots/19-voucher-detail.jpg",
+      "markdown_path": "user-guide/screenshots/19-voucher-detail.jpg",
+      "chapter": 11,
+      "caption": "凭证分录与撤回审核入口",
+      "page": "accounting",
+      "steps": "打开已审核、未过账的虚构手工凭证，展示日期、科目借贷和撤回审核入口；如展开撤回表单，说明原因至少4字。另核对已过账凭证只提供创建冲销凭证，不能直接撤回审核。",
+      "assertion": "截图中已审核状态与撤回入口一致；未过账演示分录未计入银行余额，不伪造过账结果。",
+      "required": true,
+      "status": "captured_and_visually_checked",
+      "chapters": [
+        11
+      ],
+      "actual_caption": "已审核、尚未过账的10元虚构手工凭证：填写原因后可撤回审核。此截图尚在确认表单，分录没有计入银行余额。",
+      "sha256": "3a313cccf54068990d6d546528e093e2c9c8ffa3441add967be2b6a7151fa0d4",
+      "width": 1363,
+      "height": 936
+    },
+    {
+      "id": "UG20",
+      "file": "20-trial-balance.jpg",
+      "path": "docs/user-guide/screenshots/20-trial-balance.jpg",
+      "markdown_path": "user-guide/screenshots/20-trial-balance.jpg",
+      "chapter": 12,
+      "caption": "科目余额与明细核对",
+      "page": "accounting",
+      "steps": "选择科目余额或明细账，展示银行、收入、应收应付等科目和期间。",
+      "assertion": "与示例账套已过账数据一致。",
+      "required": true,
+      "status": "captured_and_visually_checked",
+      "chapters": [
+        12
+      ],
+      "actual_caption": "2026年12月科目余额：银行由57,060元增加至61,060元；本期应收借贷各4,000元互抵，期末37,788元为11月未收款。",
+      "sha256": "c114a7ffac15a33963df0e06524e0813268cddfd5d4d33c40610fb6b6bbb47f9",
+      "width": 1363,
+      "height": 936,
+      "recapture": "pending_final_release"
+    },
+    {
+      "id": "UG21",
+      "file": "21-month-closing.jpg",
+      "path": "docs/user-guide/screenshots/21-month-closing.jpg",
+      "markdown_path": "user-guide/screenshots/21-month-closing.jpg",
+      "chapter": 12,
+      "caption": "月末检查和结账入口",
+      "page": "accounting",
+      "steps": "打开月末结账，展示实际检查项及结账锁定或阻断原因。",
+      "assertion": "存在阻断时照实显示；不为了截图忽略检查。",
+      "required": true,
+      "status": "captured_and_visually_checked",
+      "chapters": [
+        12
+      ],
+      "actual_caption": "2026年11月月末检查：9张凭证已过账、0项阻断，仍有3张发票待查验提醒；本图尚未点击结账锁定。",
+      "sha256": "aee28eccf65ca7abdd4cba8afdf8076fb14c45b3d1e4b65f01c426ad94c8dfb6",
+      "width": 1363,
+      "height": 936,
+      "recapture": "pending_final_release"
+    },
+    {
+      "id": "UG22",
+      "file": "22-tax-adjustment.jpg",
+      "path": "docs/user-guide/screenshots/22-tax-adjustment.jpg",
+      "markdown_path": "user-guide/screenshots/22-tax-adjustment.jpg",
+      "chapter": 13,
+      "caption": "税费调整提示",
+      "page": "tax",
+      "steps": "选择已结束的示例期间，展示生成税费凭证提示和实际阻断项；如未出现调整提示，捕获已生成的税费调整草稿并在说明中区分。",
+      "assertion": "只能显示实际已计算状态，税额属于虚构演示。",
+      "required": true,
+      "status": "captured_and_visually_checked",
+      "chapters": [
+        13
+      ],
+      "actual_caption": "2026年11月调整前的税务底稿提示：税费与免税调整尚需入账。后续已将6行税费调整凭证审核过账，再重新生成和复核底稿。",
+      "sha256": "069ced58ec8035c382d6339aaadbb4e76bbdde0f7e7658852abc74d9efc7018d",
+      "width": 1363,
+      "height": 936
+    },
+    {
+      "id": "UG23",
+      "file": "23-tax-workpaper.jpg",
+      "path": "docs/user-guide/screenshots/23-tax-workpaper.jpg",
+      "markdown_path": "user-guide/screenshots/23-tax-workpaper.jpg",
+      "chapter": 13,
+      "caption": "按期税务底稿与办理步骤",
+      "page": "tax",
+      "steps": "展示税费测算、数据来源、底稿状态、复核/导出入口或真实阻断项。",
+      "assertion": "明确演示底稿，不能冒充官方申报结果。",
+      "required": true,
+      "status": "captured_and_visually_checked",
+      "chapters": [
+        13
+      ],
+      "actual_caption": "2026年11月税务底稿已审核，显示测算明细、数据来源和导出入口。演示测算为3,003.63元，尚未正式申报或缴款。",
+      "sha256": "1e959d6fce13ae1507e9fc60aa5d8156c4392899e4a5a754a76d3bf022add3ab",
+      "width": 1363,
+      "height": 936
+    },
+    {
+      "id": "UG24",
+      "file": "24-manual-receipt.jpg",
+      "path": "docs/user-guide/screenshots/24-manual-receipt.jpg",
+      "markdown_path": "user-guide/screenshots/24-manual-receipt.jpg",
+      "chapter": 14,
+      "caption": "人工回执登记入口",
+      "page": "tax",
+      "steps": "打开示例底稿的查看与归档回执；若状态允许，展开登记申报回执表单但不上传伪造真实凭证。",
+      "assertion": "空表单/已有明确演示资料皆可；不宣称真实税局成功。",
+      "required": true,
+      "status": "captured_and_visually_checked",
+      "chapters": [
+        14
+      ],
+      "actual_caption": "底稿导出后可登记真实申报回执。本图官方申报编号、回执附件和缴款证明均为空，已缴金额为0；没有伪造外部办理结果。",
+      "sha256": "702836019db203a8450f7f43ab1f6c4009d0e6d307435d404bfcb4c3b45cfa51",
+      "width": 1363,
+      "height": 936
+    },
+    {
+      "id": "UG25",
+      "file": "25-api-unavailable.jpg",
+      "path": "docs/user-guide/screenshots/25-api-unavailable.jpg",
+      "markdown_path": "user-guide/screenshots/25-api-unavailable.jpg",
+      "chapter": 15,
+      "caption": "公共演示中的API能力边界",
+      "page": "tax_api",
+      "steps": "打开API报税中心，展示真实网关不可用或演示不可提交说明及接入与授权入口。",
+      "assertion": "必须是实际不可用状态，不能造成功任务、已缴或已申报。",
+      "required": true,
+      "status": "captured_and_visually_checked",
+      "chapters": [
+        15,
+        16
+      ],
+      "actual_caption": "公共演示中的API报税中心：当前没有连接可用网关，新建申报任务不可用，也没有已申报或已缴款任务。",
+      "sha256": "d1d2513dc658a495ab0d5ff1c38926f88f152155a8f2abb9dd514be26d7c9d63",
+      "width": 1363,
+      "height": 936
+    },
+    {
+      "id": "UG26",
+      "file": "26-api-setup.jpg",
+      "path": "docs/user-guide/screenshots/26-api-setup.jpg",
+      "markdown_path": "user-guide/screenshots/26-api-setup.jpg",
+      "chapter": 15,
+      "caption": "接入步骤与支持范围",
+      "page": "tax_api",
+      "steps": "打开接入与授权抽屉，展示本机同源配置/应用连接/主体检查及范围提示；不运行真实申报。",
+      "assertion": "此截图仅说明接入条件，不代表已联调或获取真实回执。",
+      "required": true,
+      "status": "captured_and_visually_checked",
+      "chapters": [
+        15
+      ],
+      "actual_caption": "接入与授权抽屉：按步骤核对本机网关、应用连接、主体与税种。画面展示接入条件，公共演示没有完成生产联调或正式申报。",
+      "sha256": "55031b0f975e93a0bb8404a6da035ddc0d1dd67a54e8fcf05addbb2c06e003cc",
+      "width": 1363,
+      "height": 936
+    },
+    {
+      "id": "UG29",
+      "file": "29-annual-report.jpg",
+      "path": "docs/user-guide/screenshots/29-annual-report.jpg",
+      "markdown_path": "user-guide/screenshots/29-annual-report.jpg",
+      "chapter": 17,
+      "caption": "工商年报资料核对",
+      "page": "reports",
+      "steps": "显示2025年无业务年报重新生成后的资料草稿，未报送；2026-06-30截止日期已过。",
+      "assertion": "不伪造官方年报报送成功；只能展示本地资料状态。",
+      "required": true,
+      "status": "captured_and_visually_checked",
+      "chapters": [
+        17
+      ],
+      "actual_caption": "2025年工商年报资料草稿：在2026年12月重新生成，无该年度业务，未报送；页面列出的2026年6月30日截止日期已过。",
+      "sha256": "94e4a5f44ed8260263f243f788221a30f36b00124f45781975a33a43f47145c6",
+      "width": 1363,
+      "height": 936
+    },
+    {
+      "id": "UG30",
+      "file": "30-documents.jpg",
+      "path": "docs/user-guide/screenshots/30-documents.jpg",
+      "markdown_path": "user-guide/screenshots/30-documents.jpg",
+      "chapter": 18,
+      "caption": "资料档案及业务关联",
+      "page": "documents",
+      "steps": "打开资料档案或某个虚构附件详情，展示文件名、大小、文件标识和业务关联。",
+      "assertion": "附件应为自建演示资料，不含客户原件或真实支付资料。",
+      "required": true,
+      "status": "captured_and_visually_checked",
+      "chapters": [
+        18
+      ],
+      "actual_caption": "资料档案中的2份自建虚构说明文件及其业务关联。它们用于演示合同、流水和纠错留痕，不是真实票据或税务回执。",
+      "sha256": "501f4385ef28b06fe172c5d1c30239a0fa95e45bfd1dc7f5b1897ca6ed1f3f32",
+      "width": 1363,
+      "height": 936
+    },
+    {
+      "id": "UG31",
+      "file": "31-import-preview.jpg",
+      "path": "docs/user-guide/screenshots/31-import-preview.jpg",
+      "markdown_path": "user-guide/screenshots/31-import-preview.jpg",
+      "chapter": 18,
+      "caption": "流水文件导入预览",
+      "page": "transactions",
+      "steps": "用指南中的虚构两行CSV，通过导入流水打开确认导入预览，展示笔数、业务分类和确认按钮。",
+      "assertion": "不要导入正式账套；系统文件上传不可用时记录限制，不能画假对话框。",
+      "required": true,
+      "status": "captured_and_visually_checked",
+      "chapters": [
+        18
+      ],
+      "actual_caption": "两行虚构CSV导入预览：1,500元经营收入、200元经营支出，日期在2026年7月。本图尚未点击确认导入，未改变账套。",
+      "sha256": "36663624a066c6ef5105aed139bb37cb1f41893a0c8a6e043d952f8da0198e04",
+      "width": 1363,
+      "height": 936
+    },
+    {
+      "id": "UG32",
+      "file": "32-backup-export.jpg",
+      "path": "docs/user-guide/screenshots/32-backup-export.jpg",
+      "markdown_path": "user-guide/screenshots/32-backup-export.jpg",
+      "chapter": 19,
+      "caption": "完整加密备份导出",
+      "page": "settings",
+      "steps": "打开备份与恢复→导出完整备份，展示口令与确认口令字段；不展示实际口令。",
+      "assertion": "说明完整备份包含附件；文件是否保存另行验证。",
+      "required": true,
+      "status": "captured_and_visually_checked",
+      "chapters": [
+        19
+      ],
+      "actual_caption": "默认演示账套的加密备份导出表单，口令以圆点隐藏。实际导出文件已成功解密并通过结构与业务校验。",
+      "sha256": "461dd8e59d7322e7ba8924705772268d58335a0c40b2c34fee7d07ab32e4f43b",
+      "width": 1363,
+      "height": 936
+    },
+    {
+      "id": "UG33",
+      "file": "33-backup-restore.jpg",
+      "path": "docs/user-guide/screenshots/33-backup-restore.jpg",
+      "markdown_path": "user-guide/screenshots/33-backup-restore.jpg",
+      "chapter": 19,
+      "caption": "完整备份校验与恢复",
+      "page": "settings",
+      "steps": "选取本次演示账套生成的备份，打开恢复确认抽屉，展示文件名、口令和替换确认项；仅演示账套。",
+      "assertion": "截图本身不代表已成功恢复，恢复需在独立验证中确认。",
+      "required": true,
+      "status": "captured_and_visually_checked",
+      "chapters": [
+        19
+      ],
+      "actual_caption": "默认演示中选择虚构练习备份，勾选确认后校验并恢复。图中尚未执行恢复；恢复成功后才显示导入后的账套。",
+      "sha256": "198a1e380c7fe1b3af134f72ddb8b4b62463c90b20296098f131163622630cd9",
+      "width": 1363,
+      "height": 936
+    },
+    {
+      "id": "UG35",
+      "file": "35-audit-log.jpg",
+      "path": "docs/user-guide/screenshots/35-audit-log.jpg",
+      "markdown_path": "user-guide/screenshots/35-audit-log.jpg",
+      "chapter": 20,
+      "caption": "操作日志与纠错追踪",
+      "page": "settings",
+      "steps": "进入操作日志，展示本轮虚构示例的保存、删除、恢复、审核/过账或更正记录。",
+      "assertion": "不含真实客户、邮箱、税号和银行记录。",
+      "required": true,
+      "status": "captured_and_visually_checked",
+      "chapters": [
+        20
+      ],
+      "actual_caption": "操作日志按“发票”筛选：显示误录票移入回收站、恢复为草稿，以及4,000元收款补关联与更正凭证过账的审计轨迹。",
+      "sha256": "0d00a9bb11264bb2976af3588fc96adaa0baad1cc4efe3c132592f69c37eabb1",
+      "width": 1363,
+      "height": 936
+    }
+  ],
+  "unique_screenshot_count": 30,
+  "chapter_coverage": [
+    {
+      "chapter": 1,
+      "title": "先看懂一笔 4,000 元的业务",
+      "screenshots": [
+        "UG18",
+        "UG02"
+      ]
+    },
+    {
+      "chapter": 2,
+      "title": "下载、安装与选择使用方式",
+      "screenshots": [
+        "UG03"
+      ]
+    },
+    {
+      "chapter": 3,
+      "title": "建好自己的账套，先用演示账套练习",
+      "screenshots": [
+        "UG04",
+        "UG05"
+      ]
+    },
+    {
+      "chapter": 4,
+      "title": "找到功能，读懂经营总览",
+      "screenshots": [
+        "UG06"
+      ]
+    },
+    {
+      "chapter": 5,
+      "title": "建立合同，跟进履约与回款",
+      "screenshots": [
+        "UG07"
+      ]
+    },
+    {
+      "chapter": 6,
+      "title": "第一笔销售：开票资料与收款一起做好",
+      "screenshots": [
+        "UG08",
+        "UG11"
+      ]
+    },
+    {
+      "chapter": 7,
+      "title": "第一笔采购：先分清进项，再选择采购性质",
+      "screenshots": [
+        "UG10"
+      ]
+    },
+    {
+      "chapter": 8,
+      "title": "收支流水、分次收付款与银行核对",
+      "screenshots": [
+        "UG11",
+        "UG12"
+      ]
+    },
+    {
+      "chapter": 9,
+      "title": "未开票后补票、红字与退款",
+      "screenshots": [
+        "UG13",
+        "UG14"
+      ]
+    },
+    {
+      "chapter": 10,
+      "title": "录错了怎么办：方向、误建红字和漏关联",
+      "screenshots": [
+        "UG15",
+        "UG16",
+        "UG17"
+      ]
+    },
+    {
+      "chapter": 11,
+      "title": "生成凭证、审核与过账",
+      "screenshots": [
+        "UG18",
+        "UG19"
+      ]
+    },
+    {
+      "chapter": 12,
+      "title": "核对账簿，再做月末结账",
+      "screenshots": [
+        "UG20",
+        "UG21"
+      ]
+    },
+    {
+      "chapter": 13,
+      "title": "税费调整与按期申报底稿",
+      "screenshots": [
+        "UG22",
+        "UG23"
+      ]
+    },
+    {
+      "chapter": 14,
+      "title": "在官方系统办理后，登记回执与实际缴款",
+      "screenshots": [
+        "UG24"
+      ]
+    },
+    {
+      "chapter": 15,
+      "title": "API 报税中心：先看接入条件，再按税种办理",
+      "screenshots": [
+        "UG25",
+        "UG26"
+      ]
+    },
+    {
+      "chapter": 16,
+      "title": "同步回执、取得完税证明并保存证据",
+      "screenshots": [
+        "UG25"
+      ]
+    },
+    {
+      "chapter": 17,
+      "title": "财务报表与工商年报",
+      "screenshots": [
+        "UG02",
+        "UG29"
+      ]
+    },
+    {
+      "chapter": 18,
+      "title": "资料档案、流水导入与数据导出",
+      "screenshots": [
+        "UG30",
+        "UG31"
+      ]
+    },
+    {
+      "chapter": 19,
+      "title": "完整备份、加密、恢复与换电脑",
+      "screenshots": [
+        "UG32",
+        "UG33",
+        "UG33"
+      ]
+    },
+    {
+      "chapter": 20,
+      "title": "常见问题与日常检查",
+      "screenshots": [
+        "UG35"
+      ]
+    }
+  ]
+}

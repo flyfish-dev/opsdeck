@@ -1,0 +1,218 @@
+{
+  "schemaVersion": 1,
+  "repository": "flyfish-dev/opsdeck",
+  "version": "0.11.2",
+  "plannedTag": "v0.11.2-preview.17",
+  "sourceCommit": "a698da2c76757803f55b202e265049f0fec45278",
+  "runId": 48756709570,
+  "runNumber": 17,
+  "runUrl": "https://github.com/flyfish-dev/opsdeck/actions/runs/48756709570",
+  "runAttempt": 3,
+  "runStartedAt": "2026-12-11T09:43:00Z",
+  "runStatus": "completed",
+  "runConclusion": "failure",
+  "observedAt": "2026-12-11T11:32:02.543Z",
+  "releasePublished": false,
+  "tagCreated": false,
+  "verificationScope": "Historical failed publication attempt: all six platform builds, native startup gates and Windows client checks passed. Publication did not complete; these artifacts are not presented as a published release.",
+  "jobs": [
+    {
+      "id": 149885902201,
+      "name": "macos / build (macos-15-intel, x64, x86_64-apple-darwin)",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/flyfish-dev/opsdeck/actions/runs/48756709570/job/149885902201",
+      "startedAt": "2026-12-11T09:43:05Z",
+      "completedAt": "2026-12-11T09:57:07Z"
+    },
+    {
+      "id": 149885902479,
+      "name": "linux / build (ubuntu-24.04-arm, arm64, aarch64-unknown-linux-gnu)",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/flyfish-dev/opsdeck/actions/runs/48756709570/job/149885902479",
+      "startedAt": "2026-12-11T09:43:06Z",
+      "completedAt": "2026-12-11T09:49:27Z"
+    },
+    {
+      "id": 149885902556,
+      "name": "windows / build (arm64)",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/flyfish-dev/opsdeck/actions/runs/48756709570/job/149885902556",
+      "startedAt": "2026-12-11T09:43:04Z",
+      "completedAt": "2026-12-11T09:53:48Z"
+    },
+    {
+      "id": 149885902638,
+      "name": "windows / build (x64)",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/flyfish-dev/opsdeck/actions/runs/48756709570/job/149885902638",
+      "startedAt": "2026-12-11T09:43:04Z",
+      "completedAt": "2026-12-11T09:52:19Z"
+    },
+    {
+      "id": 149885902679,
+      "name": "macos / build (macos-15, arm64, aarch64-apple-darwin)",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/flyfish-dev/opsdeck/actions/runs/48756709570/job/149885902679",
+      "startedAt": "2026-12-11T09:43:12Z",
+      "completedAt": "2026-12-11T09:52:01Z"
+    },
+    {
+      "id": 149885902834,
+      "name": "linux / build (ubuntu-24.04, x64, x86_64-unknown-linux-gnu)",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/flyfish-dev/opsdeck/actions/runs/48756709570/job/149885902834",
+      "startedAt": "2026-12-11T09:43:04Z",
+      "completedAt": "2026-12-11T09:52:15Z"
+    },
+    {
+      "id": 149891800907,
+      "name": "windows / x64 packages on Windows 11 ARM64 emulation",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/flyfish-dev/opsdeck/actions/runs/48756709570/job/149891800907",
+      "startedAt": "2026-12-11T09:53:51Z",
+      "completedAt": "2026-12-11T09:55:26Z"
+    },
+    {
+      "id": 149893601115,
+      "name": "publish",
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/flyfish-dev/opsdeck/actions/runs/48756709570/job/149893601115",
+      "startedAt": "2026-12-11T09:57:10Z",
+      "completedAt": "2026-12-11T09:58:53Z"
+    }
+  ],
+  "packageCount": 24,
+  "metadataCount": null,
+  "artifacts": [
+    {
+      "id": 16508615164,
+      "name": "opsdeck-macos-x64",
+      "bytes": 13237592,
+      "sha256": "sha256:2e4afbf19482cd9c2157c07fa1d20610009fafb8bcb54d9ce6e7e047b498c5be",
+      "createdAt": "2026-12-11T09:56:54Z",
+      "url": "https://github.com/flyfish-dev/opsdeck/actions/runs/48756709570/artifacts/16508615164"
+    },
+    {
+      "id": 16508077989,
+      "name": "opsdeck-windows-arm64",
+      "bytes": 27681679,
+      "sha256": "sha256:651b7d8f86edc830f24a5b48af8aee5c5514438970c06cff720428a4a2550ccb",
+      "createdAt": "2026-12-11T09:53:39Z",
+      "url": "https://github.com/flyfish-dev/opsdeck/actions/runs/48756709570/artifacts/16508077989"
+    },
+    {
+      "id": 16507968189,
+      "name": "windows-client-evidence-x64-on-windows11-arm",
+      "bytes": 600104,
+      "sha256": "sha256:f0e84ef5002f1906a4a28f4c3e6b5bd8172b0fc7489237d9b55e62317438b38b",
+      "createdAt": "2026-12-11T09:55:20Z",
+      "url": "https://github.com/flyfish-dev/opsdeck/actions/runs/48756709570/artifacts/16507968189"
+    },
+    {
+      "id": 16507818014,
+      "name": "windows-client-evidence-arm64",
+      "bytes": 458303,
+      "sha256": "sha256:453744eca6926d40808b510bc093469ecbf0a521f0b002e125ec70327ce9aadc",
+      "createdAt": "2026-12-11T09:53:35Z",
+      "url": "https://github.com/flyfish-dev/opsdeck/actions/runs/48756709570/artifacts/16507818014"
+    },
+    {
+      "id": 16507694094,
+      "name": "opsdeck-linux-x64",
+      "bytes": 117138512,
+      "sha256": "sha256:259f662b1e7687ddc88700e6c764186655ac88abde7bab534c86feff7263d3cd",
+      "createdAt": "2026-12-11T09:52:10Z",
+      "url": "https://github.com/flyfish-dev/opsdeck/actions/runs/48756709570/artifacts/16507694094"
+    },
+    {
+      "id": 16507543716,
+      "name": "opsdeck-linux-arm64",
+      "bytes": 116059787,
+      "sha256": "sha256:1364f5774452931ff2d04b9608db3593f21015251109a3f7c61c7c1f2d4f8acd",
+      "createdAt": "2026-12-11T09:49:24Z",
+      "url": "https://github.com/flyfish-dev/opsdeck/actions/runs/48756709570/artifacts/16507543716"
+    },
+    {
+      "id": 16507169575,
+      "name": "opsdeck-macos-arm64",
+      "bytes": 12397470,
+      "sha256": "sha256:8f1d22b9295c769a62edd6cb996fccf4e40f14f906b5d352830eed16e1d23a8b",
+      "createdAt": "2026-12-11T09:51:45Z",
+      "url": "https://github.com/flyfish-dev/opsdeck/actions/runs/48756709570/artifacts/16507169575"
+    },
+    {
+      "id": 16506313672,
+      "name": "opsdeck-windows-x64",
+      "bytes": 29874731,
+      "sha256": "sha256:14fe2bf563eaea6450a829c919762be3ccc5f51dcd741c8acdb09de2151e8733",
+      "createdAt": "2026-12-11T09:52:12Z",
+      "url": "https://github.com/flyfish-dev/opsdeck/actions/runs/48756709570/artifacts/16506313672"
+    },
+    {
+      "id": 16506173721,
+      "name": "windows-client-evidence-x64",
+      "bytes": 420845,
+      "sha256": "sha256:3dcdd4987afd1e24e06290345ef70ba331ed92ddd594fa61297025a919aafdca",
+      "createdAt": "2026-12-11T09:52:09Z",
+      "url": "https://github.com/flyfish-dev/opsdeck/actions/runs/48756709570/artifacts/16506173721"
+    }
+  ],
+  "publicationAttempts": [
+    {
+      "attempt": 1,
+      "jobId": 149893601115,
+      "conclusion": "failure",
+      "stage": "Upload draft, download and verify, then publish immutable release",
+      "error": "Release stopped: Tag creation failed or another run selected a different source commit."
+    },
+    {
+      "attempt": 2,
+      "jobId": 149941894683,
+      "conclusion": "failure",
+      "stage": "Attest exact release bytes with GitHub build provenance",
+      "error": "InternalError: error creating tlog entry - (500) unexpected result from transparency log"
+    },
+    {
+      "attempt": 3,
+      "jobId": 149942702308,
+      "conclusion": "failure",
+      "stage": "Upload draft, download and verify, then publish immutable release",
+      "error": "Release stopped: Tag creation failed or another run selected a different source commit."
+    }
+  ],
+  "diagnosis": {
+    "confirmed": [
+      "All six platform build and native validation jobs succeeded.",
+      "The fresh Windows 11 ARM64 x64 emulation job succeeded.",
+      "Publication attempts 1 and 3 passed exact package and provenance verification, then failed while creating the versioned tag.",
+      "No tag or release existed at the observed GitHub API check.",
+      "The default branch advanced from a698da2c to a5ae194 with a change to .github/workflows/website-deploy.yml.",
+      "The publication job received Contents:write but not Workflows:write."
+    ],
+    "inference": "The old source commit differs from the current default branch in workflow files, which matches GitHub's additional Workflows permission requirement. The publication adapter intentionally suppresses raw API error bodies, so the exact server permission message was not retained.",
+    "recovery": "Build and publish a new preview from a current source commit while holding the default branch steady; preserve every native gate and immutable-asset check."
+  },
+  "windowsStartupEvidence": {
+    "reviewedApplicationScreenshots": 12,
+    "version": "0.11.2",
+    "zipDigestsIndependentlyVerified": 3,
+    "scope": "Windows Server 2025 x64 native, Windows 11 ARM64 native, Windows 11 ARM64 x64 emulation; four package launch modes each.",
+    "screenshotsVisuallyReviewed": true,
+    "publicationAcceptance": false,
+    "verificationRecord": "windows-0.11.2-preview.17/verification.json",
+    "preservedOriginalScreenshots": 3,
+    "startupWindowExitPidMatches": 12,
+    "foregroundAndHitTestsPassed": 12,
+    "sqliteIntegrityPassed": 12,
+    "installerPayloadComparisonsPassed": 6,
+    "exactX64PayloadsMatchedInEmulation": 4
+  }
+}

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import copy
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 import fnmatch
 import hashlib
@@ -36,6 +37,7 @@ COMMIT = re.compile(r"[0-9a-f]{40}")
 IDENTIFIER = re.compile(r"[0-9a-f]{32}")
 BUCKET = re.compile(r"[a-z0-9][a-z0-9-]{1,61}[a-z0-9]")
 MAX_API_BYTES = 2 * 1024 * 1024
+SITE_CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'"
 DEMO_CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'"
 
 
@@ -82,6 +84,46 @@ def settings(environment, *, authenticated):
     require(bool(BUCKET.fullmatch(bucket)), "Invalid format for OPSDECK_RELEASE_BUCKET.")
     require(not token or (len(token) <= 4096 and not any(character.isspace() for character in token)), "Invalid format for CLOUDFLARE_API_TOKEN.")
     return account, token, bucket
+
+
+def manual_assets(client):
+    """Return the complete illustrated guide only when its files match its manifest."""
+    directory = client / "manual"
+    if not directory.exists():
+        return None
+    for name in ("index.html", "manual.css", "manifest.json"):
+        regular(directory / name)
+    manifest = read_json(directory / "manifest.json")
+    require(isinstance(manifest, dict) and isinstance(manifest.get("sourceSha256"), str)
+            and re.fullmatch(r"[0-9a-f]{64}", manifest["sourceSha256"])
+            and isinstance(manifest.get("screenshots"), list) and 0 < len(manifest["screenshots"]) <= 200,
+            "Illustrated manual manifest is incomplete.")
+    records = [("/manual/", "index.html", "text/html"),
+               ("/manual/manual.css", "manual.css", "text/css"),
+               ("/manual/manifest.json", "manifest.json", "application/json")]
+    names = set()
+    for item in manifest["screenshots"]:
+        require(isinstance(item, dict) and isinstance(item.get("file"), str)
+                and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,199}\.(?:jpg|jpeg|png)", item["file"])
+                and item["file"] not in names, "Illustrated manual contains an invalid or duplicate screenshot path.")
+        names.add(item["file"])
+        path = directory / "images" / item["file"]; regular(path)
+        require(type(item.get("size")) is int and item["size"] > 0 and path.stat().st_size == item["size"]
+                and digest(path) == item.get("sha256"), "Illustrated manual screenshot differs from its manifest.")
+        mime = "image/png" if path.suffix == ".png" else "image/jpeg"
+        records.append(("/manual/images/" + item["file"], "images/" + item["file"], mime))
+    html = (directory / "index.html").read_text(encoding="utf-8")
+    references = re.findall(r'<img\b[^>]*\bsrc="images/([^"<>]+)"', html)
+    require(set(references) == names and type(manifest.get("imagePlacements")) is int
+            and manifest["imagePlacements"] == len(references),
+            "Illustrated manual HTML does not include every reviewed screenshot.")
+    expected = {relative for _, relative, _ in records}
+    present = set()
+    for path in directory.rglob("*"):
+        require(not path.is_symlink(), "Illustrated manual contains a symbolic link.")
+        if path.is_file(): present.add(path.relative_to(directory).as_posix())
+    require(present == expected, "Illustrated manual contains missing or unlisted files.")
+    return {"directory": directory, "manifest": manifest, "records": records}
 
 
 def command(arguments, environment, *, cwd=ROOT, timeout=300, credentials=False):
@@ -148,6 +190,7 @@ def prepare_artifact(directory, environment, *, runner=command, website=WEBSITE)
         str(website / "worker/downloads.mjs"), str(fallback_path)], environment)
     require(fallback.get("repository") == REPOSITORY, "Built fallback belongs to a different repository.")
     regular(website / "dist/client/index.html")
+    manual_assets(website / "dist/client")
     if (website / "dist/client/demo/index.html").is_file():
         regular(website / "dist/client/_headers")
         require("/demo/*\n  ! Content-Security-Policy\n  Content-Security-Policy: " + DEMO_CSP + "\n"
@@ -204,6 +247,7 @@ def verify_artifact(directory):
     require(plan.get("repository") == REPOSITORY and plan.get("worker") == WORKER and plan.get("hostname") == HOSTNAME
             and isinstance(plan.get("sourceCommit"), str) and bool(COMMIT.fullmatch(plan["sourceCommit"])), "Deployment artifact identity mismatch.")
     require(isinstance(plan.get("files"), list) and plan["files"] == artifact_files(directory), "Deployment artifact bytes changed after preparation.")
+    manual_assets(directory / "client")
     expected = {item["path"]: item["sha256"] for item in plan["files"]}
     expected["DEPLOYMENT_PLAN.json"] = digest(directory / "DEPLOYMENT_PLAN.json")
     regular(directory / "SHA256SUMS.txt")
@@ -416,6 +460,28 @@ def verify_live(directory, plan, *, opener=None, wait=time.sleep):
             require(response.headers.get("Content-Security-Policy") == DEMO_CSP,
                     "Public practice application does not have its exact no-network CSP.")
         verified.update(publicDemoHtmlBytesVerified=True, publicDemoNetworkBlockedByCsp=True)
+    manual = manual_assets(directory / "client")
+    if manual:
+        def read_manual(record):
+            public_path, relative, mime = record
+            headers = {**public_headers, "Accept": mime}
+            if mime == "text/html": headers["X-Requested-With"] = "XMLHttpRequest"
+            url = f"https://{HOSTNAME}" + public_path
+            expected = (manual["directory"] / relative).read_bytes()
+            with opener.open(urllib.request.Request(url, headers=headers), timeout=30) as response:
+                require(response.geturl() == url and response.status == 200
+                        and response.headers.get("Content-Type", "").split(";", 1)[0].strip() == mime,
+                        "Public illustrated manual returned a redirect, status or content type mismatch: " + public_path)
+                require(response.read(len(expected) + 1) == expected,
+                        "Public illustrated manual bytes differ from the retained artifact: " + public_path)
+                require(response.headers.get("Content-Security-Policy") == SITE_CSP,
+                        "Public illustrated manual does not retain the main-site CSP: " + public_path)
+            return {"path": public_path, "size": len(expected), "sha256": hashlib.sha256(expected).hexdigest()}
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            verified["publicManualFiles"] = list(pool.map(read_manual, manual["records"]))
+        verified.update(publicManualBytesVerified=True,
+                        publicManualScreenshotCount=len(manual["manifest"]["screenshots"]),
+                        publicManualSourceSha256=manual["manifest"]["sourceSha256"])
     return verified
 
 

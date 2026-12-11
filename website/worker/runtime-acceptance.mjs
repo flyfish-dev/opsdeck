@@ -99,6 +99,17 @@ try {
     ['/releases/fallback.json', 'public, max-age=60, must-revalidate', 'releases/fallback.json'],
     ...fingerprinted.map((name) => [`/assets/${name}`, 'public, max-age=31536000, immutable', `assets/${name}`]),
   ];
+  const manualManifest = await readFile(new URL('manual/manifest.json', clientDirectory)).catch((error) => {
+    if (error.code !== 'ENOENT') throw error;
+    return null;
+  });
+  if (manualManifest) {
+    const manual = JSON.parse(manualManifest);
+    cases.push(['/manual/', 'public, max-age=0, must-revalidate', 'manual/index.html']);
+    for (const name of ['manual.css', 'manifest.json', ...manual.screenshots.map((item) => `images/${item.file}`)]) {
+      cases.push([`/manual/${name}`, 'public, max-age=0, must-revalidate', `manual/${name}`]);
+    }
+  }
   for (const [path, cacheControl, assetPath] of cases) {
     const response = await staticRuntime.dispatchFetch(`https://opsdeck.flyfish.group${path}`);
     assert.equal(response.status, 200, path);

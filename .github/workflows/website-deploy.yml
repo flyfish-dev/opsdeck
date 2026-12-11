@@ -12,6 +12,9 @@ on:
       - scripts/build-website-demo.mjs
       - scripts/release_assets.py
       - scripts/publish-release.py
+      - docs/USER_GUIDE.md
+      - docs/USER_GUIDE_SCREENSHOT_PLAN.json
+      - docs/user-guide/**
       - .github/workflows/website-deploy.yml
   workflow_dispatch:
     inputs:
@@ -91,6 +94,8 @@ jobs:
           python website/scripts/sync-release.py "${args[@]}"
       - name: Build the isolated public practice application
         run: npm run build:website-demo
+      - name: Build the illustrated manual from reviewed screenshots
+        run: python3 website/scripts/build-user-guide.py --website
       - name: Build website and the protected Sites adapter
         run: npm run build --prefix website
       # The protected Sites checks inspect build output. Run the complete suite

@@ -1,0 +1,16 @@
+{
+  "checkedAt": "2026-12-11T11:28:22.599030+00:00",
+  "pageUrl": "https://opsdeck.flyfish.group/download?platform=windows&arch=x64",
+  "displayedRelease": "v0.11.1-preview.16",
+  "displayedSource": "Cloudflare 边缘下载",
+  "browserAction": "Clicked 下载 Windows x64 and awaited completed browser download",
+  "asset": "OpsDeck_0.11.1_windows_x64_setup.exe",
+  "size": 4554238,
+  "sha256": "b0d189ac6e29a8e3e6defa31f946b7056d15653574fd8b4db3d82c3c44689dbc",
+  "matchedCatalogAndDisplayedChecksum": true,
+  "executableWasRun": false,
+  "screenshots": [
+    "website-download-cdn-preview16.jpg",
+    "website-download-overview-preview16.jpg"
+  ]
+}

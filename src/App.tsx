@@ -10,7 +10,7 @@ import { migrateLegacy } from './platform/migration';
 import { encodeBackup, fromBase64, sha256, toBase64 } from './platform/backup';
 import { restoreWorkspaceBackup } from './platform/recovery';
 import { downloadBytes, exportFilingBundle, exportFinancialReport, exportRecords } from './platform/exports';
-import { previewTransactionFile, type ImportPreview } from './platform/imports';
+import { previewTransactionFile, TransactionImportCancelled, type ImportPreview } from './platform/imports';
 import { ImportPreviewDialog } from './platform/ImportPreview';
 import './platform/platform.css';
 import { createTaxGatewayClient, getTaxJob } from './tax/client';
@@ -210,7 +210,7 @@ export default function App() {
     });
     setImportPreview(null);importResolver.current?.resolve();importResolver.current=null;
   };
-  const cancelImport=()=>{setImportPreview(null);importResolver.current?.reject(new Error('已取消导入，账套未改变。'));importResolver.current=null;};
+  const cancelImport=()=>{setImportPreview(null);importResolver.current?.reject(new TransactionImportCancelled());importResolver.current=null;};
   if(loadError)return <RecoveryScreen error={loadError} demo={keyRef.current==='demo'} busy={busy} onRetry={()=>runExclusive(()=>load(keyRef.current))} onRestore={(file,password)=>runExclusive(async()=>{
     const next=await restoreWorkspaceBackup({key:keyRef.current,bytes:new Uint8Array(await file.arrayBuffer()),password});
     publish(next);setLoadError('');

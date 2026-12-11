@@ -391,6 +391,72 @@ class DeploymentTests(unittest.TestCase):
         with self.assertRaisesRegex(deploy.DeployError, "practice HTML differs"):
             deploy.verify_live(self.output, plan, opener=opener)
 
+    def test_manual_manifest_binds_all_images_and_rejects_unlisted_files(self):
+        directory = self.website / "dist/client/manual"
+        (directory / "images").mkdir(parents=True)
+        image = directory / "images/01-practice.jpg"
+        image.write_bytes(b"TEST-only screenshot bytes")
+        (directory / "index.html").write_text('<!doctype html><img src="images/01-practice.jpg" alt="Test practice">')
+        (directory / "manual.css").write_text("body{color:#123}")
+        manifest = {"sourceSha256": "a" * 64, "imagePlacements": 1, "screenshots": [
+            {"file": image.name, "size": image.stat().st_size, "sha256": deploy.digest(image)}]}
+        manifest_path = directory / "manifest.json"
+        manifest_path.write_bytes(deploy.json_bytes(manifest))
+        self.assertEqual(len(deploy.manual_assets(directory.parent)["records"]), 4)
+        for value in ["../outside.jpg", "/outside.jpg", "https://outside.invalid/image.jpg"]:
+            bad = copy.deepcopy(manifest); bad["screenshots"][0]["file"] = value
+            manifest_path.write_bytes(deploy.json_bytes(bad))
+            with self.assertRaisesRegex(deploy.DeployError, "screenshot path"):
+                deploy.manual_assets(directory.parent)
+        manifest_path.write_bytes(deploy.json_bytes(manifest))
+        (directory / "images/leftover.jpg").write_bytes(b"unreviewed stale file")
+        with self.assertRaisesRegex(deploy.DeployError, "unlisted files"):
+            deploy.manual_assets(directory.parent)
+        (directory / "images/leftover.jpg").unlink()
+        (directory / "index.html").write_text("<!doctype html><p>Missing screenshots</p>")
+        with self.assertRaisesRegex(deploy.DeployError, "every reviewed screenshot"):
+            deploy.manual_assets(directory.parent)
+        (directory / "index.html").write_text('<!doctype html><img src="images/01-practice.jpg" alt="Test practice">')
+        image.write_bytes(b"modified image")
+        with self.assertRaisesRegex(deploy.DeployError, "screenshot differs"):
+            self.prepare()
+
+    def test_live_manual_checks_own_html_css_manifest_every_image_and_strict_csp(self):
+        directory = self.website / "dist/client/manual"
+        (directory / "images").mkdir(parents=True)
+        image = directory / "images/01-practice.jpg"
+        image.write_bytes(b"TEST-only screenshot bytes")
+        (directory / "index.html").write_text('<!doctype html><img src="images/01-practice.jpg" alt="Test practice">')
+        (directory / "manual.css").write_text("body{color:#123}")
+        manifest = {"sourceSha256": "a" * 64, "imagePlacements": 1, "screenshots": [
+            {"file": image.name, "size": image.stat().st_size, "sha256": deploy.digest(image)}]}
+        (directory / "manifest.json").write_bytes(deploy.json_bytes(manifest))
+        plan = self.prepare(); fixture = self
+        class Opener:
+            csp = deploy.SITE_CSP
+            replace_image = False
+            def open(self, request, timeout):
+                path = urllib.parse.urlsplit(request.full_url).path
+                relative = "index.html" if path == "/" else "manual/index.html" if path == "/manual/" else path.lstrip("/")
+                data = (fixture.output / "client" / relative).read_bytes()
+                if path.endswith(".jpg") and self.replace_image: data = b"truncated image"
+                mime = "text/html" if path.endswith("/") else "text/css" if path.endswith(".css") else "image/jpeg" if path.endswith(".jpg") else "application/json"
+                response = Response(data, request.full_url, content_type=mime)
+                response.headers["Content-Security-Policy"] = self.csp
+                return response
+        opener = Opener()
+        result = deploy.verify_live(self.output, plan, opener=opener)
+        self.assertTrue(result["publicManualBytesVerified"])
+        self.assertEqual(result["publicManualScreenshotCount"], 1)
+        self.assertEqual(result["publicManualSourceSha256"], manifest["sourceSha256"])
+        self.assertEqual(len(result["publicManualFiles"]), 4)
+        opener.replace_image = True
+        with self.assertRaisesRegex(deploy.DeployError, "manual bytes differ"):
+            deploy.verify_live(self.output, plan, opener=opener)
+        opener.replace_image = False; opener.csp = deploy.DEMO_CSP
+        with self.assertRaisesRegex(deploy.DeployError, "main-site CSP"):
+            deploy.verify_live(self.output, plan, opener=opener)
+
 
 if __name__ == "__main__":
     unittest.main()

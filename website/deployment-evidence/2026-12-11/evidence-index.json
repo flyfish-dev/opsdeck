@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "websiteSourceCommit": "a5ae1948ca345fc79b4fac301624daad9a5fd5b2",
+  "productionOrigin": "https://opsdeck.flyfish.group",
+  "publicDemo": "https://opsdeck.flyfish.group/demo/",
+  "releaseTag": "v0.11.1-preview.16",
+  "releaseSourceCommit": "5a592b21ba0ccb002e43fc5309d3b125aa568128",
+  "releaseAssetCount": 28,
+  "workflowRuns": {
+    "bootstrapPlan": 48755252539,
+    "bootstrapApplyWithObservedPromotion": 48755781629,
+    "normalDeployment": 48756458743,
+    "demoDeployment": 48757248814,
+    "successfulMirrorAndPublicAcceptance": 48757666541
+  },
+  "retainedArtifacts": [
+    {
+      "id": 16507822278,
+      "name": "opsdeck-website-deployment-48757248814-1",
+      "zipSha256": "c2f8179daedffd57fc535d909d80c90bba028cb0c5690a78bef51ce310336071"
+    },
+    {
+      "id": 16506677808,
+      "name": "opsdeck-website-deployment-result-48757248814-1",
+      "zipSha256": "5a7ac1aaa9fd37d9780f3c4fb1594d0b9b8eccdbdd2f67b40607c6452be3773e"
+    },
+    {
+      "id": 16507567934,
+      "name": "opsdeck-release-mirror-48757666541-1",
+      "zipSha256": "8ee67ef0778190b92ef8268c3848ac26ad6b601901ca48a1599609644814b940"
+    }
+  ]
+}

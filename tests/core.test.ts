@@ -2,6 +2,8 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createEmptyState,createDemoState,applyAction,deriveReport,calculateTax,calculateAnnualPit,operatingIncomeTax,pitRelief,taxDeadline,parseMoney,rateMinor,validateState,checkPeriod} from '../src/core/index';
 import type {PlatformState,PlatformAction,Invoice} from '../src/core/types';
+import {profitReportRows} from '../src/platform/report-presentation';
+import {financialReportCsv} from '../src/platform/exports';
 const AT='2026-12-09T03:00:00.000Z';
 function fixture():PlatformState{let s=createEmptyState({at:AT});return act(s,{type:'save_profile',profile:{name:'测试主体',creditCode:'000000000000000000',operatorName:'测试经营者',accountingStart:'2026-01',registrationDate:'2026-01-01',taxPeriod:'monthly',collectionMethod:'accounting',taxIdentityConfirmed:true,ownerDeductionElection:'comprehensive',deductionsConfirmed:true}});}
 function act(s:PlatformState,a:PlatformAction):PlatformState{return applyAction(s,a,{at:AT,actor:'测试操作员'});}
@@ -56,6 +58,33 @@ test('red invoice cannot exceed original and reduces sales/revenue once',()=>{
 test('VAT exemption, surcharge and PIT accrual settle without circular recalculation',()=>{
  let s=postAll(addInvoice(fixture(),1000000));assert.equal(calculateTax(s,'2026-11').vatReliefAdjustmentMinor,10000);s=settle(s);let t=calculateTax(s,'2026-11');assert.equal(t.adjustmentRequired,false);assert.equal(t.eligible,true);const r=deriveReport(s,'2026-11');assert.equal(r.revenueMinor,1010000);assert.equal(r.balanceDifferenceMinor,0);assert.equal(r.liabilitiesMinor,t.pitDueMinor);
  let high=postAll(addInvoice(fixture(),12000000));high=settle(high);t=calculateTax(high,'2026-11');assert.equal(t.adjustmentRequired,false);assert.equal(t.ytdExpenseMinor,t.surchargeMinor);assert.equal(t.eligible,true);
+});
+test('income presentation separates 5301 relief from operating revenue and survives closing without changing tax or history',()=>{
+ let s=settle(postAll(addInvoice(fixture(),7880000)));
+ const originals=s.vouchers.map(v=>JSON.stringify(v));
+ for(const stage of ['open','closed','reopened'] as const){
+  if(stage==='closed')s=act(s,{type:'close_period',period:'2026-11'});
+  if(stage==='reopened')s=act(s,{type:'reopen_period',period:'2026-11',reason:'测试核对展示口径'});
+  const before=JSON.stringify(s),taxBefore=calculateTax(s,'2026-11'),report=deriveReport(s,'2026-11');
+  const values=new Map(profitReportRows(s,report).map(row=>[row.label.trim(),row.value]));
+  assert.equal(values.get('一、收入合计'),7958800);
+  assert.equal(values.get('营业收入'),7880000);
+  assert.equal(values.get('主营业务收入'),7880000);
+  assert.equal(values.get('其他业务收入'),0);
+  assert.equal(values.get('营业外收入'),78800);
+  assert.equal(values.get('三、本期利润'),report.revenueMinor-report.expenseMinor);
+  assert.equal(taxBefore.ytdRevenueMinor,7958800);
+  for(const kind of ['profit','annual']){
+   const output=financialReportCsv(s,kind,kind==='annual'?'2026':'2026-11');
+   assert(output.includes('"一、收入合计","79588.00"'));
+   assert(output.includes('"　营业收入","78800.00"'));
+   assert(output.includes('"　营业外收入","788.00"'));
+   assert(!output.includes('经营利润'));
+  }
+  assert.deepEqual(calculateTax(s,'2026-11'),taxBefore);
+  assert.equal(JSON.stringify(s),before);
+  originals.forEach((voucher,index)=>assert.equal(JSON.stringify(s.vouchers[index]),voucher));
+ }
 });
 test('YTD missing records, year-start gaps, unsupported taxpayer and migration block readiness',()=>{
  let s=fixture();s=act(s,{type:'save_transaction',transaction:{date:'2026-02-01',kind:'business_income',amountMinor:1000,counterparty:'旧收入'}});assert(calculateTax(s,'2026-11').blockers.some(x=>x.code==='YTD_TRANSACTION_MISSING'));

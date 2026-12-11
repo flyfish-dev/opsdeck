@@ -409,6 +409,7 @@ function Header({ path }) {
           接入指南
         </Link>
         <a href="/demo/">在线演示</a>
+        <a href="/manual/">图文手册</a>
         <External href={REPO} className="github-nav">
           <FontAwesomeIcon icon={faGithub} aria-hidden="true" />
           <span>GitHub</span>
@@ -1225,6 +1226,7 @@ function Guide() {
           <a href="#tax">接入报税 API</a>
           <a href="#scope">当前支持范围</a>
           <a href="#backup">升级与备份</a>
+          <a href="/manual/">完整图文手册</a>
         </aside>
         <div className="guide-content">
           <section id="start">
@@ -1237,6 +1239,9 @@ function Guide() {
               <Database size={20} />
               <p>演示账套与真实账套分开保存。演示数据不能通过报税 API 提交。可以先<a href="/demo/">打开在线演示</a>，用虚构资料练习。</p>
             </div>
+            <p>
+              <a href="/manual/">打开完整图文操作手册</a>，按实际截图练习合同、发票、收付款、凭证、结账与备份流程。
+            </p>
           </section>
           <section id="workflow">
             <span className="step-label">02 / 日常业务</span>
@@ -1397,7 +1402,8 @@ function Footer() {
         <span>让每一笔经营，有据可循。</span>
       </div>
       <div>
-        <Link to="/guide">使用指南</Link>
+        <a href="/manual/">图文手册</a>
+        <Link to="/guide">接入指南</Link>
         <a href="/demo/">在线演示</a>
         <External href={REPO + "/issues"}>问题反馈</External>
         <External href={REPO}>源码</External>

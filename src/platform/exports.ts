@@ -3,6 +3,7 @@ import { save } from '@tauri-apps/plugin-dialog';
 import type { PlatformState, Filing } from '../core/types';
 import { deriveReport } from '../core/reports';
 import { isDesktop } from './storage';
+import { profitReportRows } from './report-presentation';
 
 export async function downloadBytes(bytes: Uint8Array, filename: string, mime='application/octet-stream'): Promise<void> {
   if (isDesktop()) {
@@ -42,8 +43,8 @@ export function financialReportCsv(state:PlatformState,kind:string,period:string
     rows.push([],['现金流量类别','流入','流出','净额']);
     for(const [key,name] of [['operating','经营活动'],['investing','投资活动'],['financing','筹资活动'],['unclassified','待分类']] as const){const flow=r.cashFlows[key];rows.push([name,yuan(flow.inMinor),yuan(flow.outMinor),yuan(flow.netMinor)]);}
   } else {
-    rows.push([],['营业收入',yuan(r.revenueMinor)],['成本费用',yuan(r.expenseMinor)],['利润',yuan(r.profitMinor)],[],['项目','借方发生额','贷方发生额']);
-    r.trialBalance.filter(l=>['income','expense'].includes(l.category)).forEach(l=>rows.push([l.name,yuan(l.debitMinor),yuan(l.creditMinor)]));
+    rows.push([],['项目','本期金额（元）'],...profitReportRows(state,r).map(line=>[line.label,yuan(line.value)]));
+    rows.push([],['收入口径','收入合计包含营业收入和营业外收入；损益明细不含结转及其冲回。']);
   }
   if(kind==='annual')rows.push([],['年度经营资料（工商年报及汇算核对用）'],['统一社会信用代码',state.profile.creditCode],['经营者',state.profile.operatorName],['联系电话',state.profile.phone],['经营地址',state.profile.address],['资产合计',yuan(r.assetsMinor)],['负债合计',yuan(r.liabilitiesMinor)],['所有者权益',yuan(r.equityMinor)],['说明','本文件为账簿汇总，不是官方申报回执。工商年报和经营所得汇算分别办理。']);
   if(r.warnings.length)rows.push([],['待核对事项'],...r.warnings.map(w=>[w.title,w.detail]));

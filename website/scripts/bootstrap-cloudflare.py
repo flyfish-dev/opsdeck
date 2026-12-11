@@ -221,15 +221,22 @@ class Cloudflare(deploy.Cloudflare):
             raise BootstrapError("Cloudflare upload outcome is unknown or denied; inspect retained identifiers before a new reviewed attempt. No retry was made.") from None
 
 
-def current_deployment(api):
-    values = api.get(PREFIX + "/deployments?page=1&per_page=1", operation="Read active deployment")
-    require(isinstance(values, dict) and len(values.get("deployments", [])) == 1, "One current production deployment is required.")
-    item = values["deployments"][0]
-    require(item.get("strategy") == "percentage" and isinstance(item.get("versions"), list) and len(item["versions"]) == 1,
+def deployment_identity(item):
+    """Validate traffic identity, independently of optional API metadata."""
+    require(isinstance(item, dict) and item.get("strategy") == "percentage"
+            and isinstance(item.get("versions"), list) and len(item["versions"]) == 1,
             "Mixed or unknown production traffic is outside this bootstrap.")
     target = item["versions"][0]
-    require(type(target.get("percentage")) in (int, float) and target["percentage"] == 100, "Baseline must serve exactly 100% of traffic.")
+    require(isinstance(target, dict) and type(target.get("percentage")) in (int, float)
+            and target["percentage"] == 100, "Deployment must serve exactly 100% of traffic.")
     return {"id": full_uuid(item.get("id")), "strategy": "percentage", "versions": [{"version_id": full_uuid(target.get("version_id")), "percentage": 100}]}
+
+
+def current_deployment(api):
+    values = api.get(PREFIX + "/deployments?page=1&per_page=1", operation="Read active deployment")
+    require(isinstance(values, dict) and isinstance(values.get("deployments"), list)
+            and len(values["deployments"]) == 1, "One current production deployment is required.")
+    return deployment_identity(values["deployments"][0])
 
 
 def version_shape(raw, version_id):
@@ -683,8 +690,8 @@ def apply_plan(directory, receipt, reviewed, approved_sha, api, environment, res
         require(current_deployment(api) == before["deployment"], "Current deployment changed immediately before promotion.")
         result["phase"] = "promotion-requested"; result_path.write_bytes(deploy.json_bytes(result))
         posted = api.request("POST", PREFIX + "/deployments", body={"strategy": "percentage", "versions": [{"version_id": candidate, "percentage": 100}]}, operation="Promote exact reviewed version")
-        expected_deployment = {"id": full_uuid(posted.get("id")), "strategy": "percentage", "versions": [{"version_id": candidate, "percentage": 100}]}
-        require(posted.get("strategy") == "percentage" and posted.get("versions") == expected_deployment["versions"]
+        expected_deployment = deployment_identity(posted)
+        require(expected_deployment["versions"] == [{"version_id": candidate, "percentage": 100}]
                 and expected_deployment["id"] != before["deployment"]["id"], "Promotion response did not identify the exact new deployment.")
         result.update(phase="production-readback", deploymentId=expected_deployment["id"]); result_path.write_bytes(deploy.json_bytes(result))
         require(current_deployment(api) == expected_deployment and scope(api) == before["scope"], "Promoted deployment/ownership did not read back unchanged.")

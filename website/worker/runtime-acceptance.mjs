@@ -105,7 +105,24 @@ try {
     assert.equal(response.headers.get('cache-control'), cacheControl, path);
     assert.equal(response.headers.get('x-content-type-options'), 'nosniff', path);
     assert.match(response.headers.get('content-security-policy'), /script-src 'self'/, path);
+    assert.match(response.headers.get('content-security-policy'), /connect-src 'self'/, path);
+    assert.ok(!response.headers.get('content-security-policy').includes("'unsafe-inline'"), path);
     assert.deepEqual(Buffer.from(await response.arrayBuffer()), await readFile(new URL(assetPath, clientDirectory)), path);
+  }
+  const demoIndex = await readFile(new URL('demo/index.html', clientDirectory)).catch((error) => {
+    if (error.code !== 'ENOENT') throw error;
+    return null;
+  });
+  if (demoIndex) {
+    const demoCsp = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'";
+    const demoAssets = (await readdir(new URL('demo/assets/', clientDirectory))).filter((name) => /\.(?:css|js)$/.test(name));
+    for (const [path, assetPath] of [['/demo/', 'demo/index.html'], ...demoAssets.map((name) => [`/demo/assets/${name}`, `demo/assets/${name}`])]) {
+      const response = await staticRuntime.dispatchFetch(`https://opsdeck.flyfish.group${path}`);
+      assert.equal(response.status, 200, path);
+      assert.equal(response.headers.get('content-security-policy'), demoCsp, path);
+      assert.equal(response.headers.get('cache-control'), path === '/demo/' ? 'public, max-age=0, must-revalidate' : 'public, max-age=31536000, immutable', path);
+      assert.deepEqual(Buffer.from(await response.arrayBuffer()), await readFile(new URL(assetPath, clientDirectory)), path);
+    }
   }
   // Missing API/download objects must stay JSON errors when the Worker is
   // installed, even though ordinary site routes use the SPA fallback.

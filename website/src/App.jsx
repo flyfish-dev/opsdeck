@@ -408,6 +408,7 @@ function Header({ path }) {
         <Link to="/guide" aria-current={path === "/guide" ? "page" : undefined}>
           接入指南
         </Link>
+        <a href="/demo/">在线演示</a>
         <External href={REPO} className="github-nav">
           <FontAwesomeIcon icon={faGithub} aria-hidden="true" />
           <span>GitHub</span>
@@ -647,10 +648,11 @@ function Home({ release }) {
               <ArrowDownToLine size={21} />
               下载 OpsDeck
             </Link>
-            <Link to="/#product" className="button secondary">
-              查看产品介绍 <ChevronRight size={19} />
-            </Link>
+            <a href="/demo/" className="button secondary">
+              试用演示账套 <ChevronRight size={19} />
+            </a>
           </div>
+          <p className="hero-demo-note">用虚构资料练习完整流程，操作保存在当前浏览器。</p>
           <Version release={release} />
         </div>
         <div className="hero-visual">
@@ -678,7 +680,7 @@ function Faq() {
             <ChevronDown size={18} />
           </summary>
           <p>
-            日常账套和附件默认保存在本机。启用报税网关后，只有本次查询或申报所需资料发送给你已配置并授权的服务商。这个公开官网只提供产品介绍和版本下载。
+            日常账套和附件默认保存在本机。启用报税网关后，只有本次查询或申报所需资料发送给你已配置并授权的服务商。官网提供版本下载和虚构账套演示；在线演示不连接报税服务。
           </p>
         </details>
         <details>
@@ -1233,7 +1235,7 @@ function Guide() {
             </p>
             <div className="guide-note">
               <Database size={20} />
-              <p>演示账套与真实账套分开保存。演示数据不能通过报税 API 提交。</p>
+              <p>演示账套与真实账套分开保存。演示数据不能通过报税 API 提交。可以先<a href="/demo/">打开在线演示</a>，用虚构资料练习。</p>
             </div>
           </section>
           <section id="workflow">
@@ -1396,6 +1398,7 @@ function Footer() {
       </div>
       <div>
         <Link to="/guide">使用指南</Link>
+        <a href="/demo/">在线演示</a>
         <External href={REPO + "/issues"}>问题反馈</External>
         <External href={REPO}>源码</External>
         <a href="/THIRD_PARTY_NOTICES.txt">图标与许可</a>

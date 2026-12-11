@@ -361,6 +361,36 @@ class DeploymentTests(unittest.TestCase):
         with self.assertRaisesRegex(deploy.DeployError, "fallback catalog"):
             deploy.verify_live(self.output, plan, opener=opener)
 
+    def test_public_demo_requires_dedicated_csp_before_upload_and_exact_live_bytes(self):
+        demo = self.website / "dist/client/demo/index.html"
+        demo.parent.mkdir(); demo.write_bytes(b"<!doctype html><title>Practice only</title>")
+        headers = self.website / "dist/client/_headers"
+        headers.write_text("/demo/*\n  Content-Security-Policy: default-src *\n")
+        with self.assertRaisesRegex(deploy.DeployError, "no-network CSP"): self.prepare()
+        headers.write_text("/demo/*\n  ! Content-Security-Policy\n  Content-Security-Policy: " + deploy.DEMO_CSP + "\n")
+        plan = self.prepare(); fixture = self
+        class Opener:
+            csp = deploy.DEMO_CSP
+            replace_demo = False
+            def open(self, request, timeout):
+                path = urllib.parse.urlsplit(request.full_url).path
+                relative = "index.html" if path == "/" else "demo/index.html" if path == "/demo/" else path.lstrip("/")
+                data = (fixture.output / "client" / relative).read_bytes()
+                if path == "/demo/" and self.replace_demo: data = b"wrong application"
+                response = Response(data, request.full_url, content_type="text/html" if path.endswith("/") else "application/json")
+                if path == "/demo/": response.headers["Content-Security-Policy"] = self.csp
+                return response
+        opener = Opener()
+        result = deploy.verify_live(self.output, plan, opener=opener)
+        self.assertTrue(result["publicDemoHtmlBytesVerified"])
+        self.assertTrue(result["publicDemoNetworkBlockedByCsp"])
+        opener.csp = deploy.DEMO_CSP.replace("connect-src 'none'", "connect-src 'self'")
+        with self.assertRaisesRegex(deploy.DeployError, "no-network CSP"):
+            deploy.verify_live(self.output, plan, opener=opener)
+        opener.csp = deploy.DEMO_CSP; opener.replace_demo = True
+        with self.assertRaisesRegex(deploy.DeployError, "practice HTML differs"):
+            deploy.verify_live(self.output, plan, opener=opener)
+
 
 if __name__ == "__main__":
     unittest.main()

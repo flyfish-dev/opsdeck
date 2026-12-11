@@ -46,7 +46,7 @@ class Api(fixtures.FakeCloudflare):
         self.tags, self.promotions, self.stage_count = [], [], 0
         self.fail_after_promote = False
         self.fixture = fixture
-        old_headers = (bootstrap.ROOT / "website/public/_headers").read_bytes().replace(b"  ! Cache-Control\n", b"")
+        old_headers = (Path(__file__).parent / "fixtures/cloudflare-static-headers.txt").read_bytes()
         assert bootstrap.sha_bytes(old_headers) == bootstrap.BASE_HEADERS_SHA
         self.versions = {OLD_VERSION: {"id": OLD_VERSION, "main_module": None, "bindings": [],
             "modules": [raw_module("_headers", old_headers, "text/plain")],
@@ -292,6 +292,37 @@ class BootstrapTests(unittest.TestCase):
         result = json.loads(self.result.read_text())
         self.assertFalse(result["success"]); self.assertEqual(result["phase"], "promotion-requested")
         self.assertEqual(result["observedDeploymentAfterFailure"]["id"], NEW_DEPLOYMENT)
+
+    def test_optional_deployment_metadata_does_not_change_exact_traffic_identity(self):
+        original = self.api.request
+        def request(method, path, **options):
+            response = original(method, path, **options)
+            if method == "POST" and path == bootstrap.PREFIX + "/deployments":
+                response.update(created_on="2026-12-11T00:00:00Z", annotations=None)
+                response["versions"][0]["optional_metadata"] = {"encoding": "future-field"}
+            return response
+        self.api.request = request
+        result = self.apply(self.plan())
+        self.assertTrue(result["success"])
+        self.assertEqual(len(self.api.promotions), 1)
+
+    def test_promotion_response_must_still_identify_one_exact_version_and_numeric_traffic(self):
+        for target in [{"version_id": OLD_VERSION, "percentage": 100},
+                       {"version_id": NEW_VERSION, "percentage": "100"},
+                       {"version_id": NEW_VERSION, "percentage": True},
+                       {"version_id": NEW_VERSION, "percentage": 99}]:
+            with self.subTest(target=target):
+                self.api = Api(self.fixture)
+                original = self.api.request
+                def request(method, path, **options):
+                    response = original(method, path, **options)
+                    if method == "POST" and path == bootstrap.PREFIX + "/deployments":
+                        response["versions"] = [target]
+                    return response
+                self.api.request = request
+                with self.assertRaises(bootstrap.BootstrapError): self.apply(self.plan())
+                self.assertEqual(len(self.api.promotions), 1)
+                self.assertFalse(json.loads(self.result.read_text())["success"])
 
     def test_public_readback_failure_cannot_become_bootstrap_success(self):
         def fail(*args): raise bootstrap.BootstrapError("public bytes mismatch")

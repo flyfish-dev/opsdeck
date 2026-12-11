@@ -30,7 +30,11 @@ export async function verifyDownloadSite(baseUrl, { channel = 'preview', tag, al
     'Use the HTTPS website origin without credentials, query, or fragment');
   const request = (path, init = {}) => fetcher(new URL(path, base), {
     ...init, redirect: 'error', signal: AbortSignal.timeout(180000),
-    headers: { 'Accept-Encoding': 'identity', ...init.headers },
+    headers: {
+      'Accept-Encoding': 'identity',
+      'User-Agent': 'OpsDeck-download-verification/1.0 (+https://github.com/flyfish-dev/opsdeck)',
+      ...init.headers,
+    },
   });
   requireCheck(['stable', 'preview'].includes(channel), 'Invalid release channel');
   requireCheck(tag === undefined || /^v(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-preview\.[1-9]\d*)?$/.test(tag), 'Invalid exact release tag');

@@ -9,7 +9,9 @@
 在仓库根目录执行：
 
 ```bash
+npm ci
 npm ci --prefix website
+npm run build:website-demo
 npm run build --prefix website
 npm test --prefix website
 python3 -m unittest discover -s website/scripts/tests -v
@@ -26,6 +28,19 @@ python3 website/scripts/sync-release.py \
 npm run build --prefix website
 npm test --prefix website
 ```
+
+## 在线演示
+
+`https://opsdeck.flyfish.group/demo/` 提供使用虚构资料的独立练习应用。
+网站工作流先安装根目录锁定依赖并运行 `npm run build:website-demo`，再将
+生成的 `website/public/demo/` 与官网一并构建、保留哈希和部署。
+生成目录不提交到源码仓库，部署始终从当前可信 `main` 重建。
+
+公开演示使用单独的浏览器存储和账套标识，不允许切换到真实账套或导入真实备份。
+报税服务实例不启用，`/demo/*` 的 CSP 另设 `connect-src 'none'`；该路径仅为
+应用的动态布局允许内联样式，仍保留同源脚本、禁用对象嵌入及表单提交等约束。
+主站的 CSP 不变。进入演示使用常规链接加载独立应用，不交给官网的 SPA 路由。
+实际演示 HTML 字节与 CSP 会在生产部署后读回核验。
 
 完整测试包含构建产物检查，因此干净检出时必须先构建；正式发布会对 prepare 后的
 实际版本目录及新生成的网页再次验收。

@@ -256,6 +256,8 @@ test('public acceptance hashes all 28 exact-version assets and requires actual c
   const f = fixture();
   const urls = [];
   const fetcher = async (url, init) => {
+    assert.equal(init.headers['User-Agent'], 'OpsDeck-download-verification/1.0 (+https://github.com/flyfish-dev/opsdeck)');
+    assert.equal(init.headers['Accept-Encoding'], 'identity');
     urls.push(url.pathname);
     const response = await f.request(url.pathname + url.search, init);
     if (response.status === 206) {

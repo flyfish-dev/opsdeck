@@ -36,6 +36,7 @@ COMMIT = re.compile(r"[0-9a-f]{40}")
 IDENTIFIER = re.compile(r"[0-9a-f]{32}")
 BUCKET = re.compile(r"[a-z0-9][a-z0-9-]{1,61}[a-z0-9]")
 MAX_API_BYTES = 2 * 1024 * 1024
+DEMO_CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'"
 
 
 class DeployError(ValueError):
@@ -147,6 +148,11 @@ def prepare_artifact(directory, environment, *, runner=command, website=WEBSITE)
         str(website / "worker/downloads.mjs"), str(fallback_path)], environment)
     require(fallback.get("repository") == REPOSITORY, "Built fallback belongs to a different repository.")
     regular(website / "dist/client/index.html")
+    if (website / "dist/client/demo/index.html").is_file():
+        regular(website / "dist/client/_headers")
+        require("/demo/*\n  ! Content-Security-Policy\n  Content-Security-Policy: " + DEMO_CSP + "\n"
+                in (website / "dist/client/_headers").read_text(encoding="utf-8"),
+                "Public practice application must retain its dedicated no-network CSP.")
     for path in (website / "dist/client").rglob("*"):
         require(not path.is_symlink(), "Static website input contains a symbolic link.")
         if path.is_file():
@@ -392,9 +398,25 @@ def verify_live(directory, plan, *, opener=None, wait=time.sleep):
                 and "text/html" in response.headers.get("Content-Type", ""), "The public website did not serve its own HTML entrypoint.")
         expected_html = (directory / "client/index.html").read_bytes()
         require(response.read(len(expected_html) + 1) == expected_html, "Public HTML differs from the retained website build.")
-    return {"httpsSourceCommitVerified": True, "fallbackSha256Verified": True,
-            "htmlBytesVerified": True, "htmlVerificationRepresentation": "xmlhttprequest",
-            "releaseCacheHitVerified": False}
+    verified = {"httpsSourceCommitVerified": True, "fallbackSha256Verified": True,
+                "htmlBytesVerified": True, "htmlVerificationRepresentation": "xmlhttprequest",
+                "releaseCacheHitVerified": False}
+    demo_html = directory / "client/demo/index.html"
+    if demo_html.is_file():
+        request = urllib.request.Request(f"https://{HOSTNAME}/demo/", headers={
+            **public_headers, "Accept": "text/html", "X-Requested-With": "XMLHttpRequest",
+        })
+        with opener.open(request, timeout=30) as response:
+            require(response.geturl() == f"https://{HOSTNAME}/demo/" and response.status == 200
+                    and "text/html" in response.headers.get("Content-Type", ""),
+                    "Public practice application did not serve its own HTML entrypoint.")
+            expected_demo = demo_html.read_bytes()
+            require(response.read(len(expected_demo) + 1) == expected_demo,
+                    "Public practice HTML differs from the retained build.")
+            require(response.headers.get("Content-Security-Policy") == DEMO_CSP,
+                    "Public practice application does not have its exact no-network CSP.")
+        verified.update(publicDemoHtmlBytesVerified=True, publicDemoNetworkBlockedByCsp=True)
+    return verified
 
 
 def deploy_artifact(directory, environment, *, api_factory=Cloudflare, runner=command, live=verify_live):

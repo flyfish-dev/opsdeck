@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 1,
+  "repository": "flyfish-dev/opsdeck",
+  "version": "0.11.2",
+  "plannedTag": "v0.11.2-preview.18",
+  "sourceCommit": "d484a94c19121340eea988b77ce0f27afdd4d51f",
+  "runId": 48776515341,
+  "runNumber": 18,
+  "runUrl": "https://github.com/flyfish-dev/opsdeck/actions/runs/48776515341",
+  "runAttempt": 2,
+  "runStatus": "completed",
+  "runConclusion": "failure",
+  "observedAt": "2026-12-11T11:49:27.414Z",
+  "releasePublished": false,
+  "verificationScope": "Historical failed candidate: five platform builds passed. Windows ARM64 failed before compilation on two fresh hosted runners; emulation and publication were skipped. Final source needs a new full build and public-download audit.",
+  "jobs": [
+    {
+      "id": 149953671319,
+      "name": "linux / build (ubuntu-24.04, x64, x86_64-unknown-linux-gnu)",
+      "runAttempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/flyfish-dev/opsdeck/actions/runs/48776515341/job/149953671319"
+    },
+    {
+      "id": 149953671413,
+      "name": "windows / build (x64)",
+      "runAttempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/flyfish-dev/opsdeck/actions/runs/48776515341/job/149953671413"
+    },
+    {
+      "id": 149953671447,
+      "name": "macos / build (macos-15-intel, x64, x86_64-apple-darwin)",
+      "runAttempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/flyfish-dev/opsdeck/actions/runs/48776515341/job/149953671447"
+    },
+    {
+      "id": 149953671488,
+      "name": "linux / build (ubuntu-24.04-arm, arm64, aarch64-unknown-linux-gnu)",
+      "runAttempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/flyfish-dev/opsdeck/actions/runs/48776515341/job/149953671488"
+    },
+    {
+      "id": 149953671579,
+      "name": "windows / build (arm64)",
+      "runAttempt": 1,
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/flyfish-dev/opsdeck/actions/runs/48776515341/job/149953671579"
+    },
+    {
+      "id": 149953671681,
+      "name": "macos / build (macos-15, arm64, aarch64-apple-darwin)",
+      "runAttempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/flyfish-dev/opsdeck/actions/runs/48776515341/job/149953671681"
+    },
+    {
+      "id": 149959515796,
+      "name": "windows / x64 packages on Windows 11 ARM64 emulation",
+      "runAttempt": 1,
+      "status": "completed",
+      "conclusion": "skipped",
+      "url": "https://github.com/flyfish-dev/opsdeck/actions/runs/48776515341/job/149959515796"
+    },
+    {
+      "id": 149961881280,
+      "name": "publish",
+      "runAttempt": 1,
+      "status": "completed",
+      "conclusion": "skipped",
+      "url": "https://github.com/flyfish-dev/opsdeck/actions/runs/48776515341/job/149961881280"
+    }
+  ],
+  "packageCount": null,
+  "metadataCount": null,
+  "windowsStartupEvidence": {
+    "scope": "Windows Server 2025 x64 only",
+    "reviewedApplicationScreenshots": 4,
+    "verifiedRecord": "windows-0.11.2-preview.18/verification.json",
+    "finalWindowsAcceptance": false,
+    "otherWindowsEnvironments": "ARM64 and fresh Windows 11 x64 emulation were not accepted in this run."
+  },
+  "workflowRecoveries": [
+    {
+      "runAttempt": 1,
+      "jobId": 149953671579,
+      "conclusion": "failure",
+      "stage": "Verify hosted desktop before compiling application packages",
+      "error": "CI desktop probe did not show a top-level window.",
+      "image": "windows-11-vs2026-arm64 20261207.238.1",
+      "applicationCompiled": false,
+      "applicationArtifactsUploaded": false
+    },
+    {
+      "runAttempt": 2,
+      "jobId": 149962137953,
+      "conclusion": "failure",
+      "stage": "Verify hosted desktop before compiling application packages",
+      "error": "CI desktop probe did not show a top-level window.",
+      "image": "windows-11-vs2026-arm64 20261207.238.1",
+      "applicationCompiled": false,
+      "applicationArtifactsUploaded": false
+    }
+  ],
+  "tagCreated": false,
+  "verifiedPublicDownloads": 0,
+  "builtPackageCount": 19,
+  "recoveryDecision": "Do not retry this unchanged probe again. Extend its bounded cold-start window wait from 10 to 60 seconds and retain child/cleanup diagnostics without weakening actual window and application checks, then publish from a new source/run.",
+  "artifacts": [
+    {
+      "id": 16520096189,
+      "name": "opsdeck-macos-arm64",
+      "bytes": 12398291,
+      "sha256": "sha256:1a02db7820e5a9ceec09f1ce1fa87f445762bdbed715ef88e0e4f97fc1eb5963",
+      "url": "https://github.com/flyfish-dev/opsdeck/actions/runs/48776515341/artifacts/16520096189"
+    },
+    {
+      "id": 16519532528,
+      "name": "opsdeck-linux-x64",
+      "bytes": 117134066,
+      "sha256": "sha256:b868c8184e67adfe9a6690c86f0dc80ccf3ed5c9744064e3c37e346916ca2634",
+      "url": "https://github.com/flyfish-dev/opsdeck/actions/runs/48776515341/artifacts/16519532528"
+    },
+    {
+      "id": 16519368036,
+      "name": "opsdeck-windows-x64",
+      "bytes": 29877801,
+      "sha256": "sha256:b28120e2f2000ce0dc1b053d376f7c39100bd1544cbcef80e8897403bf438dce",
+      "url": "https://github.com/flyfish-dev/opsdeck/actions/runs/48776515341/artifacts/16519368036"
+    },
+    {
+      "id": 16518998281,
+      "name": "windows-client-evidence-x64",
+      "bytes": 421672,
+      "sha256": "sha256:261726fab5362b5111489743ac21f40fde157f95b50df7df633bcfdcdbe82e35",
+      "url": "https://github.com/flyfish-dev/opsdeck/actions/runs/48776515341/artifacts/16518998281"
+    },
+    {
+      "id": 16518887753,
+      "name": "opsdeck-linux-arm64",
+      "bytes": 116060049,
+      "sha256": "sha256:734ba067a316a9e455a438e6ff0f64cdad53ea6270e2961d6b40a612bc075b90",
+      "url": "https://github.com/flyfish-dev/opsdeck/actions/runs/48776515341/artifacts/16518887753"
+    },
+    {
+      "id": 16518604183,
+      "name": "opsdeck-macos-x64",
+      "bytes": 13237122,
+      "sha256": "sha256:85f0a8caa182451ac47f2b8ae8c0e8980376d31bdd46d9e75794eb4b82eb27e5",
+      "url": "https://github.com/flyfish-dev/opsdeck/actions/runs/48776515341/artifacts/16518604183"
+    }
+  ]
+}

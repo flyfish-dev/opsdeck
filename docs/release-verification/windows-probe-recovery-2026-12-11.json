@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "sourceBeforeFix": "d484a94c19121340eea988b77ce0f27afdd4d51f",
+  "failedRun": 48776515341,
+  "failedJobs": [
+    149953671579,
+    149962137953
+  ],
+  "script": "scripts/verify-windows-desktop.ps1",
+  "scriptSha256": "c9e4fde276b0353b3941932ea8921c29533189ee5c1e4464c92a886873217a22",
+  "findings": [
+    "The same Windows ARM64 image and unchanged probe passed run17 but timed out before compilation twice in run18.",
+    "The original probe allowed approximately 10 seconds for cold process/Windows Forms startup and retained no child output.",
+    "The exact underlying cold-start or window-initialization cause was not observable in those logs."
+  ],
+  "changes": [
+    "Bounded 60-second Stopwatch wait; real nonzero top-level window requirement retained.",
+    "Explicit NoProfile, NonInteractive and STA without execution-policy changes.",
+    "Child startup milestones include executable, reported architecture, bitness, session, apartment and shown HWND.",
+    "Immediate independent asynchronous stdout/stderr reads; bounded cleanup and drains with independent evidence persistence.",
+    "Primary startup/capture errors survive cleanup failures; cleanup errors still reject an otherwise successful probe.",
+    "The existing foreground, occlusion, installation and actual application startup gates remain intact."
+  ],
+  "localChecks": {
+    "powerShellParserVersion": "7.7.1",
+    "parserSyntaxErrors": 0,
+    "parserTokens": 1363,
+    "officialParserRuntimeSha256": "a65a8c81e51dbc4d4f492c737b0a0c635444107748bfb470b04819932dde79eb",
+    "nonCiGuardRejectedLocalExecution": true,
+    "cleanupFaultInjection": [
+      "complete streams retained",
+      "primary failure preserved when persistence fails",
+      "persistence failure rejects otherwise successful cleanup",
+      "stderr retained independently when stdout reading fails"
+    ],
+    "cleanupFaultInjectionPassed": 4,
+    "releaseSourceChecks": "passed",
+    "nodeTestsPassed": 290,
+    "pythonReleaseTestsPassed": 84,
+    "productionBuildAndLocalGatewaySmoke": "passed",
+    "readOnlyPeerReview": "passed",
+    "windowsGuiExecutedLocally": false
+  },
+  "nextRequiredGate": "New exact-source six-platform native build, Windows client evidence and public release audit; local parser and cleanup checks do not certify a Windows GUI."
+}

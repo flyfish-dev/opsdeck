@@ -1,0 +1,185 @@
+{
+  "checkedAt": "2026-12-11T11:57:33.297139+00:00",
+  "sourceCommit": "d484a94c19121340eea988b77ce0f27afdd4d51f",
+  "artifactPlanSha256": "722ae38b0bb7b400eea4c53ee2a8eeed0fb89f9b669045c083235bfd33589ee7",
+  "verificationLocation": "independent executor public HTTPS requests",
+  "live": {
+    "httpsSourceCommitVerified": true,
+    "fallbackSha256Verified": true,
+    "htmlBytesVerified": true,
+    "htmlVerificationRepresentation": "xmlhttprequest",
+    "releaseCacheHitVerified": false,
+    "publicDemoHtmlBytesVerified": true,
+    "publicDemoNetworkBlockedByCsp": true,
+    "publicManualFiles": [
+      {
+        "path": "/manual/",
+        "size": 71380,
+        "sha256": "c57c006bbeb87607b8e9ffecc4dee71c434f8891ddba3dfd9a91bf5845e11024"
+      },
+      {
+        "path": "/manual/manual.css",
+        "size": 2387,
+        "sha256": "508f4c0315cbcb47b58a9fef0bf904969a0c11cd39988bc00dd6d7339bbbb47c"
+      },
+      {
+        "path": "/manual/manifest.json",
+        "size": 4836,
+        "sha256": "878d5c6058d759dbf506240cf6a67e3597822150be4bf8b5595e3a835d2916c3"
+      },
+      {
+        "path": "/manual/images/18-voucher-review.jpg",
+        "size": 115392,
+        "sha256": "62fdbda57c7ce8e83bcee73c051cf8fdc4f242db36c38829cdf742096562f499"
+      },
+      {
+        "path": "/manual/images/02-profit-report.jpg",
+        "size": 76990,
+        "sha256": "d0aab0196fa0bcd1408667e7a1c6b386af8d7b6fba82f44c46e5228cd234a84c"
+      },
+      {
+        "path": "/manual/images/03-download-page.jpg",
+        "size": 78453,
+        "sha256": "0b6b6f1033263c4fa9448cd1716bbd610beabee5669c09c715ec0d05f5569beb"
+      },
+      {
+        "path": "/manual/images/04-profile-settings.jpg",
+        "size": 110961,
+        "sha256": "9489303a4394736e8bb2550a4d2172a18a8eb9ac69dc4aca08a7b75e12e0e481"
+      },
+      {
+        "path": "/manual/images/05-demo-workspace.jpg",
+        "size": 95038,
+        "sha256": "e32816a06c74529472cdd389f0c4b0bef7235c92d484e12d6a1ff57a910e7c63"
+      },
+      {
+        "path": "/manual/images/06-dashboard.jpg",
+        "size": 104968,
+        "sha256": "b5a89953e65d05b5379228a01e5c71bf6c234647c6cac36125dd21c2876a7c8f"
+      },
+      {
+        "path": "/manual/images/07-contract-detail.jpg",
+        "size": 92102,
+        "sha256": "1a74d15c0846f5cbc4cf3ec619268208b799c6495e32655b8a79b27621889446"
+      },
+      {
+        "path": "/manual/images/08-sales-invoice-form.jpg",
+        "size": 118561,
+        "sha256": "ea319f1d4608fee5cce5161fa6f4af393179c03fe275d2c0795357ca0c435b88"
+      },
+      {
+        "path": "/manual/images/11-linked-transaction.jpg",
+        "size": 102874,
+        "sha256": "458c215aea76b5c8b9df30a0a9484c692f10b53f2c3eba145985eb1625563d7a"
+      },
+      {
+        "path": "/manual/images/10-purchase-invoice.jpg",
+        "size": 119400,
+        "sha256": "9915a87d7c9807639cc73893ff5eac51de721ccf069fe8f2284b46ed451808eb"
+      },
+      {
+        "path": "/manual/images/12-partial-payment.jpg",
+        "size": 103978,
+        "sha256": "ef190fd35d3d5c851384d1b57089effbb09f193b32fe424cde8b110028882cdb"
+      },
+      {
+        "path": "/manual/images/13-late-invoice.jpg",
+        "size": 114089,
+        "sha256": "9d2e1af92024ba613a7df1253cd309e203ec59c22c59fff29c0d29b4c92c0ca2"
+      },
+      {
+        "path": "/manual/images/14-red-invoice.jpg",
+        "size": 119987,
+        "sha256": "b5e83705074493ee8a562b10e7f0439e18d589b4e11ecfa7fabb026c1265e427"
+      },
+      {
+        "path": "/manual/images/15-invoice-recycle-action.jpg",
+        "size": 120645,
+        "sha256": "7ab5aba9eada514de9144a977f7b8537cbd7008f8ca9dbfb9ce6f39418442c54"
+      },
+      {
+        "path": "/manual/images/16-invoice-recycle-restore.jpg",
+        "size": 97916,
+        "sha256": "2154b647a780554ab5a071d5c26c87f0e9bd8f7f06b08a2587bb9b3bf567c387"
+      },
+      {
+        "path": "/manual/images/17-link-correction.jpg",
+        "size": 113899,
+        "sha256": "3a9dba120b293d33a839a9ee74d9f0b2c8b2658e029ab2d9ad0ba0dcafde4508"
+      },
+      {
+        "path": "/manual/images/19-voucher-detail.jpg",
+        "size": 106456,
+        "sha256": "3a313cccf54068990d6d546528e093e2c9c8ffa3441add967be2b6a7151fa0d4"
+      },
+      {
+        "path": "/manual/images/20-trial-balance.jpg",
+        "size": 104996,
+        "sha256": "c114a7ffac15a33963df0e06524e0813268cddfd5d4d33c40610fb6b6bbb47f9"
+      },
+      {
+        "path": "/manual/images/21-month-closing.jpg",
+        "size": 92011,
+        "sha256": "aee28eccf65ca7abdd4cba8afdf8076fb14c45b3d1e4b65f01c426ad94c8dfb6"
+      },
+      {
+        "path": "/manual/images/22-tax-adjustment.jpg",
+        "size": 120984,
+        "sha256": "069ced58ec8035c382d6339aaadbb4e76bbdde0f7e7658852abc74d9efc7018d"
+      },
+      {
+        "path": "/manual/images/23-tax-workpaper.jpg",
+        "size": 134257,
+        "sha256": "1e959d6fce13ae1507e9fc60aa5d8156c4392899e4a5a754a76d3bf022add3ab"
+      },
+      {
+        "path": "/manual/images/24-manual-receipt.jpg",
+        "size": 109141,
+        "sha256": "702836019db203a8450f7f43ab1f6c4009d0e6d307435d404bfcb4c3b45cfa51"
+      },
+      {
+        "path": "/manual/images/25-api-unavailable.jpg",
+        "size": 97949,
+        "sha256": "d1d2513dc658a495ab0d5ff1c38926f88f152155a8f2abb9dd514be26d7c9d63"
+      },
+      {
+        "path": "/manual/images/26-api-setup.jpg",
+        "size": 137276,
+        "sha256": "55031b0f975e93a0bb8404a6da035ddc0d1dd67a54e8fcf05addbb2c06e003cc"
+      },
+      {
+        "path": "/manual/images/29-annual-report.jpg",
+        "size": 86603,
+        "sha256": "94e4a5f44ed8260263f243f788221a30f36b00124f45781975a33a43f47145c6"
+      },
+      {
+        "path": "/manual/images/30-documents.jpg",
+        "size": 72173,
+        "sha256": "501f4385ef28b06fe172c5d1c30239a0fa95e45bfd1dc7f5b1897ca6ed1f3f32"
+      },
+      {
+        "path": "/manual/images/31-import-preview.jpg",
+        "size": 93192,
+        "sha256": "36663624a066c6ef5105aed139bb37cb1f41893a0c8a6e043d952f8da0198e04"
+      },
+      {
+        "path": "/manual/images/32-backup-export.jpg",
+        "size": 72669,
+        "sha256": "461dd8e59d7322e7ba8924705772268d58335a0c40b2c34fee7d07ab32e4f43b"
+      },
+      {
+        "path": "/manual/images/33-backup-restore.jpg",
+        "size": 75620,
+        "sha256": "198a1e380c7fe1b3af134f72ddb8b4b62463c90b20296098f131163622630cd9"
+      },
+      {
+        "path": "/manual/images/35-audit-log.jpg",
+        "size": 140031,
+        "sha256": "0d00a9bb11264bb2976af3588fc96adaa0baad1cc4efe3c132592f69c37eabb1"
+      }
+    ],
+    "publicManualBytesVerified": true,
+    "publicManualScreenshotCount": 30,
+    "publicManualSourceSha256": "ce2e7b3298faddf34499493ffefbfa14e9d501d9cd363980b4256281fbb48c5f"
+  }
+}

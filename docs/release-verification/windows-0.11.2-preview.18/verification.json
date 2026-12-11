@@ -1,0 +1,238 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "d484a94c19121340eea988b77ce0f27afdd4d51f",
+  "applicationVersion": "0.11.2",
+  "runId": 48776515341,
+  "runNumber": 18,
+  "releasePublished": false,
+  "scope": "Historical Windows Server 2025 x64 native evidence only; ARM64 and Windows 11 x64 emulation not accepted. This candidate was not published.",
+  "jobId": 149953671413,
+  "jobRunAttempt": 1,
+  "jobConclusion": "success",
+  "evidenceArtifact": {
+    "id": 16518998281,
+    "bytes": 421672,
+    "sha256": "sha256:261726fab5362b5111489743ac21f40fde157f95b50df7df633bcfdcdbe82e35",
+    "independentlyVerified": true
+  },
+  "applicationLaunchesReviewed": 4,
+  "applications": [
+    {
+      "label": "installed-msi",
+      "startup": {
+        "schemaVersion": 1,
+        "processId": 6744,
+        "version": "0.11.2",
+        "architecture": "x86_64",
+        "operatingSystem": "windows",
+        "stage": "frontend-ready",
+        "recordedAt": "2026-12-11T11:59:18.128695500+00:00",
+        "host": "Windows-2025Server-10.0.26100-SP0",
+        "label": "Installed MSI",
+        "executableSha256": "1e6a6a15fe34e01d526e39dfdb632fd5574f00073562644e10e2f4f420cdf270",
+        "visibleWindow": true,
+        "sqliteIntegrity": "ok"
+      },
+      "window": {
+        "titleBarActivationClick": false,
+        "foregroundProcessId": 6744,
+        "width": 1008,
+        "windowInsideWorkArea": true,
+        "height": 704,
+        "fiveContentHitTestsPassed": true,
+        "processId": 6744,
+        "foregroundVerified": true
+      },
+      "cleanup": {
+        "processId": 6744,
+        "taskkillExitCode": 0,
+        "taskkillTimedOut": false,
+        "forcedRootKill": false,
+        "processExitConfirmed": true
+      },
+      "originalScreenshot": {
+        "artifactEntry": "installed-msi.png",
+        "bytes": 99831,
+        "sha256": "4bfc2c10dd92a44c93aebd9a0bfdb44e4b95067d0f42cf65d0bf46b63cb79e43",
+        "manuallyReviewed": true,
+        "workspaceVisibleWithoutOverlays": true
+      },
+      "recordSha256": {
+        ".json": "a3370aaf8f19c25787144545b89a558a6ff048381e26824f572b89989f0a2ac1",
+        ".window.json": "2176318a3481825d2fac093be327c517e06bae1444e8afceabe3768a0e2739f3",
+        "-last-status.json": "fec1fab469e8b0ea8c5eb55a5ae92457dbdb6d7828143139d743e29bb334b5ee",
+        "-capture.log": "070780b492e3d9511fac80939e8109cd22afb39ff8b2817c2452c07b35c08871"
+      }
+    },
+    {
+      "label": "installed-nsis",
+      "startup": {
+        "schemaVersion": 1,
+        "processId": 4700,
+        "version": "0.11.2",
+        "architecture": "x86_64",
+        "operatingSystem": "windows",
+        "stage": "frontend-ready",
+        "recordedAt": "2026-12-11T11:59:27.955919900+00:00",
+        "host": "Windows-2025Server-10.0.26100-SP0",
+        "label": "Installed NSIS",
+        "executableSha256": "dfa6c9aa20b7898163725659f09a2553d3d30146276ba3a417a8e5df7ab9510f",
+        "visibleWindow": true,
+        "sqliteIntegrity": "ok"
+      },
+      "window": {
+        "foregroundVerified": true,
+        "fiveContentHitTestsPassed": true,
+        "windowInsideWorkArea": true,
+        "processId": 4700,
+        "width": 1008,
+        "foregroundProcessId": 4700,
+        "height": 704,
+        "titleBarActivationClick": false
+      },
+      "cleanup": {
+        "processId": 4700,
+        "taskkillExitCode": 0,
+        "taskkillTimedOut": false,
+        "forcedRootKill": false,
+        "processExitConfirmed": true
+      },
+      "originalScreenshot": {
+        "artifactEntry": "installed-nsis.png",
+        "bytes": 99880,
+        "sha256": "05f8b80c38841ed88270defd8d5e66a43ecc2fa12f8fc125a0067e2e8df0d22e",
+        "manuallyReviewed": true,
+        "workspaceVisibleWithoutOverlays": true
+      },
+      "recordSha256": {
+        ".json": "0e45300e962bf42d34f936d7dda31a8033efca4221809e3e9ac91c0d4d749a8d",
+        ".window.json": "2956813a60cd90d0080b3443bb32759954336290499ce04e59d84ea63cfefd33",
+        "-last-status.json": "63f68c62a5b913ab5d9a887df8f31d6b9fc168e7e0be22beafd798428f29faed",
+        "-capture.log": "6742c6b6effbad001911af677c7cc5d8405e734942ac873b91c89c62f4867cf0"
+      }
+    },
+    {
+      "label": "standalone-exe",
+      "startup": {
+        "schemaVersion": 1,
+        "processId": 2568,
+        "version": "0.11.2",
+        "architecture": "x86_64",
+        "operatingSystem": "windows",
+        "stage": "frontend-ready",
+        "recordedAt": "2026-12-11T11:59:35.034678300+00:00",
+        "host": "Windows-2025Server-10.0.26100-SP0",
+        "label": "Standalone EXE",
+        "executableSha256": "06acf5708a66d49649641f31fef2bc17a2e743b5b14fb908555f537da7aa53d1",
+        "visibleWindow": true,
+        "sqliteIntegrity": "ok"
+      },
+      "window": {
+        "width": 1008,
+        "titleBarActivationClick": false,
+        "windowInsideWorkArea": true,
+        "foregroundVerified": true,
+        "processId": 2568,
+        "height": 704,
+        "fiveContentHitTestsPassed": true,
+        "foregroundProcessId": 2568
+      },
+      "cleanup": {
+        "processId": 2568,
+        "taskkillExitCode": 0,
+        "taskkillTimedOut": false,
+        "forcedRootKill": false,
+        "processExitConfirmed": true
+      },
+      "originalScreenshot": {
+        "artifactEntry": "standalone-exe.png",
+        "bytes": 99891,
+        "sha256": "b2a7e7d67c0e53ffe5b57ff895aafab2d87a0fe1730f8fe63718b8e73dc9a07b",
+        "manuallyReviewed": true,
+        "workspaceVisibleWithoutOverlays": true
+      },
+      "recordSha256": {
+        ".json": "8e5aca097ed98cb9c634e06ce8a2b48ae2ef8c1904c7ba8729912eb360d23523",
+        ".window.json": "b5733030eb3c24fe38584d3fb5561a6a7a909941de0fdb7285bf9ed83a4c9752",
+        "-last-status.json": "9b1127d425426b355ee356872f47b045f375da7a2f3ece9c837e8fdb1be76427",
+        "-capture.log": "16db8887f352c33c31703c16fdf6d5b3d0b380020082bc5a2cee9a19c0fcd823"
+      }
+    },
+    {
+      "label": "extracted-portable-exe",
+      "startup": {
+        "schemaVersion": 1,
+        "processId": 3204,
+        "version": "0.11.2",
+        "architecture": "x86_64",
+        "operatingSystem": "windows",
+        "stage": "frontend-ready",
+        "recordedAt": "2026-12-11T11:59:41.128613600+00:00",
+        "host": "Windows-2025Server-10.0.26100-SP0",
+        "label": "Extracted portable EXE",
+        "executableSha256": "06acf5708a66d49649641f31fef2bc17a2e743b5b14fb908555f537da7aa53d1",
+        "visibleWindow": true,
+        "sqliteIntegrity": "ok"
+      },
+      "window": {
+        "windowInsideWorkArea": true,
+        "height": 704,
+        "foregroundProcessId": 3204,
+        "processId": 3204,
+        "titleBarActivationClick": false,
+        "width": 1008,
+        "fiveContentHitTestsPassed": true,
+        "foregroundVerified": true
+      },
+      "cleanup": {
+        "processId": 3204,
+        "taskkillExitCode": 0,
+        "taskkillTimedOut": false,
+        "forcedRootKill": false,
+        "processExitConfirmed": true
+      },
+      "originalScreenshot": {
+        "artifactEntry": "extracted-portable-exe.png",
+        "bytes": 99891,
+        "sha256": "b2a7e7d67c0e53ffe5b57ff895aafab2d87a0fe1730f8fe63718b8e73dc9a07b",
+        "manuallyReviewed": true,
+        "workspaceVisibleWithoutOverlays": true
+      },
+      "recordSha256": {
+        ".json": "5ba10ff486603ba94d21c443460a78d61c9441383c7e31e9a36451d999acfd5e",
+        ".window.json": "e168a641c9b6df708005c3a7b10c23a0f6f4567d7a53710aee9958e3ae7fbc22",
+        "-last-status.json": "db74b4e03fcd14880fd32dbafc466bd1c55793b43808fea2babfccdd3b78d882",
+        "-capture.log": "cdc94f340fb251f8b097a3cb4fd32024869cb8ad055b04ca61d17a88bc55fe13"
+      }
+    }
+  ],
+  "installerPayloadComparisons": {
+    "msi": {
+      "architecture": "x64",
+      "bundleType": "msi",
+      "markerOffset": 13667378,
+      "allowedMarkerChange": "UNK->MSI",
+      "standaloneSha256": "06acf5708a66d49649641f31fef2bc17a2e743b5b14fb908555f537da7aa53d1",
+      "expectedInstalledSha256": "1e6a6a15fe34e01d526e39dfdb632fd5574f00073562644e10e2f4f420cdf270",
+      "installedSha256": "1e6a6a15fe34e01d526e39dfdb632fd5574f00073562644e10e2f4f420cdf270",
+      "size": 17603072,
+      "allOtherBytesIdentical": true
+    },
+    "nsis": {
+      "architecture": "x64",
+      "bundleType": "nsis",
+      "markerOffset": 13667378,
+      "allowedMarkerChange": "UNK->NSS",
+      "standaloneSha256": "06acf5708a66d49649641f31fef2bc17a2e743b5b14fb908555f537da7aa53d1",
+      "expectedInstalledSha256": "dfa6c9aa20b7898163725659f09a2553d3d30146276ba3a417a8e5df7ab9510f",
+      "installedSha256": "dfa6c9aa20b7898163725659f09a2553d3d30146276ba3a417a8e5df7ab9510f",
+      "size": 17603072,
+      "allOtherBytesIdentical": true
+    }
+  },
+  "preservedOriginalMsiScreenshot": {
+    "file": "x64-installed-msi.png",
+    "sha256": "4bfc2c10dd92a44c93aebd9a0bfdb44e4b95067d0f42cf65d0bf46b63cb79e43",
+    "byteForByteOriginal": true
+  }
+}

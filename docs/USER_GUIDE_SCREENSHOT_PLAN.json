@@ -2,7 +2,7 @@
   "schema": "opsdeck.user-guide.screenshot-plan.v1",
   "updated": "2026-12-11",
   "manual": "docs/USER_GUIDE.md",
-  "status": "captured_all_30_pending_final_release_recaptures",
+  "status": "captured_all_30_pending_final_download_page",
   "image_directory": "docs/user-guide/screenshots",
   "markdown_image_prefix": "user-guide/screenshots/",
   "capture": {
@@ -40,16 +40,16 @@
       "steps": "选择与UG18同一演示月份的利润表，展示实际示例收入、费用、利润和仅已过账提示；手册开头4,000元为独立文字例子，图注注明截图使用内置演示账套。",
       "assertion": "与UG01同一账套、同一期间，收入和资金口径说明一致。",
       "required": true,
-      "status": "captured_and_visually_checked",
+      "status": "final_recapture_visually_checked",
       "chapters": [
         1,
         17
       ],
-      "actual_caption": "2026年12月利润表：补关联更正已过账，营业收入与利润均为3,960.40元，成本为0；未过账的10元练习凭证不计入报表。",
-      "sha256": "d0aab0196fa0bcd1408667e7a1c6b386af8d7b6fba82f44c46e5228cd234a84c",
+      "actual_caption": "2026年12月利润表：收入合计与营业收入均为3,960.40元，营业外收入和成本费用为0，本期利润3,960.40元；10元练习草稿未计入。",
+      "sha256": "35fb2c6bb6de87f3f0d07f5b4f40fcdcf00ce82b1cff7a9b2cf24dc506f2a177",
       "width": 1363,
       "height": 936,
-      "recapture": "pending_final_release"
+      "capture_source_commit": "d484a94c19121340eea988b77ce0f27afdd4d51f"
     },
     {
       "id": "UG03",
@@ -123,15 +123,15 @@
       "steps": "展示完整左侧菜单、总览指标、待处理事项、顶部搜索功能入口。",
       "assertion": "窗口完整，不裁掉菜单/主要金额，演示标识可见。",
       "required": true,
-      "status": "captured_and_visually_checked",
+      "status": "final_recapture_visually_checked",
       "chapters": [
         4
       ],
-      "actual_caption": "2026年12月更正后的经营总览：当月收入3,960.40元、成本0，银行累计61,060元；37,788元应收来自11月其他业务。",
-      "sha256": "b5a89953e65d05b5379228a01e5c71bf6c234647c6cac36125dd21c2876a7c8f",
+      "actual_caption": "2026年12月更正后的经营总览：本月收入合计与利润均为3,960.40元、成本费用0，银行累计61,060元；37,788元应收来自11月其他业务。",
+      "sha256": "61abb0a2fc88fe47dae0ffd70b987ae192454f3256d8eabfa8b7a8c83d856a75",
       "width": 1363,
       "height": 936,
-      "recapture": "pending_final_release"
+      "capture_source_commit": "d484a94c19121340eea988b77ce0f27afdd4d51f"
     },
     {
       "id": "UG07",
@@ -345,16 +345,16 @@
       "steps": "展示真实演示凭证列表、已过账状态、业务用途与本期营业收入；开头4,000元例子仅作文字演算，不要求截图金额刚好相同。",
       "assertion": "列表状态是真实业务状态，必要时按正常流程创建示例。",
       "required": true,
-      "status": "captured_and_visually_checked",
+      "status": "final_recapture_visually_checked",
       "chapters": [
         1,
         11
       ],
-      "actual_caption": "2026年12月凭证列表：原发票、原收款与补关联更正共3张已过账凭证，营业收入为3,960.40元；10元练习凭证已撤回为草稿。",
-      "sha256": "62fdbda57c7ce8e83bcee73c051cf8fdc4f242db36c38829cdf742096562f499",
+      "actual_caption": "2026年12月凭证列表：原发票、原收款与补关联更正共3张已过账凭证，收入合计3,960.40元；10元练习凭证已撤回为草稿。",
+      "sha256": "68911a1f4edccfb1b8c82da25c4e9177cf30c8a70ae24e840f6e1104b1ecfe08",
       "width": 1363,
       "height": 936,
-      "recapture": "pending_final_release"
+      "capture_source_commit": "d484a94c19121340eea988b77ce0f27afdd4d51f"
     },
     {
       "id": "UG19",
@@ -367,14 +367,15 @@
       "steps": "打开已审核、未过账的虚构手工凭证，展示日期、科目借贷和撤回审核入口；如展开撤回表单，说明原因至少4字。另核对已过账凭证只提供创建冲销凭证，不能直接撤回审核。",
       "assertion": "截图中已审核状态与撤回入口一致；未过账演示分录未计入银行余额，不伪造过账结果。",
       "required": true,
-      "status": "captured_and_visually_checked",
+      "status": "final_recapture_visually_checked",
       "chapters": [
         11
       ],
       "actual_caption": "已审核、尚未过账的10元虚构手工凭证：填写原因后可撤回审核。此截图尚在确认表单，分录没有计入银行余额。",
-      "sha256": "3a313cccf54068990d6d546528e093e2c9c8ffa3441add967be2b6a7151fa0d4",
+      "sha256": "23fa18805b52064ffa814ece897ef159ee2f23a7f4ed3b0dddc7756fa6c463b6",
       "width": 1363,
-      "height": 936
+      "height": 936,
+      "capture_source_commit": "d484a94c19121340eea988b77ce0f27afdd4d51f"
     },
     {
       "id": "UG20",
@@ -387,15 +388,15 @@
       "steps": "选择科目余额或明细账，展示银行、收入、应收应付等科目和期间。",
       "assertion": "与示例账套已过账数据一致。",
       "required": true,
-      "status": "captured_and_visually_checked",
+      "status": "final_recapture_visually_checked",
       "chapters": [
         12
       ],
       "actual_caption": "2026年12月科目余额：银行由57,060元增加至61,060元；本期应收借贷各4,000元互抵，期末37,788元为11月未收款。",
-      "sha256": "c114a7ffac15a33963df0e06524e0813268cddfd5d4d33c40610fb6b6bbb47f9",
+      "sha256": "e61a449a0d95acafba72978bd0ce4dd23e33306a8693d9284dda129b17cb6a73",
       "width": 1363,
       "height": 936,
-      "recapture": "pending_final_release"
+      "capture_source_commit": "d484a94c19121340eea988b77ce0f27afdd4d51f"
     },
     {
       "id": "UG21",
@@ -408,15 +409,15 @@
       "steps": "打开月末结账，展示实际检查项及结账锁定或阻断原因。",
       "assertion": "存在阻断时照实显示；不为了截图忽略检查。",
       "required": true,
-      "status": "captured_and_visually_checked",
+      "status": "final_recapture_visually_checked",
       "chapters": [
         12
       ],
-      "actual_caption": "2026年11月月末检查：9张凭证已过账、0项阻断，仍有3张发票待查验提醒；本图尚未点击结账锁定。",
-      "sha256": "aee28eccf65ca7abdd4cba8afdf8076fb14c45b3d1e4b65f01c426ad94c8dfb6",
+      "actual_caption": "2026年11月月末检查：收入合计79,588元含788元营业外收入，9张凭证已过账、0项阻断，仍有3张发票待查验；尚未结账锁定。",
+      "sha256": "032c3238e60ea9afd54604566df94a4fc7d5b262cfafb1adfed2621cb4c1b3f3",
       "width": 1363,
       "height": 936,
-      "recapture": "pending_final_release"
+      "capture_source_commit": "d484a94c19121340eea988b77ce0f27afdd4d51f"
     },
     {
       "id": "UG22",
@@ -570,14 +571,15 @@
       "steps": "用指南中的虚构两行CSV，通过导入流水打开确认导入预览，展示笔数、业务分类和确认按钮。",
       "assertion": "不要导入正式账套；系统文件上传不可用时记录限制，不能画假对话框。",
       "required": true,
-      "status": "captured_and_visually_checked",
+      "status": "final_recapture_visually_checked",
       "chapters": [
         18
       ],
       "actual_caption": "两行虚构CSV导入预览：1,500元经营收入、200元经营支出，日期在2026年7月。本图尚未点击确认导入，未改变账套。",
-      "sha256": "36663624a066c6ef5105aed139bb37cb1f41893a0c8a6e043d952f8da0198e04",
+      "sha256": "b21528135b12cf193bcccfd8ab6059950c923cfb5ee4fc414f0b232943272e40",
       "width": 1363,
-      "height": 936
+      "height": 936,
+      "capture_source_commit": "d484a94c19121340eea988b77ce0f27afdd4d51f"
     },
     {
       "id": "UG32",
@@ -797,5 +799,8 @@
         "UG35"
       ]
     }
+  ],
+  "pending_final_recapture_ids": [
+    "UG03"
   ]
 }

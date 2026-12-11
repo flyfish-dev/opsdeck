@@ -1,0 +1,18 @@
+{
+  "verifiedDownloads": [
+    {
+      "origin": "https://opsdeck.flyfish.group",
+      "tag": "v0.11.1-preview.16",
+      "sourceCommit": "5a592b21ba0ccb002e43fc5309d3b125aa568128",
+      "verifiedAssets": 28,
+      "cacheEvidence": {
+        "asset": "OpsDeck_0.11.1_linux_x64_appimage.AppImage",
+        "size": 83720696,
+        "sha256": "a624b990db96b0aa7189b47e21a26f2e2e88dfb309582915a214b346b0b06bd4",
+        "cacheStatus": "HIT",
+        "cloudflareRay": "a6844ba80eb29d6b-PDX",
+        "etag": "\"sha256-a624b990db96b0aa7189b47e21a26f2e2e88dfb309582915a214b346b0b06bd4\""
+      }
+    }
+  ]
+}

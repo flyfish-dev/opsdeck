@@ -1,0 +1,30 @@
+{
+  "checkedAt": "2026-12-11T11:52:58.580147+00:00",
+  "sourceCommit": "d484a94c19121340eea988b77ce0f27afdd4d51f",
+  "workflow": {
+    "id": 48776515374,
+    "runNumber": 34,
+    "url": "https://github.com/flyfish-dev/opsdeck/actions/runs/48776515374",
+    "conclusion": "success"
+  },
+  "artifactDigests": {
+    "deploymentZip": "e301e77b9561e53392054bb573b39dc2a16e238889ca7ebcf9864ba133f1f0d0",
+    "receiptZip": "77198ab7184c0f9ebac136f766597b4c9674be0c87525d6caae1625c5c650946"
+  },
+  "publicManual": {
+    "url": "https://opsdeck.flyfish.group/manual/",
+    "fileCount": 33,
+    "totalBytes": 3207214,
+    "sourceSha256": "ce2e7b3298faddf34499493ffefbfa14e9d501d9cd363980b4256281fbb48c5f",
+    "screenshotCount": 30,
+    "exactPublicBytesVerifiedByDeploymentJob": true,
+    "exactRetainedArtifactAndLocalSourceBytesIndependentlyVerified": true,
+    "receipt": "final-source-deployment-34.json"
+  },
+  "fallbackTag": "v0.11.1-preview.16",
+  "publicDemo": {
+    "url": "https://opsdeck.flyfish.group/demo/",
+    "exactBytesVerified": true,
+    "exactNoNetworkCspVerified": true
+  }
+}

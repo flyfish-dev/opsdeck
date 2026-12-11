@@ -1,0 +1,144 @@
+{
+  "schema": "opsdeck.browser-acceptance.v1",
+  "checked_at_utc": "2026-12-11T11:58:12.544436+00:00",
+  "source_commit": "d484a94c19121340eea988b77ce0f27afdd4d51f",
+  "source_deployment_run": 48776515374,
+  "app_version": "0.11.2",
+  "url": "https://opsdeck.flyfish.group/demo/",
+  "data_kind": "isolated fictional browser-local practice ledger",
+  "method": "normal visible browser controls and read-only DOM inspection; no application state injection",
+  "checks": [
+    {
+      "name": "income presentation",
+      "period": "2026-11",
+      "operating_revenue": 78800,
+      "nonoperating_revenue": 788,
+      "total_income": 79588,
+      "costs_expenses": 4751.82,
+      "period_profit": 74836.18,
+      "asset_liability_difference": 0
+    },
+    {
+      "name": "corrected December business",
+      "period": "2026-12",
+      "total_income": 3960.4,
+      "operating_revenue": 3960.4,
+      "nonoperating_revenue": 0,
+      "costs_expenses": 0,
+      "period_profit": 3960.4,
+      "posted_vouchers": 3,
+      "unposted_vouchers_excluded": 1
+    },
+    {
+      "name": "December account balances",
+      "bank_opening": 57060,
+      "bank_debit_turnover": 4000,
+      "bank_closing": 61060,
+      "receivable_opening": 37788,
+      "receivable_debit_turnover": 4000,
+      "receivable_credit_turnover": 4000,
+      "receivable_closing": 37788
+    },
+    {
+      "name": "withdraw reviewed unposted voucher",
+      "amount": 10,
+      "operations": [
+        "review existing synthetic draft",
+        "open details",
+        "enter reason",
+        "capture confirmation form",
+        "confirm withdrawal"
+      ],
+      "observed_result": "draft; original lines and attachment retained; no financial posting"
+    },
+    {
+      "name": "November closing preflight",
+      "posted_vouchers": 9,
+      "blockers": 0,
+      "invoice_verification_reminders": 3,
+      "period_locked": false
+    },
+    {
+      "name": "CSV import cancellation",
+      "preview_rows": 2,
+      "preview_amounts": [
+        1500,
+        200
+      ],
+      "confirmed_import": false,
+      "observed_toast": "已取消导入，账套未改变。",
+      "November_rows_after_cancel": 5,
+      "toast_evidence": "live browser accessibility observation after cancellation; later saved DOM no longer contains transient toast"
+    },
+    {
+      "name": "month field visibility",
+      "observed_values": [
+        "November 2026",
+        "December 2026"
+      ],
+      "clipped_year": false
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "docs/user-guide/screenshots/02-profit-report.jpg",
+      "sha256": "35fb2c6bb6de87f3f0d07f5b4f40fcdcf00ce82b1cff7a9b2cf24dc506f2a177",
+      "bytes": 80876,
+      "captured_at_utc": "2026-12-11T11:56:15.648600+00:00"
+    },
+    {
+      "file": "docs/user-guide/screenshots/06-dashboard.jpg",
+      "sha256": "61abb0a2fc88fe47dae0ffd70b987ae192454f3256d8eabfa8b7a8c83d856a75",
+      "bytes": 106111,
+      "captured_at_utc": "2026-12-11T11:52:46.683769+00:00"
+    },
+    {
+      "file": "docs/user-guide/screenshots/18-voucher-review.jpg",
+      "sha256": "68911a1f4edccfb1b8c82da25c4e9177cf30c8a70ae24e840f6e1104b1ecfe08",
+      "bytes": 122326,
+      "captured_at_utc": "2026-12-11T11:55:08.507056+00:00"
+    },
+    {
+      "file": "docs/user-guide/screenshots/19-voucher-detail.jpg",
+      "sha256": "23fa18805b52064ffa814ece897ef159ee2f23a7f4ed3b0dddc7756fa6c463b6",
+      "bytes": 106492,
+      "captured_at_utc": "2026-12-11T11:55:40.215781+00:00"
+    },
+    {
+      "file": "docs/user-guide/screenshots/20-trial-balance.jpg",
+      "sha256": "e61a449a0d95acafba72978bd0ce4dd23e33306a8693d9284dda129b17cb6a73",
+      "bytes": 104766,
+      "captured_at_utc": "2026-12-11T11:55:50.736024+00:00"
+    },
+    {
+      "file": "docs/user-guide/screenshots/21-month-closing.jpg",
+      "sha256": "032c3238e60ea9afd54604566df94a4fc7d5b262cfafb1adfed2621cb4c1b3f3",
+      "bytes": 91780,
+      "captured_at_utc": "2026-12-11T11:55:57.236174+00:00"
+    },
+    {
+      "file": "docs/user-guide/screenshots/31-import-preview.jpg",
+      "sha256": "b21528135b12cf193bcccfd8ab6059950c923cfb5ee4fc414f0b232943272e40",
+      "bytes": 93327,
+      "captured_at_utc": "2026-12-11T11:56:28.192891+00:00"
+    }
+  ],
+  "manual_browser_check": {
+    "url": "https://opsdeck.flyfish.group/manual/",
+    "version": "source d484 deployment, before final recapture refresh",
+    "contents_links": 21,
+    "missing_anchor_targets": 0,
+    "image_placements": 35,
+    "image_loading": "lazy; images in viewed chapter loaded at natural dimensions",
+    "navigated_to": "#section-25",
+    "horizontal_overflow": false,
+    "visible_broken_images": 0
+  },
+  "not_performed": [
+    "real taxpayer submission",
+    "tax payment",
+    "official receipt creation",
+    "November period lock"
+  ],
+  "scope_note": "This receipt records the final application presentation and synthetic UI walkthrough. Native installation and public release assets have separate run-specific evidence."
+}

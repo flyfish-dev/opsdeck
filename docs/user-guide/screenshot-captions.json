@@ -1,18 +1,20 @@
 {
   "schema": "opsdeck.user-guide.captions.v1",
   "source": "Actual public-demo UI screenshots, fictional records only",
-  "status": "complete_30_pending_final_release_recaptures",
+  "status": "complete_30_pending_final_download_page",
   "screenshots": [
     {
       "id": "UG02",
       "file": "02-profit-report.jpg",
       "markdown_path": "user-guide/screenshots/02-profit-report.jpg",
-      "caption": "2026年12月利润表：补关联更正已过账，营业收入与利润均为3,960.40元，成本为0；未过账的10元练习凭证不计入报表。",
-      "review_status": "visually_checked",
-      "sha256": "d0aab0196fa0bcd1408667e7a1c6b386af8d7b6fba82f44c46e5228cd234a84c",
-      "bytes": 76990,
+      "caption": "2026年12月利润表：收入合计与营业收入均为3,960.40元，营业外收入和成本费用为0，本期利润3,960.40元；10元练习草稿未计入。",
+      "review_status": "final_recapture_visually_checked",
+      "sha256": "35fb2c6bb6de87f3f0d07f5b4f40fcdcf00ce82b1cff7a9b2cf24dc506f2a177",
+      "bytes": 80876,
       "width": 1363,
-      "height": 936
+      "height": 936,
+      "capture_source_commit": "d484a94c19121340eea988b77ce0f27afdd4d51f",
+      "capture_url": "https://opsdeck.flyfish.group/demo/"
     },
     {
       "id": "UG03",
@@ -51,12 +53,14 @@
       "id": "UG06",
       "file": "06-dashboard.jpg",
       "markdown_path": "user-guide/screenshots/06-dashboard.jpg",
-      "caption": "2026年12月更正后的经营总览：当月收入3,960.40元、成本0，银行累计61,060元；37,788元应收来自11月其他业务。",
-      "review_status": "visually_checked",
-      "sha256": "b5a89953e65d05b5379228a01e5c71bf6c234647c6cac36125dd21c2876a7c8f",
-      "bytes": 104968,
+      "caption": "2026年12月更正后的经营总览：本月收入合计与利润均为3,960.40元、成本费用0，银行累计61,060元；37,788元应收来自11月其他业务。",
+      "review_status": "final_recapture_visually_checked",
+      "sha256": "61abb0a2fc88fe47dae0ffd70b987ae192454f3256d8eabfa8b7a8c83d856a75",
+      "bytes": 106111,
       "width": 1363,
-      "height": 936
+      "height": 936,
+      "capture_source_commit": "d484a94c19121340eea988b77ce0f27afdd4d51f",
+      "capture_url": "https://opsdeck.flyfish.group/demo/"
     },
     {
       "id": "UG07",
@@ -172,45 +176,53 @@
       "id": "UG18",
       "file": "18-voucher-review.jpg",
       "markdown_path": "user-guide/screenshots/18-voucher-review.jpg",
-      "caption": "2026年12月凭证列表：原发票、原收款与补关联更正共3张已过账凭证，营业收入为3,960.40元；10元练习凭证已撤回为草稿。",
-      "review_status": "visually_checked",
-      "sha256": "62fdbda57c7ce8e83bcee73c051cf8fdc4f242db36c38829cdf742096562f499",
-      "bytes": 115392,
+      "caption": "2026年12月凭证列表：原发票、原收款与补关联更正共3张已过账凭证，收入合计3,960.40元；10元练习凭证已撤回为草稿。",
+      "review_status": "final_recapture_visually_checked",
+      "sha256": "68911a1f4edccfb1b8c82da25c4e9177cf30c8a70ae24e840f6e1104b1ecfe08",
+      "bytes": 122326,
       "width": 1363,
-      "height": 936
+      "height": 936,
+      "capture_source_commit": "d484a94c19121340eea988b77ce0f27afdd4d51f",
+      "capture_url": "https://opsdeck.flyfish.group/demo/"
     },
     {
       "id": "UG19",
       "file": "19-voucher-detail.jpg",
       "markdown_path": "user-guide/screenshots/19-voucher-detail.jpg",
       "caption": "已审核、尚未过账的10元虚构手工凭证：填写原因后可撤回审核。此截图尚在确认表单，分录没有计入银行余额。",
-      "review_status": "visually_checked",
-      "sha256": "3a313cccf54068990d6d546528e093e2c9c8ffa3441add967be2b6a7151fa0d4",
-      "bytes": 106456,
+      "review_status": "final_recapture_visually_checked",
+      "sha256": "23fa18805b52064ffa814ece897ef159ee2f23a7f4ed3b0dddc7756fa6c463b6",
+      "bytes": 106492,
       "width": 1363,
-      "height": 936
+      "height": 936,
+      "capture_source_commit": "d484a94c19121340eea988b77ce0f27afdd4d51f",
+      "capture_url": "https://opsdeck.flyfish.group/demo/"
     },
     {
       "id": "UG20",
       "file": "20-trial-balance.jpg",
       "markdown_path": "user-guide/screenshots/20-trial-balance.jpg",
       "caption": "2026年12月科目余额：银行由57,060元增加至61,060元；本期应收借贷各4,000元互抵，期末37,788元为11月未收款。",
-      "review_status": "visually_checked",
-      "sha256": "c114a7ffac15a33963df0e06524e0813268cddfd5d4d33c40610fb6b6bbb47f9",
-      "bytes": 104996,
+      "review_status": "final_recapture_visually_checked",
+      "sha256": "e61a449a0d95acafba72978bd0ce4dd23e33306a8693d9284dda129b17cb6a73",
+      "bytes": 104766,
       "width": 1363,
-      "height": 936
+      "height": 936,
+      "capture_source_commit": "d484a94c19121340eea988b77ce0f27afdd4d51f",
+      "capture_url": "https://opsdeck.flyfish.group/demo/"
     },
     {
       "id": "UG21",
       "file": "21-month-closing.jpg",
       "markdown_path": "user-guide/screenshots/21-month-closing.jpg",
-      "caption": "2026年11月月末检查：9张凭证已过账、0项阻断，仍有3张发票待查验提醒；本图尚未点击结账锁定。",
-      "review_status": "visually_checked",
-      "sha256": "aee28eccf65ca7abdd4cba8afdf8076fb14c45b3d1e4b65f01c426ad94c8dfb6",
-      "bytes": 92011,
+      "caption": "2026年11月月末检查：收入合计79,588元含788元营业外收入，9张凭证已过账、0项阻断，仍有3张发票待查验；尚未结账锁定。",
+      "review_status": "final_recapture_visually_checked",
+      "sha256": "032c3238e60ea9afd54604566df94a4fc7d5b262cfafb1adfed2621cb4c1b3f3",
+      "bytes": 91780,
       "width": 1363,
-      "height": 936
+      "height": 936,
+      "capture_source_commit": "d484a94c19121340eea988b77ce0f27afdd4d51f",
+      "capture_url": "https://opsdeck.flyfish.group/demo/"
     },
     {
       "id": "UG22",
@@ -294,11 +306,13 @@
       "file": "31-import-preview.jpg",
       "markdown_path": "user-guide/screenshots/31-import-preview.jpg",
       "caption": "两行虚构CSV导入预览：1,500元经营收入、200元经营支出，日期在2026年7月。本图尚未点击确认导入，未改变账套。",
-      "review_status": "visually_checked",
-      "sha256": "36663624a066c6ef5105aed139bb37cb1f41893a0c8a6e043d952f8da0198e04",
-      "bytes": 93192,
+      "review_status": "final_recapture_visually_checked",
+      "sha256": "b21528135b12cf193bcccfd8ab6059950c923cfb5ee4fc414f0b232943272e40",
+      "bytes": 93327,
       "width": 1363,
-      "height": 936
+      "height": 936,
+      "capture_source_commit": "d484a94c19121340eea988b77ce0f27afdd4d51f",
+      "capture_url": "https://opsdeck.flyfish.group/demo/"
     },
     {
       "id": "UG32",
@@ -333,5 +347,8 @@
       "width": 1363,
       "height": 936
     }
+  ],
+  "pending_final_recapture_ids": [
+    "UG03"
   ]
 }

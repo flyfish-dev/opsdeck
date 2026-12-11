@@ -411,10 +411,23 @@ def state(api):
     latest = api.get(PREFIX + "/versions?page=1&per_page=1", operation="Read latest uploaded version")
     require(isinstance(latest.get("items"), list) and len(latest["items"]) == 1, "Latest uploaded version is ambiguous.")
     service = api.get(f"accounts/{ACCOUNT}/workers/services/{WORKER}", operation="Read exact CLI deployment origin")
-    origin = service.get("default_environment", {}).get("script", {}).get("last_deployed_from")
-    require(isinstance(origin, str) and 0 < len(origin) <= 128, "Deployment origin is not readable.")
+    require(isinstance(service, dict) and isinstance(service.get("default_environment"), dict), "Deployment service metadata is unavailable.")
+    script = service["default_environment"].get("script")
+    require(script is None or isinstance(script, dict), "Deployment script metadata has an invalid shape.")
+    origin = script.get("last_deployed_from") if script else None
+    require(origin is None or isinstance(origin, str) and 0 < len(origin) <= 128 and all(ord(c) >= 32 for c in origin),
+            "Deployment origin has an invalid shape.")
+    # Cloudflare documents last_deployed_from as optional. Missing provenance
+    # never becomes "dash": strict-cli still refuses it. The explicit direct
+    # API path proves the complete fixed baseline independently; bind even the
+    # unknown provenance and its raw encoding to the reviewed service digest.
+    # https://developers.cloudflare.com/api/workers/legacy/scripts/versions/methods/get/
+    origin_encoding = "script-missing" if "script" not in service["default_environment"] else "script-null" if script is None else (
+        "missing" if "last_deployed_from" not in script else "null" if origin is None else "string")
+    print("Cloudflare bootstrap read: deploymentOriginEncoding=" + origin_encoding, file=sys.stderr)
     return {"scope": ownership, "deployment": active, "activeVersion": active_version,
-            "latestUploadedVersionId": full_uuid(latest["items"][0].get("id")), "lastDeployedFrom": origin}
+            "latestUploadedVersionId": full_uuid(latest["items"][0].get("id")), "lastDeployedFrom": origin,
+            "deploymentOriginEncoding": origin_encoding, "serviceMetadataSha256": fingerprint(service)}
 
 
 def verify_baseline(value):

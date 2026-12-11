@@ -146,6 +146,50 @@ class BootstrapTests(unittest.TestCase):
                 setattr(self.api, field, saved)
         self.assertEqual(self.plan("strict-cli")["uploadMethod"], "strict-cli")
 
+    def test_optional_origin_is_pinned_for_direct_api_and_never_assumed_dash(self):
+        for response, encoding in [({"default_environment": {"script": {}}}, "missing"),
+                                   ({"default_environment": {"script": {"last_deployed_from": None}}}, "null"),
+                                   ({"default_environment": {}}, "script-missing"),
+                                   ({"default_environment": {"script": None}}, "script-null")]:
+            with self.subTest(encoding=encoding):
+                self.api = Api(self.fixture)
+                original = self.api.request
+                def request(method, path, **options):
+                    if method == "GET" and path == f"accounts/{bootstrap.ACCOUNT}/workers/services/{bootstrap.WORKER}":
+                        return copy.deepcopy(response)
+                    return original(method, path, **options)
+                with mock.patch.object(self.api, "request", side_effect=request):
+                    with self.assertRaisesRegex(bootstrap.BootstrapError, "Strict CLI"):
+                        self.plan("strict-cli")
+                    plan = self.plan("direct-api")
+                    self.assertIsNone(plan["before"]["lastDeployedFrom"])
+                    self.assertEqual(plan["before"]["deploymentOriginEncoding"], encoding)
+                    self.assertEqual(plan["before"]["serviceMetadataSha256"], bootstrap.fingerprint(response))
+                    self.assertEqual(self.api.stage_count, 0)
+                    self.assertTrue(self.apply(plan)["success"])
+
+    def test_optional_origin_cannot_hide_changed_service_metadata_or_invalid_shapes(self):
+        response = {"default_environment": {"script": {}}}
+        original = self.api.request
+        def request(method, path, **options):
+            if method == "GET" and path == f"accounts/{bootstrap.ACCOUNT}/workers/services/{bootstrap.WORKER}":
+                return copy.deepcopy(response)
+            return original(method, path, **options)
+        with mock.patch.object(self.api, "request", side_effect=request):
+            plan = self.plan("direct-api")
+            response["default_environment"]["script"]["last_deployed_from"] = None
+            with self.assertRaisesRegex(bootstrap.BootstrapError, "since review"):
+                self.apply(plan)
+            for response in [[], {}, {"default_environment": []}, {"default_environment": {"script": []}},
+                             {"default_environment": {"script": {"last_deployed_from": []}}},
+                             {"default_environment": {"script": {"last_deployed_from": ""}}},
+                             {"default_environment": {"script": {"last_deployed_from": "dash\n"}}}]:
+                with self.subTest(response=response):
+                    with self.assertRaises(bootstrap.BootstrapError):
+                        self.plan("direct-api")
+        self.assertEqual(self.api.stage_count, 0)
+        self.assertFalse(self.api.promotions)
+
     def test_foreign_scope_public_bucket_and_nonstatic_baseline_stop_before_stage(self):
         scenarios = [
             (lambda: self.api.zone["account"].update(id="f" * 32), "Zone"),

@@ -114,6 +114,15 @@ def extract_zip(archive, output):
 
 class ArtifactGitHub(publisher.GitHub):
     """Retain fixed read phases and numeric failure status, never CLI output."""
+    def download(self, endpoint, destination):
+        require(re.fullmatch(rf"repos/{REPO}/actions/artifacts/[1-9]\d*/zip", endpoint) is not None,
+                "Bootstrap downloads only exact Actions artifact ZIP endpoints in this repository.")
+        # Actions archive endpoints negotiate GitHub JSON before their signed
+        # 302 redirect. The release-asset octet-stream media type returns 415.
+        # https://docs.github.com/en/rest/actions/artifacts#download-an-artifact
+        with destination.open("xb") as output:
+            self._run(["api", endpoint, "--method", "GET", "--header", "Accept: application/vnd.github+json"], output)
+
     def _run(self, arguments, output=None):
         endpoint = arguments[1] if len(arguments) > 1 else ""
         phase = ("artifact-download" if endpoint.endswith("/zip") else

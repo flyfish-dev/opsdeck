@@ -394,6 +394,36 @@ class BootstrapTests(unittest.TestCase):
 
 
 class ArtifactTransportTests(unittest.TestCase):
+    def test_actions_archive_uses_documented_media_type_and_preserves_binary_zip(self):
+        client = bootstrap.ArtifactGitHub({"GH_TOKEN": "private-token"})
+        endpoint = "repos/flyfish-dev/opsdeck/actions/artifacts/99/zip"
+        payload = b"PK\x03\x04\x00\xffbinary-artifact"
+        calls = []
+        def command(arguments, output):
+            calls.append(arguments)
+            if "Accept: application/vnd.github+json" not in arguments:
+                return subprocess.CompletedProcess(arguments, 1, stderr=b"HTTP 415")
+            output.write(payload)
+            return subprocess.CompletedProcess(arguments, 0, stderr=b"")
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "artifact.zip"
+            with redirect_stderr(io.StringIO()), mock.patch.object(bootstrap.publisher.GitHub, "_run", side_effect=command):
+                client.download(endpoint, target)
+            self.assertEqual(target.read_bytes(), payload)
+            self.assertEqual(calls, [["api", endpoint, "--method", "GET", "--header", "Accept: application/vnd.github+json"]])
+
+    def test_archive_adapter_rejects_other_repositories_and_nonartifact_endpoints(self):
+        client = bootstrap.ArtifactGitHub({"GH_TOKEN": "private-token"})
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "artifact.zip"
+            for endpoint in ("repos/other/project/actions/artifacts/99/zip", "repos/flyfish-dev/opsdeck/releases/assets/99",
+                             "repos/flyfish-dev/opsdeck/actions/artifacts/99/zip?other=1", "https://example.com/artifact.zip"):
+                with mock.patch.object(bootstrap.publisher.GitHub, "_run") as command:
+                    with self.assertRaisesRegex(bootstrap.BootstrapError, "exact Actions artifact ZIP"):
+                        client.download(endpoint, target)
+                    command.assert_not_called()
+                self.assertFalse(target.exists())
+
     def test_success_preserves_exact_binary_output_and_reports_only_fixed_phase(self):
         client = bootstrap.ArtifactGitHub({"GH_TOKEN": "private-token"})
         result = subprocess.CompletedProcess([], 0, stdout=b"private-binary-output", stderr=b"private-warning")

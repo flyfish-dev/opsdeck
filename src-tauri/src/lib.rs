@@ -13,6 +13,7 @@ mod tax_engine;
 mod tax_integration;
 mod platform;
 mod platform_store;
+mod startup;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -24,9 +25,11 @@ pub fn run() {
             if let Err(err) = db::init(&app.handle()) {
                 return Err(Box::new(std::io::Error::new(std::io::ErrorKind::Other, err)));
             }
+            startup::record_native_ready(&app.handle());
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            startup::report_frontend_ready,
             platform::platform_load,
             platform::platform_load_recovery,
             platform::platform_recovery_revision,

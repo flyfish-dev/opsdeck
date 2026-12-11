@@ -98,6 +98,16 @@ export default function App() {
     };
     document.addEventListener('click',openExternal);return()=>document.removeEventListener('click',openExternal);
   },[]);
+  useEffect(()=>{
+    if(!state||loadError||!('__TAURI_INTERNALS__' in window))return;
+    let cancelled=false,secondFrame=0;
+    const firstFrame=requestAnimationFrame(()=>{secondFrame=requestAnimationFrame(()=>{
+      if(!cancelled)import('@tauri-apps/api/core').then(({invoke})=>{
+        if(!cancelled)return invoke('report_frontend_ready');
+      }).catch(()=>undefined);
+    });});
+    return()=>{cancelled=true;cancelAnimationFrame(firstFrame);cancelAnimationFrame(secondFrame);};
+  },[!!state,loadError]);
   const appendTaxAttachment=async(document:PlatformState,bytes:Uint8Array,name:string,mime:string,expectedHash?:string)=>{
     const hash=await sha256(bytes);if(expectedHash&&hash!==expectedHash)throw new Error('税务凭证原件摘要校验失败，未更新账本。');
     if(!bytes.length||bytes.length>25*1024*1024)throw new Error('税务凭证必须是 25 MB 以内的非空文件。');

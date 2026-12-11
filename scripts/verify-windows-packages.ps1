@@ -64,7 +64,7 @@ $allSigned = @($signatures | Where-Object { $_.status -ne 'Valid' }).Count -eq 0
 $result = @{
   checks = @{
     'windows-structure' = @{ status = 'passed'; detail = 'PE architecture/GUI subsystem; MSI database version/architecture; MSIX identity and exact executable payload inspected' }
-    'windows-installers-runtime' = @{ status = 'not-run'; detail = 'MSI/NSIS/MSIX clean-machine installation is not certified by this run; standalone/portable startup is checked separately' }
+    'windows-installers-runtime' = @{ status = 'not-run'; detail = 'Unsigned MSIX trusted customer installation and clean Windows 10/11 x64 hardware acceptance remain unverified. MSI and NSIS actual installation/startup are separate mandatory checks; runner OS is recorded, never inferred from package architecture.' }
   }
   distribution = @{
     ready = $false

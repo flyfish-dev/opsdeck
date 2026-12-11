@@ -57,6 +57,13 @@ jobs:
         run: pwsh -NoProfile -File scripts/build-portable-zip.ps1 -Architecture '${{ matrix.arch }}'
       - name: Run native tests, inspect packages and verify startup
         run: python scripts/verify-native-packages.py windows '${{ matrix.arch }}'
+      - name: Retain current-process Windows startup and installer evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: windows-client-evidence-${{ matrix.arch }}
+          if-no-files-found: warn
+          path: artifacts/verification/windows-client/
       - name: Bind packages to this build evidence
         run: python scripts/collect-release-packages.py windows '${{ matrix.arch }}'
       - uses: actions/upload-artifact@v7
@@ -64,3 +71,26 @@ jobs:
           name: opsdeck-windows-${{ matrix.arch }}
           if-no-files-found: error
           path: artifacts/release/windows-${{ matrix.arch }}/
+  client-x64-on-windows11:
+    name: x64 packages on Windows 11 ARM64 emulation
+    needs: build
+    runs-on: windows-11-arm
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v8
+        with:
+          name: opsdeck-windows-x64
+          path: windows-client-input
+      - name: Install and open exact built x64 packages on a fresh Windows 11 job
+        run: python scripts/verify-windows-client.py windows-client-input
+      - name: Retain Windows 11 x64 emulation evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: windows-client-evidence-x64-on-windows11-arm
+          if-no-files-found: warn
+          path: artifacts/verification/windows-client/

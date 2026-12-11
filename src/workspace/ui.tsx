@@ -1,5 +1,6 @@
 import { useDeferredValue, useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { ChevronDown, ChevronLeft, ChevronRight, Search, X, Inbox, LoaderCircle, Check, AlertCircle, ArrowUpDown } from 'lucide-react';
+import { downloadText as saveExportText } from '../platform/exports';
 
 const currencyFormatter = new Intl.NumberFormat('zh-CN', { style: 'currency', currency: 'CNY', minimumFractionDigits: 2 });
 const decimalFormatter = new Intl.NumberFormat('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -31,5 +32,5 @@ export function SubmitButton({ busy, children = '保存' }: { busy: boolean; chi
 export function Form({ onSubmit, children, className = '' }: { onSubmit: (data: FormData) => void | Promise<void>; children: ReactNode; className?: string }) { const [error, setError] = useState(''); const [pending, setPending] = useState(false); async function submit(event: FormEvent<HTMLFormElement>) { event.preventDefault(); setError(''); setPending(true); const data = new FormData(event.currentTarget); try { await onSubmit(data); } catch (err) { setError(err instanceof Error ? err.message : String(err)); } finally { setPending(false); } } return <form className={`ws-form ${className}`} onSubmit={submit}>{error && <Notice tone="error">{error}</Notice>}<fieldset disabled={pending}>{children}</fieldset></form>; }
 export function DetailList({ items }: { items: [string, ReactNode][] }) { return <dl className="ws-details">{items.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value || '—'}</dd></div>)}</dl>; }
 export function Progress({ value }: { value: number }) { return <div className="ws-progress" aria-label={`完成度 ${Math.round(value)}%`}><span style={{ width: `${Math.max(0, Math.min(100, value))}%` }}/></div>; }
-export const downloadText = (name: string, text: string, type = 'text/plain;charset=utf-8') => { const url = URL.createObjectURL(new Blob([text], { type })); const anchor = document.createElement('a'); anchor.href = url; anchor.download = name; anchor.click(); setTimeout(() => URL.revokeObjectURL(url), 10000); };
+export const downloadText = (name: string, text: string, type = 'text/plain;charset=utf-8') => saveExportText(text, name, type);
 export const csvText = (rows: unknown[][]) => '\uFEFF' + rows.map(row => row.map(cell => { let text = String(cell ?? ''); if (/^[=+@\-]/.test(text)) text = "'" + text; return '"' + text.replaceAll('"', '""') + '"'; }).join(',')).join('\r\n');

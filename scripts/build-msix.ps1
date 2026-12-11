@@ -30,7 +30,7 @@ if (!$OutputDirectory) {
   $OutputDirectory = Join-Path $Root 'artifacts\msix'
 }
 if (!(Test-Path $BinaryPath -PathType Leaf)) {
-  throw "Windows x64 application not found: $BinaryPath. Run npm run tauri -- build --target x86_64-pc-windows-msvc first."
+  throw "Windows $Architecture application not found: $BinaryPath. Build the matching Rust target first."
 }
 if ($Version -notmatch '^\d{1,5}\.\d{1,5}\.\d{1,5}\.0$') {
   throw 'MSIX version must contain four numeric parts and end in .0, for example 0.10.0.0.'

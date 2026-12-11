@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Execute native tests and package checks; never import historical acceptance results."""
 import argparse
+import ctypes
 import json
 import os
 from pathlib import Path
@@ -17,6 +18,26 @@ import zipfile
 from collect_release_support import ROOT, TARGETS, one, command, sha256, package_paths, package_evidence
 
 
+def visible_windows(process_id):
+    """Query the current process, never accept a surviving window from an earlier run."""
+    from ctypes import wintypes
+    found = []
+    callback_type = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+    user32 = ctypes.WinDLL('user32', use_last_error=True)
+    user32.GetWindowThreadProcessId.argtypes = (wintypes.HWND, ctypes.POINTER(wintypes.DWORD))
+    user32.IsWindowVisible.argtypes = (wintypes.HWND,)
+    user32.EnumWindows.argtypes = (callback_type, wintypes.LPARAM)
+    @callback_type
+    def visit(window, _):
+        owner = wintypes.DWORD()
+        user32.GetWindowThreadProcessId(window, ctypes.byref(owner))
+        if owner.value == process_id and user32.IsWindowVisible(window):
+            found.append(window)
+        return True
+    user32.EnumWindows(visit, 0)
+    return found
+
+
 def smoke(binary, family, label):
     with tempfile.TemporaryDirectory(prefix='opsdeck-smoke-') as temporary:
         scope = Path(temporary)
@@ -28,6 +49,8 @@ def smoke(binary, family, label):
             args = ['xvfb-run', '-a', 'dbus-run-session', '--', str(binary)]
             db_root = scope / 'data'
         elif family == 'windows':
+            if os.environ.get('GITHUB_ACTIONS') != 'true':
+                raise RuntimeError('Windows native acceptance is restricted to disposable CI runners')
             # Tauri uses Windows Known Folders, which are not relocated by
             # overriding APPDATA. This runs only on the disposable CI account.
             roaming = subprocess.check_output(['pwsh', '-NoProfile', '-Command',
@@ -42,12 +65,24 @@ def smoke(binary, family, label):
         with (scope / 'startup.log').open('w+') as log:
             process = subprocess.Popen(args, env=env, stdout=log, stderr=log, start_new_session=family != 'windows')
             try:
-                deadline = time.monotonic() + 25
+                deadline = time.monotonic() + (60 if family == 'windows' else 25)
                 found = None
+                ready = None
                 while time.monotonic() < deadline:
                     if process.poll() is not None:
                         log.seek(0)
                         raise RuntimeError(f'{label} exited during startup ({process.returncode}): {log.read()[-4000:]}')
+                    if family == 'windows':
+                        try:
+                            ready = json.loads((db_root / 'startup-status.json').read_text())
+                        except (OSError, ValueError):
+                            ready = None
+                        expected_version = json.loads((ROOT / 'package.json').read_text())['version']
+                        if (not ready or ready.get('processId') != process.pid or ready.get('stage') != 'frontend-ready'
+                                or ready.get('version') != expected_version or ready.get('operatingSystem') != 'windows'
+                                or not visible_windows(process.pid)):
+                            time.sleep(0.25)
+                            continue
                     databases = list(db_root.rglob('app.sqlite3')) if db_root.exists() else []
                     if databases:
                         with sqlite3.connect(str(databases[0])) as conn:
@@ -57,12 +92,30 @@ def smoke(binary, family, label):
                     time.sleep(0.25)
                 if found is None:
                     log.seek(0)
-                    raise RuntimeError(f'{label} did not initialize SQLite: {log.read()[-4000:]}')
+                    raise RuntimeError(f'{label} did not reach current-process frontend/window/SQLite readiness: {log.read()[-4000:]}')
                 time.sleep(3)
                 if process.poll() is not None:
                     raise RuntimeError(f'{label} exited after database initialization')
+                if family == 'windows':
+                    evidence = ROOT / 'artifacts/verification/windows-client'
+                    evidence.mkdir(parents=True, exist_ok=True)
+                    key = re.sub(r'[^a-z0-9]+', '-', label.lower()).strip('-')
+                    (evidence / f'{key}.json').write_text(json.dumps({**ready, 'host': host.platform(), 'label': label,
+                        'executableSha256': sha256(binary), 'visibleWindow': True, 'sqliteIntegrity': 'ok'}, indent=2))
+                    command(['pwsh', '-NoProfile', '-File', 'scripts/capture-windows-window.ps1',
+                             '-ProcessId', str(process.pid), '-OutputPath', str(evidence / f'{key}.png')])
             finally:
                 if family == 'windows':
+                    evidence = ROOT / 'artifacts/verification/windows-client'
+                    evidence.mkdir(parents=True, exist_ok=True)
+                    key = re.sub(r'[^a-z0-9]+', '-', label.lower()).strip('-')
+                    try:
+                        last_status = json.loads((db_root / 'startup-status.json').read_text())
+                    except (OSError, ValueError):
+                        last_status = None
+                    (evidence / f'{key}-last-status.json').write_text(json.dumps({
+                        'processId': process.pid, 'exitCodeBeforeCleanup': process.poll(),
+                        'startupStatus': last_status, 'host': host.platform()}, indent=2))
                     subprocess.run(['taskkill', '/PID', str(process.pid), '/T', '/F'], capture_output=True)
                 else:
                     try:
@@ -73,7 +126,8 @@ def smoke(binary, family, label):
                     process.wait(timeout=8)
                 except subprocess.TimeoutExpired:
                     process.kill()
-        return f'{label}: process stayed alive and initialized an integrity-checked SQLite database on {host.platform()}; UI interactions are covered separately'
+        detail = 'current-process rendered workspace ready, visible window and captured screenshot; ' if family == 'windows' else ''
+        return f'{label}: {detail}process stayed alive with an integrity-checked SQLite database on {host.platform()}'
 
 
 def verify(family, arch):
@@ -192,6 +246,9 @@ def verify(family, arch):
         native = json.loads((ROOT / f'artifacts/verification/windows-signing-{arch}.json').read_text(encoding='utf-8-sig'))
         distribution = native['distribution']
         checks.update(native['checks'])
+        command(['pwsh', '-NoProfile', '-File', 'scripts/verify-windows-installers.ps1', '-Architecture', arch])
+        installers = json.loads((ROOT / f'artifacts/verification/windows-installers-{arch}.json').read_text(encoding='utf-8-sig'))
+        checks.update(installers['checks'])
         binary = release / 'indiebiz-manager.exe'
         checks['exe-startup'] = {'status': 'passed', 'detail': smoke(binary, family, 'Standalone EXE')}
         archive = one(ROOT / 'artifacts/portable', '*.zip')
@@ -218,5 +275,14 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('platform', choices=['windows', 'macos', 'linux'])
     parser.add_argument('architecture', choices=['x64', 'arm64'])
+    parser.add_argument('--smoke-binary', type=Path)
+    parser.add_argument('--smoke-label', default='Installed application')
     args = parser.parse_args()
-    verify(args.platform, args.architecture)
+    if args.smoke_binary:
+        if args.platform != 'windows':
+            parser.error('--smoke-binary is only supported by Windows installer acceptance')
+        from windows_pe import inspect_file
+        inspect_file(args.smoke_binary, architecture=args.architecture)
+        print(smoke(args.smoke_binary, args.platform, args.smoke_label))
+    else:
+        verify(args.platform, args.architecture)

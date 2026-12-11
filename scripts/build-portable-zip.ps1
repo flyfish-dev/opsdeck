@@ -30,7 +30,7 @@ if (![IO.Path]::IsPathRooted($OutputDirectory)) {
 }
 $OutputDirectory = [IO.Path]::GetFullPath($OutputDirectory)
 if (!(Test-Path $BinaryPath -PathType Leaf)) {
-  throw "Windows x64 application not found: $BinaryPath"
+  throw "Windows $Architecture application not found: $BinaryPath"
 }
 
 $stream = [IO.File]::OpenRead($BinaryPath)
@@ -68,8 +68,29 @@ try {
   Copy-Item (Join-Path $Root 'PRIVACY.md') (Join-Path $payload 'PRIVACY.md') -Force
   $readme = Get-Content (Join-Path $Root 'packaging\windows\PORTABLE_README.txt') -Raw -Encoding UTF8
   $readme = $readme.Replace('{{VERSION}}', $Version)
+  $readme = $readme.Replace('{{ARCHITECTURE}}', $Architecture)
   [IO.File]::WriteAllText((Join-Path $payload 'PORTABLE_README.txt'), $readme, (New-Object Text.UTF8Encoding($true)))
-  $launcher = "@echo off`r`nsetlocal`r`nstart `"OpsDeck`" `"%~dp0indiebiz-manager.exe`"`r`nendlocal`r`n"
+  Copy-Item (Join-Path $Root 'packaging/windows/Check-OpsDeck.ps1') (Join-Path $payload 'Check-OpsDeck.ps1')
+  @{ version = $Version; architecture = $Architecture; executableSha256 = (Get-FileHash $BinaryPath -Algorithm SHA256).Hash.ToLowerInvariant() } |
+    ConvertTo-Json | Set-Content (Join-Path $payload 'portable-manifest.json') -Encoding UTF8
+  $launcher = @'
+@echo off
+setlocal
+set "OPSDECK_NATIVE_ARCH=%PROCESSOR_ARCHITEW6432%"
+if not defined OPSDECK_NATIVE_ARCH set "OPSDECK_NATIVE_ARCH=%PROCESSOR_ARCHITECTURE%"
+if /I "{{ARCHITECTURE}}"=="arm64" if /I not "%OPSDECK_NATIVE_ARCH%"=="ARM64" goto wrong_arch
+if /I "{{ARCHITECTURE}}"=="x64" if /I "%OPSDECK_NATIVE_ARCH%"=="x86" goto wrong_arch
+start "OpsDeck" "%~dp0indiebiz-manager.exe"
+exit /b
+:wrong_arch
+echo This OpsDeck package is for {{ARCHITECTURE}} Windows. Your Windows architecture is %OPSDECK_NATIVE_ARCH%.
+echo Use x64 for Intel/AMD 64-bit Windows and ARM64 for Windows on Arm.
+echo Download the matching setup at https://opsdeck.flyfish.group/download?platform=windows
+echo No 32-bit Windows application is currently published. Do not disable Windows security.
+pause
+exit /b 1
+'@
+  $launcher = $launcher.Replace('{{ARCHITECTURE}}', $Architecture).Replace("`r`n", "`n").Replace("`n", "`r`n")
   [IO.File]::WriteAllText((Join-Path $payload 'Start-OpsDeck.cmd'), $launcher, [Text.Encoding]::ASCII)
 
   Add-Type -AssemblyName System.IO.Compression
@@ -87,7 +108,7 @@ try {
   $archive = [IO.Compression.ZipFile]::OpenRead($zipPath)
   try {
     $entries = @($archive.Entries | ForEach-Object { $_.FullName -replace '\\', '/' })
-    foreach ($required in @('OpsDeck/indiebiz-manager.exe', 'OpsDeck/Start-OpsDeck.cmd', 'OpsDeck/PORTABLE_README.txt', 'OpsDeck/LICENSE', 'OpsDeck/PRIVACY.md')) {
+    foreach ($required in @('OpsDeck/indiebiz-manager.exe', 'OpsDeck/Start-OpsDeck.cmd', 'OpsDeck/PORTABLE_README.txt', 'OpsDeck/Check-OpsDeck.ps1', 'OpsDeck/portable-manifest.json', 'OpsDeck/LICENSE', 'OpsDeck/PRIVACY.md')) {
       if ($entries -notcontains $required) { throw "Portable ZIP is missing required entry: $required. Entries: $($entries -join ', ')" }
     }
   } finally {

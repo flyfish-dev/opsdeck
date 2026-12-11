@@ -1,0 +1,40 @@
+# Windows 启动与安装验收
+
+## 2026-12-11 发现的旧下载问题
+
+旧 `continuous` 发布中的通用名称 `indiebiz-manager.exe` 实际是 **ARM64**：PE Machine `0xaa64`，14,947,840 字节，SHA-256 `e464bceb2838301a03f19e50dcdb6d7624c6d673ca9ffa1f23d7cf2339ca88c6`。它不能在 Intel / AMD x64 Windows 上执行。旧版聚合脚本按路径排序，把第一个同名文件保留为通用名称，之后才给重复名称加目录前缀，因此 ARM64 文件获得了容易误选的短名称。
+
+这个下载缺陷能够解释“此应用无法在你的电脑上运行”的报错，但尚未取得客户实际文件的 SHA-256 和 Windows 系统类型，不能认定每一个相同报错都由此导致。客户可能下载了旧文件、选错架构、使用了 32 位 Windows，或下载未完整完成。
+
+已独立检查公开的 `v0.11.0-preview.6` x64 文件：
+
+| 文件 | 实际类型 | 字节 | SHA-256 |
+| --- | --- | ---: | --- |
+| `OpsDeck_0.11.0_windows_x64_standalone.exe` | PE32+ / x64 / Windows GUI | 17,604,096 | `6bd30734028f371b27cc42ad0dc360c8252acec2c6ddc91d1e421e5ad44c39ce` |
+| `OpsDeck_0.11.0_windows_x64_setup.exe` | NSIS 的 PE32 / x86 引导器 | 4,547,823 | `fa41dc0f98e8482a06268ae70324d0c5cee8b1aee6b7aed18ccc855483d6ea5d` |
+
+NSIS 引导器为 x86 不代表其安装的应用是 32 位；必须继续验证安装后的应用载荷。上述两个公开文件的大小和 SHA-256 与 GitHub Release 元数据一致，独立解析的 PE 文件边界、代码段、入口地址和 GUI 子系统有效。它们不是伪装成 EXE 的网页，也未在发布源中被替换成 ARM64。
+
+参考：[旧版聚合脚本](https://github.com/flyfish-dev/opsdeck/blob/2c5d3a1ad67faab9c1b023f6ad0dadcee3ce3213/scripts/prepare-release-assets.py)、[当前预发布](https://github.com/flyfish-dev/opsdeck/releases/tag/v0.11.0-preview.6)、[Microsoft PE 格式](https://learn.microsoft.com/en-us/windows/win32/debug/pe-format)。
+
+## 当前发布的必需检查
+
+1. 聚合后再次检查最终下载文件的命名和实际 PE 结构，拒绝没有版本、平台、架构和格式的通用文件名；x64/ARM64 以二进制实际 Machine 字段为准。
+2. 解开 ZIP 和 MSIX，核对应用架构、完整载荷 SHA-256 和 MSIX 身份；NSIS 引导器与内部应用分开识别。
+3. 在 Windows 构建机实际安装 MSI、执行 NSIS 安装器，核对安装后的应用与该批次原始 EXE 的完整 SHA-256，再启动应用并卸载。
+4. 启动必须同时满足当前进程的前端工作区就绪报告、可见窗口、持续运行和 SQLite 完整性；不再只依据旧数据库文件或进程存活判定成功。保留窗口截图和不含账务信息的启动记录供人工复核。
+5. 在单独的 Windows 11 ARM64 作业中下载本次 x64 构建产物，不重新编译，重复安装版和便携版启动检查。这只证明该 Windows 11 环境中的 x64 仿真运行。
+
+这些检查在当前批次 CI 实际通过后才构成该批次证据。新增检查的代码本身不等于验收通过。`windows-latest` 的实际运行环境是 Windows Server；它不证明客户使用的 Windows 10/11 Intel/AMD 硬件已经通过测试。原生 Windows 10/11 x64 硬件仍需客户环境或独立测试主机复验。MSIX 未获得受信任签名，不能把工程包安装当作客户分发认证。
+
+参考：[GitHub 托管运行环境](https://github.com/actions/runner-images)、[Tauri Windows 安装器与运行库说明](https://v2.tauri.app/distribute/windows-installer/)。
+
+## 客户应如何选择和核对
+
+在 Windows“设置 → 系统 → 系统信息 → 系统类型”中确认系统类型。Intel / AMD 的 64 位系统选择 **Windows x64 安装版**；Windows on Arm 选择 **ARM64**。32 位 Windows 没有对应安装包。首次使用优先安装版，单独的免安装 EXE 不负责安装 WebView2。
+
+便携包内的 `Start-OpsDeck.cmd` 会在明确的架构不匹配时阻止启动并显示下载说明；`Check-OpsDeck.ps1` 可只读输出 Windows 版本、应用架构、SHA-256、签名和 WebView2 状态，不读取账套、不发送网络请求。如果企业执行策略阻止脚本，请由管理员处理，不要求客户更改策略或关闭 Windows 安全功能。
+
+应用成功启动后，在本地应用数据目录写入 `startup-status.json`。它仅包含 schemaVersion、进程 ID、版本、CPU 架构、操作系统、就绪阶段和时间，不含经营主体、账务、附件路径或凭据。主工作区成功加载并完成渲染后才报告 `frontend-ready`；恢复或加载失败页面不会误报就绪。
+
+参考：[Microsoft WebView2 Runtime 检测](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution)。

@@ -1,0 +1,78 @@
+name: Correct the historical Windows ARM64 download label
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - scripts/repair-legacy-release.py
+      - scripts/windows_pe.py
+      - scripts/tests/test_repair_legacy_release.py
+      - .github/workflows/repair-legacy-release.yml
+  pull_request:
+    paths:
+      - scripts/repair-legacy-release.py
+      - scripts/windows_pe.py
+      - scripts/tests/test_repair_legacy_release.py
+      - .github/workflows/repair-legacy-release.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: opsdeck-historical-release-name-repair
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Verify fixed-scope metadata repair and actual PE byte inspection
+        run: python -m unittest discover -s scripts/tests -p 'test_*legacy*.py' -v
+
+  repair:
+    needs: validate
+    if: >-
+      github.repository == 'flyfish-dev/opsdeck' && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Download exact historical bytes, verify ARM64 and prepare the metadata-only plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/repair-legacy-release.py --output "$RUNNER_TEMP/opsdeck-legacy-repair"
+      - name: Retain the exact plan before updating any public metadata
+        uses: actions/upload-artifact@v7
+        with:
+          name: opsdeck-legacy-repair-plan-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/opsdeck-legacy-repair/REPAIR_PLAN.json
+          if-no-files-found: error
+          retention-days: 90
+      - name: Rename the same asset, preserve history, and verify the public bytes again
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/repair-legacy-release.py --output "$RUNNER_TEMP/opsdeck-legacy-repair" --apply
+      - name: Retain final public-download verification
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: opsdeck-legacy-repair-result-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/opsdeck-legacy-repair/REPAIR_RESULT.json
+          if-no-files-found: warn
+          retention-days: 90

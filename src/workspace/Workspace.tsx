@@ -13,6 +13,7 @@ const TaxApi = lazy(() => import('./TaxApi').then(module => ({ default: module.T
 import { Reports } from './Reports';
 import { Documents, Settings, Policy } from './Settings';
 import { version } from '../../package.json';
+import { prepareTransactionEntry, type TransactionEntry, type TransactionEntrySource } from './transaction-entry';
 import './workspace.css';
 export type { WorkspaceProps, WorkspaceServices } from './types';
 
@@ -26,7 +27,8 @@ const flatMenu = [...menu.flatMap(group => group.items), { id: 'settings' as con
 export function Workspace(props: WorkspaceProps) {
   const { state, services, busy } = props;
   const [page, setPage] = useState<Page>(() => { try { const saved = sessionStorage.getItem('indiebiz.workspace.page'); return flatMenu.some(item => item.id === saved) ? saved as Page : 'dashboard'; } catch { return 'dashboard'; } });
-  const [period, setPeriod] = useState(dateToday().slice(0, 7));
+  const [period, setPeriodValue] = useState(dateToday().slice(0, 7));
+  const [transactionRequest, setTransactionRequest] = useState<{ bookId: string; key: string; entry: TransactionEntry } | null>(null);
   const [commandOpen, setCommandOpen] = useState(false);
   const [commandQuery, setCommandQuery] = useState('');
   const [commandIndex, setCommandIndex] = useState(0);
@@ -34,15 +36,27 @@ export function Workspace(props: WorkspaceProps) {
   const [toast, setToast] = useState<{ message: string; error: boolean } | null>(null);
   const content = useRef<HTMLDivElement>(null);
   const commandRef = useRef<HTMLInputElement>(null);
-  const navigate = useCallback((next: Page) => { setPage(next); setMobileOpen(false); try { sessionStorage.setItem('indiebiz.workspace.page', next); } catch { /* Navigation remains available when browser preferences are blocked. */ } content.current?.scrollTo(0, 0); }, []);
+  const navigate = useCallback((next: Page) => { setTransactionRequest(null); setPage(next); setMobileOpen(false); try { sessionStorage.setItem('indiebiz.workspace.page', next); } catch { /* Navigation remains available when browser preferences are blocked. */ } content.current?.scrollTo(0, 0); }, []);
   const notify = useCallback((message: string, error = false) => setToast({ message, error }), []);
+  const setPeriod = useCallback((value: string) => {
+    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(value) || Number(value.slice(0,4)) < 2000 || Number(value.slice(0,4)) > 2100) { notify('请选择 2000 至 2100 年内的完整月份，当前期间已保留。', true); return; }
+    setPeriodValue(value);
+  }, [notify]);
+  const beginTransaction = useCallback((source: TransactionEntrySource = { type: 'new' }) => {
+    try {
+      const entry = prepareTransactionEntry(state, source);
+      navigate('transactions');
+      setTransactionRequest({ bookId: state.id, key: crypto.randomUUID(), entry });
+    } catch (error) { notify(error instanceof Error ? error.message : String(error), true); }
+  }, [navigate, notify, state]);
   const safeAction: WorkspaceProps['onAction'] = useCallback(async (action, expected) => { await props.onAction(action, expected); }, [props.onAction]);
   useEffect(() => { if (!toast) return; const timer = setTimeout(() => setToast(null), toast.error ? 7500 : 3600); return () => clearTimeout(timer); }, [toast]);
   useEffect(() => { const handler = (event: KeyboardEvent) => { if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); setCommandOpen(open => !open); setCommandQuery(''); setCommandIndex(0); } if (event.key === 'Escape') { setCommandOpen(false); setMobileOpen(false); } }; window.addEventListener('keydown', handler); return () => window.removeEventListener('keydown', handler); }, []);
   useEffect(() => { if (!commandOpen) return; const previous = document.activeElement as HTMLElement | null; commandRef.current?.focus(); return () => previous?.focus(); }, [commandOpen]);
   const current = flatMenu.find(item => item.id === page)!;
   const commandItems = flatMenu.filter(item => item.label.includes(commandQuery));
-  const pageProps: PageProps = { ...props, onAction: safeAction, period, setPeriod, navigate, notify };
+  const request = transactionRequest?.bookId === state.id ? transactionRequest : null;
+  const pageProps: PageProps = { ...props, onAction: safeAction, period, setPeriod, navigate, notify, beginTransaction, transactionEntry: page === 'transactions' ? request?.entry : undefined };
   const views = { dashboard: Dashboard, contracts: Contracts, invoices: Invoices, transactions: Transactions, accounting: Accounting, tax: Tax, tax_api: TaxApi, reports: Reports, documents: Documents, settings: Settings, policy: Policy };
   const View = views[page];
   const demo = props.isDemo ?? state.demo;
@@ -56,7 +70,7 @@ export function Workspace(props: WorkspaceProps) {
     </aside>
     <main className="ws-main">
       <header className="ws-topbar"><div className="ws-breadcrumb"><IconButton label="展开菜单" onClick={() => setMobileOpen(!mobileOpen)}><Menu size={17}/></IconButton><span>经营管理</span><ChevronRight size={12}/><strong>{current.label}</strong></div><div className="ws-top-actions">{demo && <><span className="ws-demo-tag">演示账套</span><button className="ws-text-button" disabled={busy} onClick={() => services.resetDemo().catch(error => notify(String(error), true))}>返回我的账套</button></>}<button className="ws-global-search" onClick={() => { setCommandOpen(true); setCommandQuery(''); }} aria-label="搜索功能，快捷键 Ctrl 或 Command K"><Search size={15}/><span>搜索功能</span><kbd className="ws-key">⌘ K</kbd></button><span className="ws-top-date">{new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', month: 'long', day: 'numeric', weekday: 'short' }).format(new Date())}</span><IconButton label="资料档案" onClick={() => navigate('documents')}><FolderClosed size={17}/></IconButton></div></header>
-      <div className="ws-content" ref={content}><div className="ws-view" key={page}><Suspense fallback={<div className="ws-panel ws-panel-body" role="status">正在打开工作台…</div>}><View key={`${state.id}-${page}`} {...pageProps}/></Suspense></div></div>
+      <div className="ws-content" ref={content}><div className="ws-view" key={page}><Suspense fallback={<div className="ws-panel ws-panel-body" role="status">正在打开工作台…</div>}><View key={`${state.id}-${page}-${page === 'transactions' ? request?.key ?? 'list' : ''}`} {...pageProps}/></Suspense></div></div>
     </main>
     {toast && <div role={toast.error ? 'alert' : 'status'} className={`ws-toast ${toast.error ? 'error' : ''}`}>{toast.error ? <AlertCircle size={17}/> : <Check size={17}/>}<span>{toast.message}</span><button aria-label="关闭提示" onClick={() => setToast(null)}><X size={14}/></button></div>}
     {commandOpen && <div className="ws-overlay ws-command-overlay" onMouseDown={event => { if (event.target === event.currentTarget) setCommandOpen(false); }}><section onKeyDown={event => { if (event.key !== 'Tab') return; const nodes = [...event.currentTarget.querySelectorAll<HTMLElement>('input, button')]; const first = nodes[0], last = nodes[nodes.length - 1]; if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); } else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); } }} className="ws-command" role="dialog" aria-modal="true" aria-label="快速跳转"><div className="ws-command-search"><Search size={18}/><input ref={commandRef} placeholder="输入功能名称，快速跳转…" value={commandQuery} aria-label="搜索功能名称" onChange={event => { setCommandQuery(event.target.value); setCommandIndex(0); }} onKeyDown={event => { if (event.key === 'ArrowDown') { event.preventDefault(); setCommandIndex(i => Math.min(commandItems.length - 1, i + 1)); } if (event.key === 'ArrowUp') { event.preventDefault(); setCommandIndex(i => Math.max(0, i - 1)); } if (event.key === 'Enter' && commandItems[commandIndex]) { navigate(commandItems[commandIndex].id); setCommandOpen(false); } }}/><IconButton label="关闭搜索" onClick={() => setCommandOpen(false)}><X size={17}/></IconButton></div><div className="ws-command-list">{commandItems.map((item, i) => <button key={item.id} className={i === commandIndex ? 'selected' : ''} onClick={() => { navigate(item.id); setCommandOpen(false); }}><item.icon size={17}/><span>{item.label}</span><span>进入模块</span></button>)}{!commandItems.length && <p style={{ padding: 20, fontSize: 13 }}>没有找到相关功能。</p>}</div><footer className="ws-command-foot">↑ ↓ 选择　Enter 打开　Esc 关闭</footer></section></div>}

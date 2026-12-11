@@ -1,6 +1,6 @@
-# OpsDeck v0.11.0 · 个体管家
+# OpsDeck v0.11.1 · 个体管家
 
-OpsDeck 是面向中国大陆个体工商户的本地经营与财税工作台。合同、发票、银行流水、复式记账、税务底稿、财务报表、工商年报和资料归档共用一份账套。v0.11.0 预发布在本机报税工作流上补齐分步接入诊断、原应用/账户绑定、按企业查询增值税表版及已缴经营所得完税证明获取。申报准备、人工复核、异步反馈、官方凭证、缴款记录和银行记账分别保留依据。
+OpsDeck 是面向中国大陆个体工商户的本地经营与财税工作台。合同、发票、银行流水、复式记账、税务底稿、财务报表、工商年报和资料归档共用一份账套。v0.11.1 预发布重点修复 Windows 历史下载架构歧义，增加安装后实际前端启动验收，并简化合同、发票到收付款录入的操作。它保留分步报税接入诊断、任务绑定、增值税表版查询及经营所得完税证明获取。申报准备、人工复核、异步反馈、官方凭证、缴款记录和银行记账分别保留依据。
 
 账务与附件默认保存在本机。启用报税功能后，本机网关会向已配置的企享云服务发送本次查询或申报所需资料；应用密钥和访问令牌保留在服务端，不交给浏览器填写或保存。
 
@@ -29,7 +29,7 @@ npm start
 | 本机同源网关版本 | `npm run build` 后 `npm start` | 支持，浏览器 IndexedDB 保存账套 | 配置及授权齐备、通过各项校验后可用。 |
 | 纯前端开发 | `npm run dev` | 支持前端开发与调试 | 不连接报税网关。 |
 | Vite 前端预览 | `npm run preview` | 预览已构建前端 | 不连接报税网关。 |
-| 离线便携 HTML | `npm run build:portable`，输出 `portable/OpsDeck-v0.11.0.html` | 支持，无需 CDN；浏览器文件存储策略需留意 | 不连接报税网关。 |
+| 离线便携 HTML | `npm run build:portable`，输出 `portable/OpsDeck-v0.11.1.html` | 支持，无需 CDN；浏览器文件存储策略需留意 | 不连接报税网关。 |
 | Tauri 桌面源码 | 自行配置 Rust 和系统依赖后构建 | 桌面 SQLite 与原生文件能力 | 本版桌面窗口不连接报税网关；API 使用本机同源版本。 |
 
 固定使用同一浏览器、地址和端口。端口、浏览器、文件位置或设备变化可能对应不同的浏览器账套；更换之前先导出完整备份。
@@ -145,7 +145,7 @@ npm run tauri build
 
 桌面构建还需要项目指定的 Rust 工具链、Tauri 与各平台系统依赖。完整工程交付覆盖 Windows x64/ARM64 的 MSI、NSIS、独立 EXE、ZIP 和 MSIX，macOS ARM64/x64 的 DMG 和 APP ZIP，以及 Linux x64/ARM64 的 DEB、RPM、AppImage 和便携包。ZIP 不运行安装器，但账套仍写入用户数据目录，不通过 Store 自动更新。全平台文件矩阵和复现命令见 [全平台构建、交付与正式上架交接](docs/RELEASE_HANDOFF.md)，Microsoft Store 专用流程见 [Microsoft Store 与 MSIX 发布指南](docs/MICROSOFT_STORE.md)。Store 候选包需要使用 Partner Center 的真实应用身份，并在认证后由 Microsoft 免费重新签名；本地测试签名包和未签名 NSIS/MSI 不作为客户正式分发版本。实际生产服务商连接、真实企业报税和缴款同样尚未验收。
 
-向 `main` 推送符合完整发布工作流路径规则的变更时，构建并验证六个平台/架构，完整 24 包通过后发布不可变的 `v0.11.0-preview.N`。仅改动 `website/**`、`docs/**` 或 `.github/workflows/website-*.yml` 不触发桌面全矩阵；官网使用独立发布流程。下载见 [Releases](https://github.com/flyfish-dev/opsdeck/releases)，每批附精确提交、SHA-256 和 GitHub/Sigstore 构建溯源证明；上传后还会逐个下载复核。旧 `continuous` 仅保留历史，不再覆盖。当前按用户确认先预发布，Windows 正式签名与 macOS 公证尚未配置。
+向 `main` 推送符合完整发布工作流路径规则的变更时，构建并验证六个平台/架构，完整 24 包通过后发布不可变的 `v0.11.1-preview.N`。仅改动 `website/**`、`docs/**` 或 `.github/workflows/website-*.yml` 不触发桌面全矩阵；官网使用独立发布流程。下载见 [Releases](https://github.com/flyfish-dev/opsdeck/releases)，每批附精确提交、SHA-256 和 GitHub/Sigstore 构建溯源证明；上传后还会逐个下载复核。旧 `continuous` 仅保留历史，不再覆盖。当前按用户确认先预发布，Windows 正式签名与 macOS 公证尚未配置。
 
 ## 官网与下载分发
 

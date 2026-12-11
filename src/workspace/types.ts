@@ -1,6 +1,7 @@
 import type { TaxGatewayClient } from '../tax/types';
 import type { Attachment, PlatformAction, PlatformState } from '../core/types';
 import type { EditSnapshot } from './edit-snapshot';
+import type { TransactionEntry, TransactionEntrySource } from './transaction-entry';
 export interface WorkspaceServices {
   taxGateway?: TaxGatewayClient;
   syncTaxJobToBook?: (id: string) => Promise<void>;
@@ -19,4 +20,4 @@ export interface WorkspaceServices {
 }
 export type Page = 'dashboard'|'contracts'|'invoices'|'transactions'|'accounting'|'tax'|'tax_api'|'reports'|'documents'|'settings'|'policy';
 export interface WorkspaceProps { state: PlatformState; onAction: (action: PlatformAction, expected?: EditSnapshot) => Promise<void>; busy: boolean; services: WorkspaceServices; isDemo?: boolean; storageLabel?: string; }
-export interface PageProps extends WorkspaceProps { period: string; setPeriod: (period: string) => void; navigate: (page: Page) => void; notify: (message: string, error?: boolean) => void; }
+export interface PageProps extends WorkspaceProps { period: string; setPeriod: (period: string) => void; navigate: (page: Page) => void; notify: (message: string, error?: boolean) => void; beginTransaction: (source?: TransactionEntrySource) => void; transactionEntry?: TransactionEntry; }

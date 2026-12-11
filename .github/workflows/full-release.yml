@@ -53,6 +53,8 @@ jobs:
         run: gh run download "$GITHUB_RUN_ID" --pattern 'opsdeck-*' --dir release-input
       - name: Validate the complete 24-package matrix
         run: python scripts/prepare-release-assets.py release-input release-assets --channel "$RELEASE_CHANNEL"
+      - name: Reinspect canonical Windows downloads and exact archived executable payloads
+        run: python scripts/verify-windows-release.py release-assets
       - name: Attest exact release bytes with GitHub build provenance
         id: provenance
         uses: actions/attest@v4.2.2

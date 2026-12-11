@@ -334,6 +334,32 @@ class BootstrapTests(unittest.TestCase):
             self.apply(plan, public=public)
         self.assertEqual(self.api.stage_count, 1); self.assertFalse(self.api.promotions)
 
+    def test_documented_null_tags_are_empty_but_raw_settings_encoding_stays_pinned(self):
+        original = self.api.get
+        settings = {"tags": None, "logpush": False}
+        def read(path, **options):
+            return copy.deepcopy(settings) if path == bootstrap.PREFIX + "/script-settings" else original(path, **options)
+        stream = io.StringIO()
+        with redirect_stderr(stream), mock.patch.object(self.api, "get", side_effect=read):
+            result = bootstrap.scope(self.api)
+            self.assertEqual(result["tags"], [])
+            self.assertEqual(result["nonversionedSettingsSha256"], bootstrap.fingerprint(settings))
+            settings["tags"] = []
+            changed = bootstrap.scope(self.api)
+        self.assertNotEqual(changed["nonversionedSettingsSha256"], result["nonversionedSettingsSha256"])
+        self.assertIn("tagsEncoding=null", stream.getvalue())
+        self.assertIn("tagsEncoding=array", stream.getvalue())
+
+    def test_nonnull_invalid_tag_shapes_still_stop_without_cloudflare_writes(self):
+        original = self.api.get
+        for tags in ({}, "not-an-array", False, 0, [None], ["valid-tag", 3]):
+            def read(path, **options):
+                return {"tags": tags, "logpush": False} if path == bootstrap.PREFIX + "/script-settings" else original(path, **options)
+            with redirect_stderr(io.StringIO()), mock.patch.object(self.api, "get", side_effect=read):
+                with self.assertRaisesRegex(bootstrap.BootstrapError, "Invalid Worker tag inventory"):
+                    bootstrap.scope(self.api)
+        self.assertEqual(self.api.stage_count, 0); self.assertFalse(self.api.promotions)
+
     def test_strict_cli_scrubs_target_and_credentials_overrides_and_uses_structured_exact_id(self):
         environment = {**self.fixture.environment, "WRANGLER_CI_OVERRIDE_NAME": "other", "CLOUDFLARE_ENV": "other",
                        "GH_TOKEN": "private-gh", "R2_SECRET_ACCESS_KEY": "private-r2", "WRANGLER_LOG": "debug"}

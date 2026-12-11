@@ -331,7 +331,14 @@ def scope(api):
     nonversioned = api.get(PREFIX + "/script-settings", operation="Read nonversioned Worker settings")
     require(isinstance(nonversioned, dict), "Nonversioned settings unavailable.")
     tags = nonversioned.get("tags", [])
-    require(isinstance(tags, list) and all(isinstance(t, str) for t in tags), "Invalid Worker tag inventory.")
+    # The documented optional array<string> | null field uses null for no tags.
+    # The raw settings fingerprint below deliberately retains that encoding.
+    # https://developers.cloudflare.com/api/workers/legacy/scripts/settings/methods/get/
+    encoding = "missing" if "tags" not in nonversioned else "null" if tags is None else "array" if isinstance(tags, list) else "invalid"
+    print("Cloudflare bootstrap read: tagsEncoding=" + encoding, file=sys.stderr)
+    if tags is None:
+        tags = []
+    require(isinstance(tags, list) and all(isinstance(t, str) for t in tags), "Invalid Worker tag inventory (" + type(tags).__name__ + ").")
     return {"workerId": worker["id"], "zoneId": zone_id, "domainsSha256": fingerprint(domains),
             "routesSha256": fingerprint(routes), "crossZoneRoutesSha256": fingerprint(cross), "dnsSha256": fingerprint(dns),
             "nonversionedSettingsSha256": fingerprint(nonversioned), "tags": tags,

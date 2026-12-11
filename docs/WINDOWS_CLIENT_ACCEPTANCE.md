@@ -1,5 +1,11 @@
 # Windows 启动与安装验收
 
+## 本次已发布版本与真实验收
+
+[v0.11.1-preview.16](https://github.com/flyfish-dev/opsdeck/releases/tag/v0.11.1-preview.16) 已于 2026-12-11 17:54:20（Asia/Tokyo）发布，源码为 `5a592b21ba0ccb002e43fc5309d3b125aa568128`。Windows Server 2025 x64、Windows 11 ARM64、独立 Windows 11 ARM64 上的 x64 仿真，共完成 12 次实际安装/启动到工作区的验收；发布前对全部 28 个附件重新下载并校验。原始截图、进程/SQLite/窗口结果及完整来源见[本次 Windows 验收报告](release-verification/windows-0.11.1/README.md)。
+
+客户重新下载 Windows x64 安装版时，应选择 `OpsDeck_0.11.1_windows_x64_setup.exe`，4,554,238 字节，SHA-256 为 `b0d189ac6e29a8e3e6defa31f946b7056d15653574fd8b4db3d82c3c44689dbc`。这份安装器已完成真实安装和内部 x64 应用启动检查；预发布尚无可信发布者签名。客户具体硬件和操作系统仍以该设备复验为准。
+
 ## 2026-12-11 发现的旧下载问题
 
 旧 `continuous` 发布中的通用名称 `indiebiz-manager.exe` 实际是 **ARM64**：PE Machine `0xaa64`，14,947,840 字节，SHA-256 `e464bceb2838301a03f19e50dcdb6d7624c6d673ca9ffa1f23d7cf2339ca88c6`。它不能在 Intel / AMD x64 Windows 上执行。旧版聚合脚本按路径排序，把第一个同名文件保留为通用名称，之后才给重复名称加目录前缀，因此 ARM64 文件获得了容易误选的短名称。
@@ -15,7 +21,7 @@
 
 NSIS 引导器为 x86 不代表其安装的应用是 32 位；必须继续验证安装后的应用载荷。上述两个公开文件的大小和 SHA-256 与 GitHub Release 元数据一致，独立解析的 PE 文件边界、代码段、入口地址和 GUI 子系统有效。它们不是伪装成 EXE 的网页，也未在发布源中被替换成 ARM64。
 
-参考：[旧版聚合脚本](https://github.com/flyfish-dev/opsdeck/blob/2c5d3a1ad67faab9c1b023f6ad0dadcee3ce3213/scripts/prepare-release-assets.py)、[当前预发布](https://github.com/flyfish-dev/opsdeck/releases/tag/v0.11.0-preview.6)、[Microsoft PE 格式](https://learn.microsoft.com/en-us/windows/win32/debug/pe-format)。
+参考：[旧版聚合脚本](https://github.com/flyfish-dev/opsdeck/blob/2c5d3a1ad67faab9c1b023f6ad0dadcee3ce3213/scripts/prepare-release-assets.py)、[上一版核验下载](https://github.com/flyfish-dev/opsdeck/releases/tag/v0.11.0-preview.6)、[Microsoft PE 格式](https://learn.microsoft.com/en-us/windows/win32/debug/pe-format)。
 
 ## 当前发布的必需检查
 

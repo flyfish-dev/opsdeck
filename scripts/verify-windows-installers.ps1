@@ -8,7 +8,6 @@ $Root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $Target = if ($Architecture -eq 'arm64') { 'aarch64-pc-windows-msvc' } else { 'x86_64-pc-windows-msvc' }
 $Release = Join-Path $Root "src-tauri/target/$Target/release"
 $Binary = Join-Path $Release 'indiebiz-manager.exe'
-$ExpectedHash = (Get-FileHash -LiteralPath $Binary -Algorithm SHA256).Hash
 $Evidence = Join-Path $Root 'artifacts/verification/windows-client'
 New-Item -ItemType Directory -Force -Path $Evidence | Out-Null
 $Temporary = Join-Path ([IO.Path]::GetTempPath()) ("opsdeck-install-" + [guid]::NewGuid().ToString('N'))
@@ -29,12 +28,11 @@ function Run-Installer([string]$File, [string]$Arguments) {
     $process.Dispose()
   }
 }
-function Test-Payload([string]$Directory, [string]$Label) {
+function Test-Payload([string]$Directory, [string]$Label, [string]$BundleType) {
   $payload = Join-Path $Directory 'indiebiz-manager.exe'
   if (!(Test-Path -LiteralPath $payload -PathType Leaf)) { throw "$Label did not install the application executable." }
-  if ((Get-FileHash -LiteralPath $payload -Algorithm SHA256).Hash -ne $ExpectedHash) {
-    throw "$Label installed an executable with different bytes or architecture."
-  }
+  & python (Join-Path $Root 'scripts/windows_pe.py') --reference $Binary --installed $payload --architecture $Architecture --bundle-type $BundleType --report (Join-Path $Evidence "$BundleType-payload.json")
+  if ($LASTEXITCODE -ne 0) { throw "$Label installed executable differs beyond the one documented Tauri package marker." }
   & python (Join-Path $Root 'scripts/verify-native-packages.py') windows $Architecture --smoke-binary $payload --smoke-label $Label
   if ($LASTEXITCODE -ne 0) { throw "$Label installed application did not reach rendered workspace readiness." }
 }
@@ -46,8 +44,8 @@ $checks = [ordered]@{}
 try {
   try {
     Run-Installer 'msiexec.exe' "/i `"$Msi`" /qn /norestart INSTALLDIR=`"$MsiDirectory`" /L*V `"$(Join-Path $Evidence 'msi-install.log')`"" | Out-Null
-    Test-Payload $MsiDirectory 'Installed MSI'
-    $checks['msi-install-startup'] = @{ status = 'passed'; detail = 'Actual quiet MSI installation into a new directory; installed executable SHA-256 matches this build; current-process frontend-ready handshake, visible window, screenshot and SQLite integrity verified. Hosted runner OS is recorded in evidence, not a clean customer Windows certification.' }
+    Test-Payload $MsiDirectory 'Installed MSI' 'msi'
+    $checks['msi-install-startup'] = @{ status = 'passed'; detail = 'Actual quiet MSI installation into a new directory; every installed executable byte matches this build except the single documented UNK->MSI Tauri marker. Actual/expected installed SHA-256 and marker offset are recorded. Current-process frontend-ready handshake, visible window, screenshot and SQLite integrity verified; actual hosted runner OS is recorded.' }
   } finally {
     if (Test-Path -LiteralPath (Join-Path $MsiDirectory 'indiebiz-manager.exe')) {
       Run-Installer 'msiexec.exe' "/x `"$Msi`" /qn /norestart /L*V `"$(Join-Path $Evidence 'msi-uninstall.log')`"" | Out-Null
@@ -56,8 +54,8 @@ try {
   try {
     # NSIS requires /D= to be the final argument; spaces are part of its value.
     Run-Installer $Setup "/S /D=$NsisDirectory" | Out-Null
-    Test-Payload $NsisDirectory 'Installed NSIS'
-    $checks['nsis-install-startup'] = @{ status = 'passed'; detail = 'Actual silent NSIS setup execution into a new directory; installed executable SHA-256 matches this build; current-process frontend-ready handshake, visible window, screenshot and SQLite integrity verified. NSIS x86 bootstrapper is distinguished from the application payload architecture.' }
+    Test-Payload $NsisDirectory 'Installed NSIS' 'nsis'
+    $checks['nsis-install-startup'] = @{ status = 'passed'; detail = 'Actual silent NSIS setup execution into a new directory; every installed executable byte matches this build except the single documented UNK->NSS Tauri marker. Actual/expected installed SHA-256 and marker offset are recorded. Current-process frontend-ready handshake, visible window, screenshot and SQLite integrity verified; x86 bootstrapper is distinct from application architecture.' }
   } finally {
     $uninstaller = Join-Path $NsisDirectory 'uninstall.exe'
     if (Test-Path -LiteralPath $uninstaller) {

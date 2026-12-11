@@ -8,7 +8,7 @@ import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from windows_pe import PeError, inspect_pe
+from windows_pe import PeError, inspect_pe, verify_installed_payload
 
 
 def fixture(machine=0x8664):
@@ -27,6 +27,47 @@ def fixture(machine=0x8664):
 
 
 class WindowsPeTests(unittest.TestCase):
+    def test_installed_msi_and_nsis_allow_only_their_single_documented_marker_change(self):
+        original = b'__TAURI_BUNDLE_TYPE_VAR_UNK'
+        for architecture, machine in (('x64', 0x8664), ('arm64', 0xaa64)):
+            reference = fixture(machine)
+            reference[700:700 + len(original)] = original
+            for kind, suffix in (('msi', b'MSI'), ('nsis', b'NSS')):
+                installed = reference.replace(original, original[:-3] + suffix)
+                result = verify_installed_payload(reference, installed, architecture=architecture, bundle_type=kind)
+                self.assertEqual(result['markerOffset'], 700)
+                self.assertNotEqual(result['standaloneSha256'], result['installedSha256'])
+                self.assertEqual(result['expectedInstalledSha256'], result['installedSha256'])
+                self.assertTrue(result['allOtherBytesIdentical'])
+
+    def test_any_other_installed_byte_change_is_rejected(self):
+        original = b'__TAURI_BUNDLE_TYPE_VAR_UNK'
+        reference = fixture()
+        reference[700:700 + len(original)] = original
+        for mutate in ('code', 'wrong-marker', 'unchanged', 'extra-byte'):
+            installed = reference.replace(original, original[:-3] + b'MSI')
+            if mutate == 'code': installed[600] ^= 1
+            if mutate == 'wrong-marker': installed = reference.replace(original, original[:-3] + b'NSS')
+            if mutate == 'unchanged': installed = reference[:]
+            if mutate == 'extra-byte': installed += b'X'
+            with self.assertRaisesRegex(PeError, 'differs beyond'):
+                verify_installed_payload(reference, installed, architecture='x64', bundle_type='msi')
+
+    def test_ambiguous_or_absent_marker_never_weakens_payload_verification(self):
+        marker = b'__TAURI_BUNDLE_TYPE_VAR_UNK'
+        for count in (0, 2):
+            reference = fixture()
+            for i in range(count): reference[700 + i * 40:700 + i * 40 + len(marker)] = marker
+            with self.assertRaisesRegex(PeError, 'exactly one'):
+                verify_installed_payload(reference, reference, architecture='x64', bundle_type='msi')
+
+    def test_installed_payload_still_requires_correct_native_architecture(self):
+        marker = b'__TAURI_BUNDLE_TYPE_VAR_UNK'
+        reference = fixture(0xaa64)
+        reference[700:700 + len(marker)] = marker
+        with self.assertRaisesRegex(PeError, 'architecture mismatch'):
+            verify_installed_payload(reference, reference.replace(marker, marker[:-3] + b'MSI'), architecture='x64', bundle_type='msi')
+
     def test_declared_architecture_is_checked_against_executable_bytes(self):
         for machine, architecture in ((0x8664, "x64"), (0xaa64, "arm64")):
             self.assertEqual(inspect_pe(fixture(machine), architecture=architecture)["architecture"], architecture)

@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "repository": "flyfish-dev/opsdeck",
+  "verifiedAt": "2026-12-11T06:19:27.384341+00:00",
+  "sourceCommit": "6e00a0f6403a0c56d08bf13b9ac72ce563b6f015",
+  "workflowRunId": "48727077628",
+  "workflowUrl": "https://github.com/flyfish-dev/opsdeck/actions/runs/48727077628",
+  "jobId": "149787164433",
+  "releaseId": 476295581,
+  "releaseUrl": "https://github.com/flyfish-dev/opsdeck/releases/tag/continuous",
+  "historicalTag": "continuous",
+  "historicalSource": "2c5d3a1ad67faab9c1b023f6ad0dadcee3ce3213",
+  "asset": {
+    "id": 859159391,
+    "oldName": "indiebiz-manager.exe",
+    "name": "OpsDeck_0.10.0_legacy_windows_arm64_standalone.exe",
+    "url": "https://github.com/flyfish-dev/opsdeck/releases/download/continuous/OpsDeck_0.10.0_legacy_windows_arm64_standalone.exe",
+    "size": 14947840,
+    "sha256": "e464bceb2838301a03f19e50dcdb6d7624c6d673ca9ffa1f23d7cf2339ca88c6",
+    "machine": "0xaa64",
+    "architecture": "arm64",
+    "format": "PE32+",
+    "subsystem": "Windows GUI"
+  },
+  "checks": {
+    "publicMetadataMatchesRetainedPlan": true,
+    "sameAssetIdentity": true,
+    "publicBytesIndependentlyDownloaded": true,
+    "sizeAndSha256MatchOriginal": true,
+    "completeArm64PeVerified": true,
+    "historicalChecksumUnmodified": true,
+    "originalBodyPreserved": true,
+    "allOtherAssetsUnchanged": true
+  },
+  "evidence": {
+    "planArtifactId": 16493300030,
+    "resultArtifactId": 16493465040,
+    "planSha256": "5ab7d5e8407946a25a496ba9498edeca6bfe393117769d9d436dea5d96186085",
+    "originalBodySha256": "0cf942bae0f80a6c3cf94935e53113ba25d284c8af9d5e17501b2577f03d95e0",
+    "historicalChecksumSha256": "9873e34e7e811a771c644944a16ff8bddf6975764eb563a29a7ebf4583f73bd2",
+    "assetCount": 47
+  },
+  "customerScope": "This removes a verified ambiguous ARM64 download. It does not establish which file the customer downloaded or certify their Windows environment."
+}

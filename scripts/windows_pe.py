@@ -7,6 +7,7 @@ Reference: https://learn.microsoft.com/windows/win32/debug/pe-format
 from __future__ import annotations
 
 from pathlib import Path
+import hashlib
 import struct
 
 
@@ -102,3 +103,49 @@ def inspect_file(path: str | Path, **kwargs) -> dict:
     if not 64 <= path.stat().st_size <= 512 * 1024 * 1024:
         raise PeError("Windows executable has an invalid file size")
     return inspect_pe(path.read_bytes(), **kwargs)
+
+
+def verify_installed_payload(reference: bytes, installed: bytes, *, architecture: str, bundle_type: str) -> dict:
+    """Match all bytes, allowing only Tauri 2.11.2's one documented bundle marker.
+
+    The bundler restores the UNK binary after building each installer. Therefore
+    an installed MSI/NSS payload has a different hash from standalone by design.
+    https://github.com/tauri-apps/tauri/blob/tauri-cli-v2.11.2/crates/tauri-bundler/src/bundle.rs
+    """
+    if bundle_type not in ('msi', 'nsis'):
+        raise PeError('Installed payload requires an explicit MSI or NSIS bundle type')
+    inspect_pe(reference, architecture=architecture)
+    inspect_pe(installed, architecture=architecture)
+    original = b'__TAURI_BUNDLE_TYPE_VAR_UNK'
+    replacement = b'__TAURI_BUNDLE_TYPE_VAR_' + (b'MSI' if bundle_type == 'msi' else b'NSS')
+    if reference.count(original) != 1:
+        raise PeError('Standalone must contain exactly one unpatched Tauri bundle marker')
+    offset = reference.index(original)
+    expected = reference[:offset] + replacement + reference[offset + len(original):]
+    if installed != expected:
+        raise PeError('Installed executable differs beyond the single expected Tauri bundle marker')
+    return {'architecture': architecture, 'bundleType': bundle_type, 'markerOffset': offset,
+            'allowedMarkerChange': 'UNK->' + replacement[-3:].decode('ascii'),
+            'standaloneSha256': hashlib.sha256(reference).hexdigest(),
+            'expectedInstalledSha256': hashlib.sha256(expected).hexdigest(),
+            'installedSha256': hashlib.sha256(installed).hexdigest(), 'size': len(installed),
+            'allOtherBytesIdentical': True}
+
+
+if __name__ == '__main__':
+    import argparse
+    import json
+    parser = argparse.ArgumentParser(description='Verify an installed payload against its exact standalone build and Tauri marker.')
+    parser.add_argument('--reference', type=Path, required=True)
+    parser.add_argument('--installed', type=Path, required=True)
+    parser.add_argument('--architecture', choices=('x64', 'arm64'), required=True)
+    parser.add_argument('--bundle-type', choices=('msi', 'nsis'), required=True)
+    parser.add_argument('--report', type=Path, required=True)
+    args = parser.parse_args()
+    for path in (args.reference, args.installed):
+        if not 64 <= path.stat().st_size <= 512 * 1024 * 1024:
+            raise PeError('Invalid installed/reference executable file size')
+    result = verify_installed_payload(args.reference.read_bytes(), args.installed.read_bytes(),
+                                      architecture=args.architecture, bundle_type=args.bundle_type)
+    args.report.write_text(json.dumps(result, indent=2) + '\n', encoding='utf8')
+    print(json.dumps(result, indent=2))

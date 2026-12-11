@@ -1,7 +1,7 @@
 /** Real local workerd + R2 checks. This does not simulate an edge cache HIT. */
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { Miniflare, convertV4MiniflareOptions } from 'miniflare';
 import { assetKey, METADATA_NAMES, REPOSITORY } from './downloads.mjs';
@@ -68,3 +68,53 @@ try {
   assert.equal((await request('/api/releases/latest?channel=stable')).status, 404);
   console.log('Local workerd/R2 verified: 24-package API, streamed SHA-256/Content-Length, HEAD, 206, 304, 416, channel 404. Edge cache is not claimed.');
 } finally { await mf.dispose(); }
+
+// Exercise the actual Cloudflare asset parser: overlapping _headers rules
+// concatenate values unless the narrower rule explicitly detaches the header.
+const configuration = JSON.parse(await readFile(new URL('../wrangler.jsonc', import.meta.url)));
+const clientDirectory = new URL('../dist/client/', import.meta.url);
+const staticRuntime = new Miniflare(convertV4MiniflareOptions({
+  modules: ['entry.mjs', 'downloads.mjs'].map((name) => ({ type: 'ESModule', path: fileURLToPath(new URL(name, import.meta.url)) })),
+  modulesRoot: fileURLToPath(new URL('.', import.meta.url)),
+  compatibilityDate: configuration.compatibility_date,
+  assets: {
+    directory: fileURLToPath(clientDirectory),
+    binding: configuration.assets.binding,
+    run_worker_first: configuration.assets.run_worker_first,
+    routerConfig: { has_user_worker: true },
+    assetConfig: { not_found_handling: configuration.assets.not_found_handling },
+  },
+  r2Buckets: ['RELEASE_BUCKET'],
+  cf: false,
+}));
+try {
+  const fingerprinted = (await readdir(new URL('assets/', clientDirectory))).filter((name) => /\.(?:css|js)$/.test(name));
+  assert.ok(fingerprinted.some((name) => name.endsWith('.js')) && fingerprinted.some((name) => name.endsWith('.css')));
+  const cases = [
+    ['/', 'public, max-age=0, must-revalidate', 'index.html'],
+    ['/download?platform=windows&arch=x64', 'public, max-age=0, must-revalidate', 'index.html'],
+    ['/guide', 'public, max-age=0, must-revalidate', 'index.html'],
+    ['/brand/opsdeck.png', 'public, max-age=86400', 'brand/opsdeck.png'],
+    ['/product/workspace.png', 'public, max-age=86400', 'product/workspace.png'],
+    ['/releases/fallback.json', 'public, max-age=60, must-revalidate', 'releases/fallback.json'],
+    ...fingerprinted.map((name) => [`/assets/${name}`, 'public, max-age=31536000, immutable', `assets/${name}`]),
+  ];
+  for (const [path, cacheControl, assetPath] of cases) {
+    const response = await staticRuntime.dispatchFetch(`https://opsdeck.flyfish.group${path}`);
+    assert.equal(response.status, 200, path);
+    assert.equal(response.headers.get('cache-control'), cacheControl, path);
+    assert.equal(response.headers.get('x-content-type-options'), 'nosniff', path);
+    assert.match(response.headers.get('content-security-policy'), /script-src 'self'/, path);
+    assert.deepEqual(Buffer.from(await response.arrayBuffer()), await readFile(new URL(assetPath, clientDirectory)), path);
+  }
+  // Missing API/download objects must stay JSON errors when the Worker is
+  // installed, even though ordinary site routes use the SPA fallback.
+  for (const path of ['/api/releases/latest?channel=preview', catalog.packages[0].downloadUrl]) {
+    const response = await staticRuntime.dispatchFetch(`https://opsdeck.flyfish.group${path}`);
+    assert.equal(response.status, 404, path);
+    assert.match(response.headers.get('content-type'), /^application\/json/, path);
+    assert.equal(response.headers.get('cache-control'), 'no-store', path);
+    await response.arrayBuffer();
+  }
+  console.log('Local workerd/ASSETS verified: exact built bytes, direct SPA routes, one effective cache policy per asset, CSP, and API/download JSON errors. Public deployment verification remains separate.');
+} finally { await staticRuntime.dispose(); }

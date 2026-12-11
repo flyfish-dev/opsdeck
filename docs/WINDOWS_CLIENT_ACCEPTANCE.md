@@ -37,6 +37,8 @@ NSIS 引导器为 x86 不代表其安装的应用是 32 位；必须继续验证
 
 编译前还会运行标为 `CI desktop probe` 的临时窗口检查，及早识别托管桌面被遮挡的问题，避免编译完所有安装包后才发现测试桌面不可用。探针不代表 OpsDeck 启动成功；之后仍须完成四种真实应用的安装/启动与截图检查。捕获失败时，独立保存 `.failure.json` 的前台与五个命中位置的窗口/PID/进程名以及 `.failure.png`，随后继续让作业失败；这些失败文件不能作为通过证据。
 
+[第 11 次构建](https://github.com/flyfish-dev/opsdeck/actions/runs/48738845681)的编译前探针进一步确认：当前前台为 `SearchHost` 的 `Search`，中央位置被 `StartMenuExperienceHost` 的 `Start` 遮挡，右下位置被 `ShellExperienceHost` 的 `New notification` 自动播放通知遮挡。因此只在同一临时 CI 会话内，对进程名、窗口类和标题均与这三项记录完全一致的宿主面板调用 [ShowWindow(SW_HIDE)](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-showwindow)；不终止这些 shell 进程、不更改通知设置、不关闭其他对话框。隐藏请求后仍必须实际通过前台、五点命中及截图检查，未知遮挡会继续导致失败。
+
 每个测试进程在结束时记录 `taskkill` 结果，并等待应用确实退出；强制终止后仍超时会失败。只对 Windows 临时目录删除的 `PermissionError` 重试，最多 10 秒，持续占用仍会让发布失败。相关回归测试包含短暂锁、持续锁、非 Windows 权限错误、其他 IO 错误及无法终止的进程，不使用忽略清理错误的选项。
 
 ## 客户应如何选择和核对

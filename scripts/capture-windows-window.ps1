@@ -30,19 +30,38 @@ public static class OpsDeckWindowEvidence {
   [DllImport("user32.dll")] public static extern IntPtr SetThreadDpiAwarenessContext(IntPtr context);
   [DllImport("user32.dll")] public static extern IntPtr WindowFromPoint(Point point);
   [DllImport("user32.dll")] public static extern IntPtr GetAncestor(IntPtr window, uint flags);
+  public delegate bool EnumWindowCallback(IntPtr window, IntPtr data);
+  [DllImport("user32.dll")] public static extern bool EnumWindows(EnumWindowCallback callback, IntPtr data);
   [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern int GetClassName(IntPtr window, StringBuilder text, int count);
   [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern int GetWindowText(IntPtr window, StringBuilder text, int count);
-  [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern IntPtr FindWindow(string className, string title);
-  [DllImport("dwmapi.dll")] public static extern int DwmGetWindowAttribute(IntPtr window, int attribute, out int value, int size);
-  [DllImport("user32.dll")] public static extern void keybd_event(byte key, byte scan, uint flags, UIntPtr extra);
 
-  public static void CloseStartMenu() {
-    IntPtr start = FindWindow("Windows.UI.Core.CoreWindow", "Start");
-    int cloaked;
-    if (start != IntPtr.Zero && IsWindowVisible(start) && DwmGetWindowAttribute(start, 14, out cloaked, 4) == 0 && cloaked == 0) {
-      keybd_event(0x1B, 0, 0, UIntPtr.Zero);
-      keybd_event(0x1B, 0, 2, UIntPtr.Zero);
-    }
+  public static List<string> DismissObservedShellPanels() {
+    // Exact blockers recorded in run 48738845681's desktop-probe.failure.json.
+    // Hide these transient shell panels; do not kill shell processes, change
+    // notification preferences, close arbitrary dialogs, or accept OS prompts.
+    var dismissed=new List<string>();
+    int session;
+    using(var current=Process.GetCurrentProcess()) session=current.SessionId;
+    EnumWindows((window, data) => {
+      if (!IsWindowVisible(window)) return true;
+      var details=DescribeWindow(window);
+      string name=(string)details["processName"], title=(string)details["title"];
+      if ((string)details["className"]!="Windows.UI.Core.CoreWindow") return true;
+      bool observed=(name=="StartMenuExperienceHost" && title=="Start") ||
+        (name=="SearchHost" && title=="Search") ||
+        (name=="ShellExperienceHost" && title=="New notification");
+      if (!observed) return true;
+      try {
+        using(var owner=Process.GetProcessById((int)(uint)details["processId"])) {
+          if(owner.SessionId!=session) return true;
+        }
+      } catch(ArgumentException) { return true; } catch(InvalidOperationException) { return true; }
+      catch(System.ComponentModel.Win32Exception) { return true; }
+      ShowWindow(window, 0); // SW_HIDE affects this specific transient view only.
+      dismissed.Add("Dismissed observed CI shell panel: "+name+" / "+title+" ("+details["processId"]+").");
+      return true;
+    }, IntPtr.Zero);
+    return dismissed;
   }
   public static Rect FitInsideWorkArea(IntPtr window) {
     ShowWindow(window, 9);
@@ -139,7 +158,7 @@ try {
       if (!$_.WaitForExit(5000)) { throw "CI first-sign-in process $name did not exit." }
     }
   }
-  [OpsDeckWindowEvidence]::CloseStartMenu()
+  [OpsDeckWindowEvidence]::DismissObservedShellPanels() | Write-Output
   $process = Get-Process -Id $ProcessId
   $window = $process.MainWindowHandle
   if ($window -eq [IntPtr]::Zero -or ![OpsDeckWindowEvidence]::IsWindowVisible($window)) {
@@ -149,6 +168,7 @@ try {
   $rect = [OpsDeckWindowEvidence+Rect]::new()
   $unobscured = $false
   for ($attempt = 0; $attempt -lt 10; $attempt++) {
+    [OpsDeckWindowEvidence]::DismissObservedShellPanels() | Write-Output
     [OpsDeckWindowEvidence]::Focus($window) | Out-Null
     Start-Sleep -Milliseconds 300
     if (![OpsDeckWindowEvidence]::GetWindowRect($window, [ref]$rect)) { throw 'Cannot read application bounds.' }

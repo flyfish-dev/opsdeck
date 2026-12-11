@@ -232,11 +232,61 @@ def current_deployment(api):
     return {"id": full_uuid(item.get("id")), "strategy": "percentage", "versions": [{"version_id": full_uuid(target.get("version_id")), "percentage": 100}]}
 
 
+def version_shape(raw, version_id):
+    """Fixed structural diagnostics; no source, binding values, or asset JWT."""
+    def shape(value):
+        if value is None: return {"encoding": "null"}
+        if isinstance(value, list): return {"encoding": "array", "count": len(value)}
+        if isinstance(value, dict): return {"encoding": "object", "count": len(value)}
+        if isinstance(value, str): return {"encoding": "string", "length": len(value)}
+        return {"encoding": "boolean" if type(value) is bool else "number" if type(value) in (int, float) else "invalid"}
+    def field(owner, key):
+        return shape(owner[key]) if isinstance(owner, dict) and key in owner else {"encoding": "missing"}
+    def object_shape(value, allowed):
+        result = shape(value)
+        if isinstance(value, dict):
+            result.update(fields={key: shape(value[key]) for key in allowed if key in value},
+                          unknownFieldCount=len(set(value) - set(allowed)))
+        return result
+    def label(value, limit):
+        return value if isinstance(value, str) and len(value) <= limit and all(ord(c) >= 32 for c in value) else shape(value)
+    if not isinstance(raw, dict): return {"requestedVersionId": version_id, "response": shape(raw)}
+    result = {"requestedVersionId": version_id, "idMatches": raw.get("id") == version_id,
+              "fields": {key: field(raw, key) for key in ("id", "modules", "bindings", "env", "main_module", "assets",
+                  "cache_options", "exports", "compatibility_date", "compatibility_flags", "containers", "migrations", "migration_tag", "source")}}
+    assets = raw.get("assets")
+    if isinstance(assets, dict):
+        result["assetConfiguration"] = object_shape(assets.get("config"), ("base_path", "html_handling", "not_found_handling", "run_worker_first", "headers", "redirects"))
+    result["cacheOptions"] = object_shape(raw.get("cache_options"), ("enabled", "cross_version_cache"))
+    exports = raw.get("exports")
+    result["exports"] = object_shape(exports, ("default",))
+    if isinstance(exports, dict) and isinstance(exports.get("default"), dict):
+        result["defaultExport"] = object_shape(exports["default"], ("type", "cache", "state"))
+        result["defaultExportCache"] = object_shape(exports["default"].get("cache"), ("enabled",))
+    modules = raw.get("modules")
+    if isinstance(modules, list):
+        result["moduleMetadata"] = []
+        for item in modules[:200]:
+            if not isinstance(item, dict):
+                result["moduleMetadata"].append(shape(item)); continue
+            entry = {"name": label(item.get("name"), 256), "contentType": label(item.get("content_type"), 128),
+                     "contentEncoding": field(item, "content_base64")}
+            data = item.get("content_base64")
+            if isinstance(data, str) and len(data) <= 34 * 1024 * 1024:
+                try: entry["decodedBytes"] = len(base64.b64decode(data, validate=True))
+                except (ValueError, TypeError): entry["validBase64"] = False
+            result["moduleMetadata"].append(entry)
+    return result
+
+
 def version(api, worker_id, version_id):
     full_uuid(version_id)
     raw = api.get(f"accounts/{ACCOUNT}/workers/workers/{urllib.parse.quote(worker_id, safe='')}/versions/{version_id}?include=modules",
                   operation="Read exact Worker version and modules")
-    require(raw.get("id") == version_id and isinstance(raw.get("modules"), list) and isinstance(raw.get("bindings"), list),
+    available = isinstance(raw, dict) and raw.get("id") == version_id and isinstance(raw.get("modules"), list) and isinstance(raw.get("bindings"), list)
+    if not available:
+        print("Cloudflare bootstrap version shape: " + json.dumps(version_shape(raw, version_id), sort_keys=True), file=sys.stderr)
+    require(available,
             "Exact version identity/modules/bindings are unavailable.")
     modules, names = [], set()
     for module in raw["modules"]:

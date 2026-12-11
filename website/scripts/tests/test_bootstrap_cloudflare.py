@@ -360,6 +360,32 @@ class BootstrapTests(unittest.TestCase):
                     bootstrap.scope(self.api)
         self.assertEqual(self.api.stage_count, 0); self.assertFalse(self.api.promotions)
 
+    def test_version_diagnostic_preserves_refusal_and_never_exposes_payloads(self):
+        item = self.api.versions[OLD_VERSION]
+        item["bindings"] = None
+        item["env"] = {"PRIVATE_BINDING": {"type": "secret_text", "text": "private-binding-value"}}
+        item["assets"]["jwt"] = "private-asset-jwt"
+        item["author_email"] = "private-email@example.com"
+        item["compatibility_date"] = "private-unexpected-date"
+        payload = b"private-module-source-with-secret"
+        item["modules"] = [raw_module("_headers", payload, "text/plain")]
+        item["cache_options"] = {"enabled": False, "cross_version_cache": False, "unknown-secret": "private-config"}
+        stream = io.StringIO()
+        with redirect_stderr(stream):
+            with self.assertRaisesRegex(bootstrap.BootstrapError, "Exact version identity/modules/bindings"):
+                bootstrap.version(self.api, WORKER_ID, OLD_VERSION)
+        output = stream.getvalue()
+        self.assertNotIn("private", output); self.assertNotIn("PRIVATE_BINDING", output)
+        self.assertNotIn(base64.b64encode(payload).decode(), output)
+        value = json.loads(output.removeprefix("Cloudflare bootstrap version shape: "))
+        self.assertTrue(value["idMatches"])
+        self.assertEqual(value["fields"]["bindings"], {"encoding": "null"})
+        self.assertEqual(value["fields"]["env"], {"encoding": "object", "count": 1})
+        self.assertEqual(value["moduleMetadata"][0]["decodedBytes"], len(payload))
+        self.assertEqual(value["cacheOptions"]["unknownFieldCount"], 1)
+        self.assertEqual(value["assetConfiguration"]["fields"]["not_found_handling"]["encoding"], "string")
+        self.assertEqual(self.api.stage_count, 0); self.assertFalse(self.api.promotions)
+
     def test_strict_cli_scrubs_target_and_credentials_overrides_and_uses_structured_exact_id(self):
         environment = {**self.fixture.environment, "WRANGLER_CI_OVERRIDE_NAME": "other", "CLOUDFLARE_ENV": "other",
                        "GH_TOKEN": "private-gh", "R2_SECRET_ACCESS_KEY": "private-r2", "WRANGLER_LOG": "debug"}

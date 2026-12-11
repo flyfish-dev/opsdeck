@@ -1,0 +1,989 @@
+{
+  "schemaVersion": 1,
+  "repository": "flyfish-dev/opsdeck",
+  "releaseUrl": "https://github.com/flyfish-dev/opsdeck/releases/tag/v0.11.1-preview.16",
+  "releaseId": 477907390,
+  "tag": "v0.11.1-preview.16",
+  "version": "0.11.1",
+  "channel": "preview",
+  "draft": false,
+  "prerelease": true,
+  "publishedAt": "2026-12-11T08:54:20Z",
+  "sourceCommit": "5a592b21ba0ccb002e43fc5309d3b125aa568128",
+  "runId": "48745202864",
+  "runNumber": 16,
+  "runUrl": "https://github.com/flyfish-dev/opsdeck/actions/runs/48745202864",
+  "runAttempt": 3,
+  "runConclusion": "success",
+  "startedAt": "2026-12-11T09:03:44.179780+00:00",
+  "completedAt": "2026-12-11T09:06:35.626719+00:00",
+  "verifiedPublicDownloads": 28,
+  "packageCount": 24,
+  "metadataCount": 4,
+  "totalBytes": 373902566,
+  "checksumEntries": 26,
+  "githubSha256Matches": 28,
+  "provenanceSubjectsMatched": 27,
+  "provenanceInvocation": "https://github.com/flyfish-dev/opsdeck/actions/runs/48745202864/attempts/3",
+  "provenanceSignatureVerification": "Cryptographic verification is provided by the successful release workflow. This independent public audit matches all signed subjects and source/run bindings; it does not independently verify the certificate signature.",
+  "catalogSha256": "f73bfb0f911b720465f9a6d9d96bba817a16a4d0b97b0bada684f2eaf5ae546c",
+  "builds": [
+    {
+      "architecture": "x64",
+      "checks": {
+        "build": {
+          "detail": "Passed on Node v24.22.3",
+          "status": "passed"
+        },
+        "business-tests": {
+          "detail": "273 tests passed on Node v24.22.3",
+          "status": "passed"
+        },
+        "exe-startup": {
+          "detail": "Standalone EXE: current-process rendered workspace ready, visible window and captured screenshot; process stayed alive with an integrity-checked SQLite database on Windows-2025Server-10.0.26100-SP0",
+          "status": "passed"
+        },
+        "frontend-build": {
+          "detail": "Passed on Node v24.22.3",
+          "status": "passed"
+        },
+        "gateway-build": {
+          "detail": "Passed on Node v24.22.3",
+          "status": "passed"
+        },
+        "local-server-startup": {
+          "detail": "Passed on Node v24.22.3",
+          "status": "passed"
+        },
+        "msi-install-startup": {
+          "detail": "Actual quiet MSI installation into a new directory; every installed executable byte matches this build except the single documented UNK->MSI Tauri marker. Actual/expected installed SHA-256 and marker offset are recorded. Current-process frontend-ready handshake, visible window, screenshot and SQLite integrity verified; actual hosted runner OS is recorded.",
+          "status": "passed"
+        },
+        "native-tests": {
+          "detail": "10 native Rust tests passed on Windows-2025Server-10.0.26100-SP0",
+          "status": "passed"
+        },
+        "nsis-install-startup": {
+          "detail": "Actual silent NSIS setup execution into a new directory; every installed executable byte matches this build except the single documented UNK->NSS Tauri marker. Actual/expected installed SHA-256 and marker offset are recorded. Current-process frontend-ready handshake, visible window, screenshot and SQLite integrity verified; x86 bootstrapper is distinct from application architecture.",
+          "status": "passed"
+        },
+        "package-structure": {
+          "detail": "Current 0.11.1 windows/x64 package architecture, version and payload checks passed",
+          "status": "passed"
+        },
+        "portable-startup": {
+          "detail": "Extracted portable EXE: current-process rendered workspace ready, visible window and captured screenshot; process stayed alive with an integrity-checked SQLite database on Windows-2025Server-10.0.26100-SP0",
+          "status": "passed"
+        },
+        "release-tests": {
+          "detail": "Passed on Node v24.22.3",
+          "status": "passed"
+        },
+        "typecheck": {
+          "detail": "Passed on Node v24.22.3",
+          "status": "passed"
+        },
+        "windows-installers-runtime": {
+          "detail": "Unsigned MSIX trusted customer installation and clean Windows 10/11 x64 hardware acceptance remain unverified. MSI and NSIS actual installation/startup are separate mandatory checks; runner OS is recorded, never inferred from package architecture.",
+          "status": "not-run"
+        },
+        "windows-structure": {
+          "detail": "PE architecture/GUI subsystem; MSI database version/architecture; MSIX identity and exact executable payload inspected",
+          "status": "passed"
+        }
+      },
+      "distribution": {
+        "notarization": "not-applicable",
+        "notes": [
+          "Authenticode: indiebiz-manager.exe=NotSigned; OpsDeck_0.11.1_x64_en-US.msi=NotSigned; OpsDeck_0.11.1_x64-setup.exe=NotSigned; OpsDeck_0.11.1.0_x64_preview.msix=NotSigned",
+          "Microsoft Store certification and trusted clean-machine installer acceptance have not been performed. Unsigned MSIX is an engineering/Store-validation artifact, not a customer sideload package."
+        ],
+        "ready": false,
+        "signing": "unsigned"
+      },
+      "manifest": "opsdeck-windows-x64/build-manifest.json",
+      "manifestSha256": "4ef58c600ab0e808a2225c667c043ae5945245a5bddcfebf4a100880ba3955ce",
+      "platform": "windows"
+    },
+    {
+      "architecture": "arm64",
+      "checks": {
+        "build": {
+          "detail": "Passed on Node v24.22.3",
+          "status": "passed"
+        },
+        "business-tests": {
+          "detail": "273 tests passed on Node v24.22.3",
+          "status": "passed"
+        },
+        "exe-startup": {
+          "detail": "Standalone EXE: current-process rendered workspace ready, visible window and captured screenshot; process stayed alive with an integrity-checked SQLite database on Windows-11-10.0.26200-SP0",
+          "status": "passed"
+        },
+        "frontend-build": {
+          "detail": "Passed on Node v24.22.3",
+          "status": "passed"
+        },
+        "gateway-build": {
+          "detail": "Passed on Node v24.22.3",
+          "status": "passed"
+        },
+        "local-server-startup": {
+          "detail": "Passed on Node v24.22.3",
+          "status": "passed"
+        },
+        "msi-install-startup": {
+          "detail": "Actual quiet MSI installation into a new directory; every installed executable byte matches this build except the single documented UNK->MSI Tauri marker. Actual/expected installed SHA-256 and marker offset are recorded. Current-process frontend-ready handshake, visible window, screenshot and SQLite integrity verified; actual hosted runner OS is recorded.",
+          "status": "passed"
+        },
+        "native-tests": {
+          "detail": "10 native Rust tests passed on Windows-11-10.0.26200-SP0",
+          "status": "passed"
+        },
+        "nsis-install-startup": {
+          "detail": "Actual silent NSIS setup execution into a new directory; every installed executable byte matches this build except the single documented UNK->NSS Tauri marker. Actual/expected installed SHA-256 and marker offset are recorded. Current-process frontend-ready handshake, visible window, screenshot and SQLite integrity verified; x86 bootstrapper is distinct from application architecture.",
+          "status": "passed"
+        },
+        "package-structure": {
+          "detail": "Current 0.11.1 windows/arm64 package architecture, version and payload checks passed",
+          "status": "passed"
+        },
+        "portable-startup": {
+          "detail": "Extracted portable EXE: current-process rendered workspace ready, visible window and captured screenshot; process stayed alive with an integrity-checked SQLite database on Windows-11-10.0.26200-SP0",
+          "status": "passed"
+        },
+        "release-tests": {
+          "detail": "Passed on Node v24.22.3",
+          "status": "passed"
+        },
+        "typecheck": {
+          "detail": "Passed on Node v24.22.3",
+          "status": "passed"
+        },
+        "windows-installers-runtime": {
+          "detail": "Unsigned MSIX trusted customer installation and clean Windows 10/11 x64 hardware acceptance remain unverified. MSI and NSIS actual installation/startup are separate mandatory checks; runner OS is recorded, never inferred from package architecture.",
+          "status": "not-run"
+        },
+        "windows-structure": {
+          "detail": "PE architecture/GUI subsystem; MSI database version/architecture; MSIX identity and exact executable payload inspected",
+          "status": "passed"
+        }
+      },
+      "distribution": {
+        "notarization": "not-applicable",
+        "notes": [
+          "Authenticode: indiebiz-manager.exe=NotSigned; OpsDeck_0.11.1_arm64_en-US.msi=NotSigned; OpsDeck_0.11.1_arm64-setup.exe=NotSigned; OpsDeck_0.11.1.0_arm64_preview.msix=NotSigned",
+          "Microsoft Store certification and trusted clean-machine installer acceptance have not been performed. Unsigned MSIX is an engineering/Store-validation artifact, not a customer sideload package."
+        ],
+        "ready": false,
+        "signing": "unsigned"
+      },
+      "manifest": "opsdeck-windows-arm64/build-manifest.json",
+      "manifestSha256": "8eb597f24b40463bf63c446fe2cd8eaf89e4edae3aee84af9897f81f5dbe7723",
+      "platform": "windows"
+    },
+    {
+      "architecture": "x64",
+      "checks": {
+        "app-startup": {
+          "detail": "Extracted APP ZIP: process stayed alive with an integrity-checked SQLite database on macOS-15.8.3-x86_64-i386-64bit-Mach-O",
+          "status": "passed"
+        },
+        "build": {
+          "detail": "Passed on Node v24.23.0",
+          "status": "passed"
+        },
+        "business-tests": {
+          "detail": "273 tests passed on Node v24.23.0",
+          "status": "passed"
+        },
+        "dmg-integrity": {
+          "detail": "hdiutil verify and read-only mount; embedded app version, signature and executable hash match; APP ZIP restored with ditto and codesign --verify --deep --strict",
+          "status": "passed"
+        },
+        "frontend-build": {
+          "detail": "Passed on Node v24.23.0",
+          "status": "passed"
+        },
+        "gateway-build": {
+          "detail": "Passed on Node v24.23.0",
+          "status": "passed"
+        },
+        "local-server-startup": {
+          "detail": "Passed on Node v24.23.0",
+          "status": "passed"
+        },
+        "native-tests": {
+          "detail": "10 native Rust tests passed on macOS-15.8.3-x86_64-i386-64bit-Mach-O",
+          "status": "passed"
+        },
+        "package-structure": {
+          "detail": "Current 0.11.1 macos/x64 package architecture, version and payload checks passed",
+          "status": "passed"
+        },
+        "release-tests": {
+          "detail": "Passed on Node v24.23.0",
+          "status": "passed"
+        },
+        "typecheck": {
+          "detail": "Passed on Node v24.23.0",
+          "status": "passed"
+        }
+      },
+      "distribution": {
+        "notarization": "not-notarized",
+        "notes": [
+          "Ad-hoc signature verifies integrity only. Developer ID signing, Apple notarization and stapling remain required for the trusted public channel."
+        ],
+        "ready": false,
+        "signing": "self-signed"
+      },
+      "manifest": "opsdeck-macos-x64/build-manifest.json",
+      "manifestSha256": "6d0864e530beb6cbad33de7dbf393d5fd830bb1a82fd8d6483d6faad0c36aee1",
+      "platform": "macos"
+    },
+    {
+      "architecture": "arm64",
+      "checks": {
+        "app-startup": {
+          "detail": "Extracted APP ZIP: process stayed alive with an integrity-checked SQLite database on macOS-15.8.2-arm64-arm-64bit-Mach-O",
+          "status": "passed"
+        },
+        "build": {
+          "detail": "Passed on Node v24.22.3",
+          "status": "passed"
+        },
+        "business-tests": {
+          "detail": "273 tests passed on Node v24.22.3",
+          "status": "passed"
+        },
+        "dmg-integrity": {
+          "detail": "hdiutil verify and read-only mount; embedded app version, signature and executable hash match; APP ZIP restored with ditto and codesign --verify --deep --strict",
+          "status": "passed"
+        },
+        "frontend-build": {
+          "detail": "Passed on Node v24.22.3",
+          "status": "passed"
+        },
+        "gateway-build": {
+          "detail": "Passed on Node v24.22.3",
+          "status": "passed"
+        },
+        "local-server-startup": {
+          "detail": "Passed on Node v24.22.3",
+          "status": "passed"
+        },
+        "native-tests": {
+          "detail": "10 native Rust tests passed on macOS-15.8.2-arm64-arm-64bit-Mach-O",
+          "status": "passed"
+        },
+        "package-structure": {
+          "detail": "Current 0.11.1 macos/arm64 package architecture, version and payload checks passed",
+          "status": "passed"
+        },
+        "release-tests": {
+          "detail": "Passed on Node v24.22.3",
+          "status": "passed"
+        },
+        "typecheck": {
+          "detail": "Passed on Node v24.22.3",
+          "status": "passed"
+        }
+      },
+      "distribution": {
+        "notarization": "not-notarized",
+        "notes": [
+          "Ad-hoc signature verifies integrity only. Developer ID signing, Apple notarization and stapling remain required for the trusted public channel."
+        ],
+        "ready": false,
+        "signing": "self-signed"
+      },
+      "manifest": "opsdeck-macos-arm64/build-manifest.json",
+      "manifestSha256": "d33dddf99b149f92146db12d757337507bb7d3b5cfedfaf2624df17039b7c8a9",
+      "platform": "macos"
+    },
+    {
+      "architecture": "x64",
+      "checks": {
+        "appimage-payload": {
+          "detail": "Extracted ELF matches the final linuxdeploy AppDir exactly: SHA-256 73148797c8465b8cff8b480fda540229a49f709363725de7ccb5db18f6f6ee0a",
+          "status": "passed"
+        },
+        "appimage-startup": {
+          "detail": "AppImage extract-and-run: process stayed alive with an integrity-checked SQLite database on Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+          "status": "passed"
+        },
+        "build": {
+          "detail": "Passed on Node v24.22.3",
+          "status": "passed"
+        },
+        "business-tests": {
+          "detail": "273 tests passed on Node v24.22.3",
+          "status": "passed"
+        },
+        "deb-install-startup": {
+          "detail": "DEB payload architecture and installed-payload SHA-256 match. Installed DEB: process stayed alive with an integrity-checked SQLite database on Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+          "status": "passed"
+        },
+        "frontend-build": {
+          "detail": "Passed on Node v24.22.3",
+          "status": "passed"
+        },
+        "gateway-build": {
+          "detail": "Passed on Node v24.22.3",
+          "status": "passed"
+        },
+        "local-server-startup": {
+          "detail": "Passed on Node v24.22.3",
+          "status": "passed"
+        },
+        "native-tests": {
+          "detail": "10 native Rust tests passed on Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+          "status": "passed"
+        },
+        "package-structure": {
+          "detail": "Current 0.11.1 linux/x64 package architecture, version and payload checks passed",
+          "status": "passed"
+        },
+        "portable-startup": {
+          "detail": "Extracted portable binary: process stayed alive with an integrity-checked SQLite database on Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+          "status": "passed"
+        },
+        "release-tests": {
+          "detail": "Passed on Node v24.22.3",
+          "status": "passed"
+        },
+        "rpm-runtime": {
+          "detail": "RPM version/architecture inspected on Ubuntu; installation on RPM distributions is not certified by this run",
+          "status": "not-run"
+        },
+        "typecheck": {
+          "detail": "Passed on Node v24.22.3",
+          "status": "passed"
+        }
+      },
+      "distribution": {
+        "notarization": "not-applicable",
+        "notes": [
+          "Linux checks run on Ubuntu 24.04 of this architecture. RPM runtime compatibility requires target-distribution acceptance.",
+          "The release pipeline must attach and verify GitHub/Sigstore build provenance before publication. No persistent private signing key is exported."
+        ],
+        "ready": true,
+        "signing": "not-applicable"
+      },
+      "manifest": "opsdeck-linux-x64/build-manifest.json",
+      "manifestSha256": "c150d507394b6c62ddb4a9e28588d5fbafef82a91e8fc84733b8196e422b97d2",
+      "platform": "linux"
+    },
+    {
+      "architecture": "arm64",
+      "checks": {
+        "appimage-payload": {
+          "detail": "Extracted ELF matches the final linuxdeploy AppDir exactly: SHA-256 c240b236dc528f90e725222275acbe4eac0ca4b7e460e4544daf59bb35b094ec",
+          "status": "passed"
+        },
+        "appimage-startup": {
+          "detail": "AppImage extract-and-run: process stayed alive with an integrity-checked SQLite database on Linux-7.0.0-1020-azure-aarch64-with-glibc2.39",
+          "status": "passed"
+        },
+        "build": {
+          "detail": "Passed on Node v24.22.3",
+          "status": "passed"
+        },
+        "business-tests": {
+          "detail": "273 tests passed on Node v24.22.3",
+          "status": "passed"
+        },
+        "deb-install-startup": {
+          "detail": "DEB payload architecture and installed-payload SHA-256 match. Installed DEB: process stayed alive with an integrity-checked SQLite database on Linux-7.0.0-1020-azure-aarch64-with-glibc2.39",
+          "status": "passed"
+        },
+        "frontend-build": {
+          "detail": "Passed on Node v24.22.3",
+          "status": "passed"
+        },
+        "gateway-build": {
+          "detail": "Passed on Node v24.22.3",
+          "status": "passed"
+        },
+        "local-server-startup": {
+          "detail": "Passed on Node v24.22.3",
+          "status": "passed"
+        },
+        "native-tests": {
+          "detail": "10 native Rust tests passed on Linux-7.0.0-1020-azure-aarch64-with-glibc2.39",
+          "status": "passed"
+        },
+        "package-structure": {
+          "detail": "Current 0.11.1 linux/arm64 package architecture, version and payload checks passed",
+          "status": "passed"
+        },
+        "portable-startup": {
+          "detail": "Extracted portable binary: process stayed alive with an integrity-checked SQLite database on Linux-7.0.0-1020-azure-aarch64-with-glibc2.39",
+          "status": "passed"
+        },
+        "release-tests": {
+          "detail": "Passed on Node v24.22.3",
+          "status": "passed"
+        },
+        "rpm-runtime": {
+          "detail": "RPM version/architecture inspected on Ubuntu; installation on RPM distributions is not certified by this run",
+          "status": "not-run"
+        },
+        "typecheck": {
+          "detail": "Passed on Node v24.22.3",
+          "status": "passed"
+        }
+      },
+      "distribution": {
+        "notarization": "not-applicable",
+        "notes": [
+          "Linux checks run on Ubuntu 24.04 of this architecture. RPM runtime compatibility requires target-distribution acceptance.",
+          "The release pipeline must attach and verify GitHub/Sigstore build provenance before publication. No persistent private signing key is exported."
+        ],
+        "ready": true,
+        "signing": "not-applicable"
+      },
+      "manifest": "opsdeck-linux-arm64/build-manifest.json",
+      "manifestSha256": "cd845ed1b571e690d0de4fe4a5052a2d28eb2d202fb76d1a9fef1e0ee9333386",
+      "platform": "linux"
+    }
+  ],
+  "windowsPublicPayloads": [
+    {
+      "architecture": "x64",
+      "standalone": {
+        "machine": "0x8664",
+        "architecture": "x64",
+        "format": "PE32+",
+        "subsystem": "Windows GUI",
+        "sections": 6,
+        "size": 17596416,
+        "imports": [
+          "kernel32.dll",
+          "api-ms-win-core-winrt-l1-1-0.dll",
+          "combase.dll",
+          "oleaut32.dll",
+          "comctl32.dll",
+          "ole32.dll",
+          "shlwapi.dll",
+          "shell32.dll",
+          "bcryptprimitives.dll",
+          "advapi32.dll",
+          "ntdll.dll",
+          "api-ms-win-core-synch-l1-2-0.dll",
+          "user32.dll",
+          "gdi32.dll",
+          "dwmapi.dll",
+          "bcrypt.dll",
+          "api-ms-win-crt-math-l1-1-0.dll",
+          "api-ms-win-crt-string-l1-1-0.dll",
+          "api-ms-win-crt-heap-l1-1-0.dll",
+          "api-ms-win-crt-runtime-l1-1-0.dll",
+          "api-ms-win-crt-convert-l1-1-0.dll",
+          "api-ms-win-crt-utility-l1-1-0.dll",
+          "api-ms-win-crt-time-l1-1-0.dll",
+          "api-ms-win-crt-stdio-l1-1-0.dll",
+          "api-ms-win-crt-locale-l1-1-0.dll"
+        ]
+      },
+      "installerBootstrapper": {
+        "machine": "0x014c",
+        "architecture": "x86",
+        "format": "PE32",
+        "subsystem": "Windows GUI",
+        "sections": 5,
+        "size": 4554238,
+        "imports": [
+          "ADVAPI32.dll",
+          "SHELL32.dll",
+          "ole32.dll",
+          "COMCTL32.dll",
+          "USER32.dll",
+          "GDI32.dll",
+          "KERNEL32.dll"
+        ]
+      },
+      "portableAndMsixMatch": true
+    },
+    {
+      "architecture": "arm64",
+      "standalone": {
+        "machine": "0xaa64",
+        "architecture": "arm64",
+        "format": "PE32+",
+        "subsystem": "Windows GUI",
+        "sections": 6,
+        "size": 14954496,
+        "imports": [
+          "kernel32.dll",
+          "api-ms-win-core-winrt-l1-1-0.dll",
+          "combase.dll",
+          "oleaut32.dll",
+          "comctl32.dll",
+          "ole32.dll",
+          "shlwapi.dll",
+          "shell32.dll",
+          "bcryptprimitives.dll",
+          "advapi32.dll",
+          "ntdll.dll",
+          "api-ms-win-core-synch-l1-2-0.dll",
+          "user32.dll",
+          "gdi32.dll",
+          "dwmapi.dll",
+          "bcrypt.dll",
+          "api-ms-win-crt-math-l1-1-0.dll",
+          "api-ms-win-crt-string-l1-1-0.dll",
+          "api-ms-win-crt-heap-l1-1-0.dll",
+          "api-ms-win-crt-runtime-l1-1-0.dll",
+          "api-ms-win-crt-convert-l1-1-0.dll",
+          "api-ms-win-crt-utility-l1-1-0.dll",
+          "api-ms-win-crt-time-l1-1-0.dll",
+          "api-ms-win-crt-stdio-l1-1-0.dll",
+          "api-ms-win-crt-locale-l1-1-0.dll"
+        ]
+      },
+      "installerBootstrapper": {
+        "machine": "0x014c",
+        "architecture": "x86",
+        "format": "PE32",
+        "subsystem": "Windows GUI",
+        "sections": 5,
+        "size": 3992831,
+        "imports": [
+          "ADVAPI32.dll",
+          "SHELL32.dll",
+          "ole32.dll",
+          "COMCTL32.dll",
+          "USER32.dll",
+          "GDI32.dll",
+          "KERNEL32.dll"
+        ]
+      },
+      "portableAndMsixMatch": true
+    }
+  ],
+  "files": [
+    {
+      "name": "BUILD_PROVENANCE.sigstore.json",
+      "assetId": 864535337,
+      "size": 15763,
+      "sha256": "9d866bcefc140cf8b75b8ec5e24db0f24eb5085b67ed967f1be72bc61b06995e",
+      "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.1-preview.16/BUILD_PROVENANCE.sigstore.json",
+      "githubDigestMatched": true,
+      "verifiedAt": "2026-12-11T09:05:05.380189+00:00"
+    },
+    {
+      "name": "OpsDeck_0.11.1_linux_arm64_appimage.AppImage",
+      "assetId": 864535466,
+      "size": 82016776,
+      "sha256": "7b1748eac143340cc4eff0133ec89d07b746cfa1e9aee3eafd7e3ea068fb4a7d",
+      "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.1-preview.16/OpsDeck_0.11.1_linux_arm64_appimage.AppImage",
+      "githubDigestMatched": true,
+      "verifiedAt": "2026-12-11T09:05:05.449041+00:00"
+    },
+    {
+      "name": "OpsDeck_0.11.1_linux_arm64_deb.deb",
+      "assetId": 864535779,
+      "size": 8772356,
+      "sha256": "d4594f40029b5b3db8ab0b97c56683ffbf80742136d06f3042638fa928375bbb",
+      "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.1-preview.16/OpsDeck_0.11.1_linux_arm64_deb.deb",
+      "githubDigestMatched": true,
+      "verifiedAt": "2026-12-11T09:05:05.387857+00:00"
+    },
+    {
+      "name": "OpsDeck_0.11.1_linux_arm64_portable.tar.gz",
+      "assetId": 864536009,
+      "size": 8502034,
+      "sha256": "c2cbe49a982fed0b3155389b60b7bb3a609b95466e11db225ad3987d80f918ae",
+      "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.1-preview.16/OpsDeck_0.11.1_linux_arm64_portable.tar.gz",
+      "githubDigestMatched": true,
+      "verifiedAt": "2026-12-11T09:05:05.387015+00:00"
+    },
+    {
+      "name": "OpsDeck_0.11.1_linux_arm64_rpm.rpm",
+      "assetId": 864536169,
+      "size": 8773318,
+      "sha256": "e263458b7265c693a6e1a6b15ac36b136d2bf48dcb22bfb731482c5c939a7eee",
+      "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.1-preview.16/OpsDeck_0.11.1_linux_arm64_rpm.rpm",
+      "githubDigestMatched": true,
+      "verifiedAt": "2026-12-11T09:05:05.388055+00:00"
+    },
+    {
+      "name": "OpsDeck_0.11.1_linux_arm64_standalone.bin",
+      "assetId": 864536346,
+      "size": 25592712,
+      "sha256": "437dbd55c4e1c62e381505e55d8b76f2193132e8ee0d9a3766e1cdfb39cbab97",
+      "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.1-preview.16/OpsDeck_0.11.1_linux_arm64_standalone.bin",
+      "githubDigestMatched": true,
+      "verifiedAt": "2026-12-11T09:05:05.404739+00:00"
+    },
+    {
+      "name": "OpsDeck_0.11.1_linux_x64_appimage.AppImage",
+      "assetId": 864536498,
+      "size": 83720696,
+      "sha256": "a624b990db96b0aa7189b47e21a26f2e2e88dfb309582915a214b346b0b06bd4",
+      "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.1-preview.16/OpsDeck_0.11.1_linux_x64_appimage.AppImage",
+      "githubDigestMatched": true,
+      "verifiedAt": "2026-12-11T09:05:05.455535+00:00"
+    },
+    {
+      "name": "OpsDeck_0.11.1_linux_x64_deb.deb",
+      "assetId": 864536792,
+      "size": 8616602,
+      "sha256": "a5f33500b8d1cf43f455dd1f35629ef99923bf19ffd7623d8e77cd40987449fd",
+      "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.1-preview.16/OpsDeck_0.11.1_linux_x64_deb.deb",
+      "githubDigestMatched": true,
+      "verifiedAt": "2026-12-11T09:05:05.394753+00:00"
+    },
+    {
+      "name": "OpsDeck_0.11.1_linux_x64_portable.tar.gz",
+      "assetId": 864536945,
+      "size": 8411524,
+      "sha256": "285fa0934233a521aa2031c88217b2d135be5877e82eab1554019bcf9e045271",
+      "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.1-preview.16/OpsDeck_0.11.1_linux_x64_portable.tar.gz",
+      "githubDigestMatched": true,
+      "verifiedAt": "2026-12-11T09:05:05.401134+00:00"
+    },
+    {
+      "name": "OpsDeck_0.11.1_linux_x64_rpm.rpm",
+      "assetId": 864537052,
+      "size": 8619400,
+      "sha256": "b768b3d6b7dc05a0ec364d381396ead9b64d7c6cebc4b17198d9953944c4ae6a",
+      "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.1-preview.16/OpsDeck_0.11.1_linux_x64_rpm.rpm",
+      "githubDigestMatched": true,
+      "verifiedAt": "2026-12-11T09:05:05.406849+00:00"
+    },
+    {
+      "name": "OpsDeck_0.11.1_linux_x64_standalone.bin",
+      "assetId": 864537151,
+      "size": 26817896,
+      "sha256": "acfaae9e2b1798fb8fce0eaad5a4d252411479e6d543ae4666e7364790e6322c",
+      "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.1-preview.16/OpsDeck_0.11.1_linux_x64_standalone.bin",
+      "githubDigestMatched": true,
+      "verifiedAt": "2026-12-11T09:05:05.421807+00:00"
+    },
+    {
+      "name": "OpsDeck_0.11.1_macos_arm64_app.zip",
+      "assetId": 864537259,
+      "size": 6223496,
+      "sha256": "25c9ecb4d47465c09eecf65b187006cf08659cd8c93e531b6e780a2a64d8449e",
+      "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.1-preview.16/OpsDeck_0.11.1_macos_arm64_app.zip",
+      "githubDigestMatched": true,
+      "verifiedAt": "2026-12-11T09:05:05.410941+00:00"
+    },
+    {
+      "name": "OpsDeck_0.11.1_macos_arm64_dmg.dmg",
+      "assetId": 864537362,
+      "size": 6230286,
+      "sha256": "fd9113f664b80a61b6f44dfefc454079bf32581b7485b26ef501055dbde1eada",
+      "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.1-preview.16/OpsDeck_0.11.1_macos_arm64_dmg.dmg",
+      "githubDigestMatched": true,
+      "verifiedAt": "2026-12-11T09:05:05.416277+00:00"
+    },
+    {
+      "name": "OpsDeck_0.11.1_macos_x64_app.zip",
+      "assetId": 864537469,
+      "size": 6648440,
+      "sha256": "f7922071456a9854f2010c935f05c5c6aef9ca2093135b039fc85682bc182b7b",
+      "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.1-preview.16/OpsDeck_0.11.1_macos_x64_app.zip",
+      "githubDigestMatched": true,
+      "verifiedAt": "2026-12-11T09:05:05.420607+00:00"
+    },
+    {
+      "name": "OpsDeck_0.11.1_macos_x64_dmg.dmg",
+      "assetId": 864537569,
+      "size": 6654250,
+      "sha256": "b51e6423963450ca405b8ab4f8531d661fcd689621e0e4872115ec503931c77b",
+      "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.1-preview.16/OpsDeck_0.11.1_macos_x64_dmg.dmg",
+      "githubDigestMatched": true,
+      "verifiedAt": "2026-12-11T09:05:05.424902+00:00"
+    },
+    {
+      "name": "OpsDeck_0.11.1_windows_arm64_msi.msi",
+      "assetId": 864537663,
+      "size": 6033408,
+      "sha256": "e6dee06e8318d60c27b038d5a9dbabc2e76b2987e26dbef7c521d85980e13f46",
+      "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.1-preview.16/OpsDeck_0.11.1_windows_arm64_msi.msi",
+      "githubDigestMatched": true,
+      "verifiedAt": "2026-12-11T09:05:05.425819+00:00"
+    },
+    {
+      "name": "OpsDeck_0.11.1_windows_arm64_msix.msix",
+      "assetId": 864537790,
+      "size": 5887273,
+      "sha256": "c10b8a0fb92eed976b52a5c06309e6fc7d43f2264e6c5981609044f83d8de3e3",
+      "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.1-preview.16/OpsDeck_0.11.1_windows_arm64_msix.msix",
+      "githubDigestMatched": true,
+      "verifiedAt": "2026-12-11T09:05:05.428840+00:00"
+    },
+    {
+      "name": "OpsDeck_0.11.1_windows_arm64_portable.zip",
+      "assetId": 864537891,
+      "size": 6012130,
+      "sha256": "76b38c1c9f6da5d0ee53bb0232756e2cbf2a9bcfca8866b88d50a95f7a631f84",
+      "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.1-preview.16/OpsDeck_0.11.1_windows_arm64_portable.zip",
+      "githubDigestMatched": true,
+      "verifiedAt": "2026-12-11T09:05:05.429629+00:00"
+    },
+    {
+      "name": "OpsDeck_0.11.1_windows_arm64_setup.exe",
+      "assetId": 864537999,
+      "size": 3992831,
+      "sha256": "64b33d04c43975ba9bae35c731deaef9c45f5bb0e3863d650ab60ed112813b2c",
+      "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.1-preview.16/OpsDeck_0.11.1_windows_arm64_setup.exe",
+      "githubDigestMatched": true,
+      "verifiedAt": "2026-12-11T09:05:05.432013+00:00"
+    },
+    {
+      "name": "OpsDeck_0.11.1_windows_arm64_standalone.exe",
+      "assetId": 864538107,
+      "size": 14954496,
+      "sha256": "12cef0bc9f44c78509ecb71ed99302377cb2be55e26eb6922cf09900debf8725",
+      "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.1-preview.16/OpsDeck_0.11.1_windows_arm64_standalone.exe",
+      "githubDigestMatched": true,
+      "verifiedAt": "2026-12-11T09:05:05.440921+00:00"
+    },
+    {
+      "name": "OpsDeck_0.11.1_windows_x64_msi.msi",
+      "assetId": 864538250,
+      "size": 6459392,
+      "sha256": "e554a1d55403919d0f2661bccefc53152c2cd9cc505b5cca7bc42340dd83752a",
+      "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.1-preview.16/OpsDeck_0.11.1_windows_x64_msi.msi",
+      "githubDigestMatched": true,
+      "verifiedAt": "2026-12-11T09:05:05.436368+00:00"
+    },
+    {
+      "name": "OpsDeck_0.11.1_windows_x64_msix.msix",
+      "assetId": 864538372,
+      "size": 6331965,
+      "sha256": "7fd5433a0e41a4a24539144fb090615779282c66e41c5c2f969099e215e75864",
+      "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.1-preview.16/OpsDeck_0.11.1_windows_x64_msix.msix",
+      "githubDigestMatched": true,
+      "verifiedAt": "2026-12-11T09:05:05.440626+00:00"
+    },
+    {
+      "name": "OpsDeck_0.11.1_windows_x64_portable.zip",
+      "assetId": 864538506,
+      "size": 6421025,
+      "sha256": "a3a350e9b6f65b5922409664ce5fff8938e20c6292142ea64b2972f4778a7145",
+      "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.1-preview.16/OpsDeck_0.11.1_windows_x64_portable.zip",
+      "githubDigestMatched": true,
+      "verifiedAt": "2026-12-11T09:05:05.445314+00:00"
+    },
+    {
+      "name": "OpsDeck_0.11.1_windows_x64_setup.exe",
+      "assetId": 864538613,
+      "size": 4554238,
+      "sha256": "b0d189ac6e29a8e3e6defa31f946b7056d15653574fd8b4db3d82c3c44689dbc",
+      "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.1-preview.16/OpsDeck_0.11.1_windows_x64_setup.exe",
+      "githubDigestMatched": true,
+      "verifiedAt": "2026-12-11T09:05:05.443856+00:00"
+    },
+    {
+      "name": "OpsDeck_0.11.1_windows_x64_standalone.exe",
+      "assetId": 864538685,
+      "size": 17596416,
+      "sha256": "e58c9dc0405a01239a6c1311996dd0e03166e1982673ac08208b3023bc237dab",
+      "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.1-preview.16/OpsDeck_0.11.1_windows_x64_standalone.exe",
+      "githubDigestMatched": true,
+      "verifiedAt": "2026-12-11T09:05:05.455906+00:00"
+    },
+    {
+      "name": "RELEASE_MANIFEST.json",
+      "assetId": 864538797,
+      "size": 26581,
+      "sha256": "0a3a29d68af955e91434a1b763b77b8a305d8a0b852bbf782f81317b464e779e",
+      "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.1-preview.16/RELEASE_MANIFEST.json",
+      "githubDigestMatched": true,
+      "verifiedAt": "2026-12-11T09:05:05.445406+00:00"
+    },
+    {
+      "name": "RELEASE_NOTES.md",
+      "assetId": 864538899,
+      "size": 14589,
+      "sha256": "6fe76e34824d08dde13e66e55eb20aeb16432b0341c228157ba3743983ac79e4",
+      "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.1-preview.16/RELEASE_NOTES.md",
+      "githubDigestMatched": true,
+      "verifiedAt": "2026-12-11T09:05:05.445464+00:00"
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "assetId": 864538996,
+      "size": 2673,
+      "sha256": "f432638a6b86d68632b2fdb8ec0236a5368e36ede966d2cc2944241029fddf59",
+      "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.1-preview.16/SHA256SUMS.txt",
+      "githubDigestMatched": true,
+      "verifiedAt": "2026-12-11T09:05:05.445574+00:00"
+    }
+  ],
+  "unchangedPublicMetadataConfirmed": true,
+  "metadataReadbackAt": "2026-12-11T09:05:05.004Z",
+  "publicPackageStructureInspections": [
+    {
+      "name": "OpsDeck_0.11.1_linux_x64_standalone.bin",
+      "format": "ELF64",
+      "byteOrder": "little",
+      "machine": 62,
+      "architecture": "x64",
+      "sha256": "acfaae9e2b1798fb8fce0eaad5a4d252411479e6d543ae4666e7364790e6322c"
+    },
+    {
+      "name": "OpsDeck_0.11.1_linux_x64_portable.tar.gz",
+      "format": "ELF64",
+      "byteOrder": "little",
+      "machine": 62,
+      "architecture": "x64",
+      "payloadSha256": "acfaae9e2b1798fb8fce0eaad5a4d252411479e6d543ae4666e7364790e6322c",
+      "standaloneBytesMatch": true
+    },
+    {
+      "name": "OpsDeck_0.11.1_linux_x64_appimage.AppImage",
+      "format": "ELF64",
+      "byteOrder": "little",
+      "machine": 62,
+      "architecture": "x64",
+      "inspectedComponent": "AppImage runtime header",
+      "appImageType": 2,
+      "embeddedApplication": "Verified during the native release workflow; not extracted or executed again in this public audit."
+    },
+    {
+      "name": "OpsDeck_0.11.1_linux_x64_deb.deb",
+      "version": "0.11.1",
+      "packageArchitecture": "amd64",
+      "payloadSha256": "105613b13103fd207a9d0c052155ee8e0a154566aa6e18b55aaaa01695f5126e",
+      "format": "ELF64",
+      "byteOrder": "little",
+      "machine": 62,
+      "architecture": "x64"
+    },
+    {
+      "name": "OpsDeck_0.11.1_linux_x64_rpm.rpm",
+      "format": "RPM",
+      "version": "0.11.1",
+      "packageArchitecture": "x86_64",
+      "architecture": "x64",
+      "inspectedComponent": "RPM main header",
+      "runtimeInstallation": "Not repeated; RPM target-distribution installation remains uncertified."
+    },
+    {
+      "name": "OpsDeck_0.11.1_linux_arm64_standalone.bin",
+      "format": "ELF64",
+      "byteOrder": "little",
+      "machine": 183,
+      "architecture": "arm64",
+      "sha256": "437dbd55c4e1c62e381505e55d8b76f2193132e8ee0d9a3766e1cdfb39cbab97"
+    },
+    {
+      "name": "OpsDeck_0.11.1_linux_arm64_portable.tar.gz",
+      "format": "ELF64",
+      "byteOrder": "little",
+      "machine": 183,
+      "architecture": "arm64",
+      "payloadSha256": "437dbd55c4e1c62e381505e55d8b76f2193132e8ee0d9a3766e1cdfb39cbab97",
+      "standaloneBytesMatch": true
+    },
+    {
+      "name": "OpsDeck_0.11.1_linux_arm64_appimage.AppImage",
+      "format": "ELF64",
+      "byteOrder": "little",
+      "machine": 183,
+      "architecture": "arm64",
+      "inspectedComponent": "AppImage runtime header",
+      "appImageType": 2,
+      "embeddedApplication": "Verified during the native release workflow; not extracted or executed again in this public audit."
+    },
+    {
+      "name": "OpsDeck_0.11.1_linux_arm64_deb.deb",
+      "version": "0.11.1",
+      "packageArchitecture": "arm64",
+      "payloadSha256": "952305fe67fddf5d8fdf0e91971bdb920225a41548c867882e43ae75d279c9c5",
+      "format": "ELF64",
+      "byteOrder": "little",
+      "machine": 183,
+      "architecture": "arm64"
+    },
+    {
+      "name": "OpsDeck_0.11.1_linux_arm64_rpm.rpm",
+      "format": "RPM",
+      "version": "0.11.1",
+      "packageArchitecture": "aarch64",
+      "architecture": "arm64",
+      "inspectedComponent": "RPM main header",
+      "runtimeInstallation": "Not repeated; RPM target-distribution installation remains uncertified."
+    },
+    {
+      "name": "OpsDeck_0.11.1_macos_x64_app.zip",
+      "format": "Mach-O64",
+      "architecture": "x64",
+      "cpuType": "0x1000007",
+      "version": "0.11.1",
+      "bundleIdentifier": "com.wybaby168.indiebiz",
+      "payloadSha256": "a6c00cbcfbafecaa00d4131f396e623c2ba0291809e46adfe10880676a520a5c"
+    },
+    {
+      "name": "OpsDeck_0.11.1_macos_x64_dmg.dmg",
+      "format": "UDIF disk image",
+      "footerSignature": "koly",
+      "inspectedComponent": "UDIF footer",
+      "embeddedArchitectureVerification": "Native macOS workflow mounted this exact digest read-only and compared its application executable to the verified app; not remounted on this Linux audit host."
+    },
+    {
+      "name": "OpsDeck_0.11.1_macos_arm64_app.zip",
+      "format": "Mach-O64",
+      "architecture": "arm64",
+      "cpuType": "0x100000c",
+      "version": "0.11.1",
+      "bundleIdentifier": "com.wybaby168.indiebiz",
+      "payloadSha256": "02026d092728d23d40425f8cb1bfbcf48386a76de233e83f1f4522c7458f12cf"
+    },
+    {
+      "name": "OpsDeck_0.11.1_macos_arm64_dmg.dmg",
+      "format": "UDIF disk image",
+      "footerSignature": "koly",
+      "inspectedComponent": "UDIF footer",
+      "embeddedArchitectureVerification": "Native macOS workflow mounted this exact digest read-only and compared its application executable to the verified app; not remounted on this Linux audit host."
+    }
+  ],
+  "downloadVerification": {
+    "method": "Stream public HTTPS browser_download_url responses to EOF and SHA-256 every byte; accept only github.com/release-assets.githubusercontent.com/objects.githubusercontent.com HTTPS redirects; compare exact byte lengths and hashes with GitHub asset digests, RELEASE_MANIFEST.json, SHA256SUMS.txt and provenance subjects.",
+    "initialVerifiedPublicCacheFiles": 9,
+    "newPublicDownloadsThisContinuation": 19,
+    "cachedFilesRehashedBeforeReuse": 9,
+    "downloadContinuationStartedAt": "2026-12-11T09:03:44.179780+00:00",
+    "downloadContinuationCompletedAt": "2026-12-11T09:04:38.225463+00:00",
+    "finalPassRehashedAllFiles": true,
+    "metadataReadSource": "GitHub connector read-only REST GETs before and after the streaming audit",
+    "immutableMetadataFieldsChecked": [
+      "release id",
+      "tag",
+      "source commit",
+      "draft/prerelease state",
+      "published_at",
+      "unique allowed asset names and IDs",
+      "uploaded state",
+      "byte lengths",
+      "SHA-256 digests",
+      "fixed repository asset URLs"
+    ],
+    "metadataSnapshotsSha256": {
+      "package-source.json": "e9d4e37132fa3a8badce9a1f606ebd2eae84b89a4e1b21eedde854552efbeea7",
+      "readback-time.json": "3ac8b86009b5181546123983ba3dfb0240f2d7316284c84295ccf07320223582",
+      "release-after.json": "6019ea76460666e3b9ace2ee6ee0019b43782a249e6873805e71f7a20d7c8c6e",
+      "release-before.json": "e9173353b2e9351b6b760a4950fce46bb2142a9ebaf8453525eb1c08c0a41a62",
+      "source-run.json": "bf2bd21e94659ca8884477d0a67f2624f7e162979bacfb0a88498a911b86150a",
+      "tag-after.json": "afe4f750b44d1c75b39ac0e5c7f7d94b0d19c236ed217b362c70296507cfb278",
+      "tag-before.json": "afe4f750b44d1c75b39ac0e5c7f7d94b0d19c236ed217b362c70296507cfb278"
+    }
+  },
+  "verificationBoundaries": [
+    "This public audit downloads and inspects artifacts; it does not reinstall or execute applications on customer machines.",
+    "The builds field contains checks produced by the successful source-bound native release workflow, not tests rerun by this public audit.",
+    "Windows MSI/NSIS installed payload and runtime evidence is recorded separately in windows-0.11.1/verification.json. NSIS setup files use an x86 bootstrapper; the native application payload architectures are x64 or ARM64 as declared.",
+    "Windows trusted publisher signing and Microsoft Store certification are not provided by this pre-release.",
+    "macOS Developer ID notarization is not present; this audit does not repeat macOS codesign or Gatekeeper assessment.",
+    "Linux native acceptance used Ubuntu 24.04; RPM target-distribution runtime installation is not certified.",
+    "Cloudflare/R2 downloads and edge-cache behavior are outside this GitHub release audit and require separate live verification."
+  ],
+  "publicPackageStructureInspectedAt": "2026-12-11T09:06:35.626719+00:00"
+}

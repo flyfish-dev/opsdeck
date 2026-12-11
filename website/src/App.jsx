@@ -428,13 +428,13 @@ function ProductImage() {
       >
         <img
           src="/product/workspace.png"
-          width="1920"
-          height="1080"
-          alt="OpsDeck 桌面版实际界面：经营总览、合同、发票、流水与账簿导航"
+          width="1008"
+          height="704"
+          alt="OpsDeck 0.11.1 桌面版空白账套实际界面：经营总览、合同、发票、流水与账簿导航"
           fetchPriority="high"
         />
         <span className="image-caption">
-          <span>桌面版实际界面</span>
+          <span>桌面版实际界面 · 空白账套</span>
           <span>
             点击放大 <ArrowUpRight size={13} />
           </span>
@@ -460,8 +460,8 @@ function ProductImage() {
         </div>
         <img
           src="/product/workspace.png"
-          width="1920"
-          height="1080"
+          width="1008"
+          height="704"
           alt="OpsDeck 应用界面完整预览"
         />
       </dialog>

@@ -386,6 +386,41 @@ class BootstrapTests(unittest.TestCase):
         self.assertEqual(value["assetConfiguration"]["fields"]["not_found_handling"]["encoding"], "string")
         self.assertEqual(self.api.stage_count, 0); self.assertFalse(self.api.promotions)
 
+    def test_omitted_bindings_are_normalized_only_for_the_exact_assets_baseline(self):
+        old = self.api.versions[OLD_VERSION]
+        del old["bindings"]; del old["main_module"]
+        with redirect_stderr(io.StringIO()):
+            plan = self.plan()
+            self.assertEqual(plan["before"]["activeVersion"]["bindings"], [])
+            self.assertIsNone(plan["before"]["activeVersion"]["mainModule"])
+            with self.assertRaisesRegex(bootstrap.BootstrapError, "Exact version identity/modules/bindings"):
+                bootstrap.version(self.api, WORKER_ID, OLD_VERSION)
+        self.assertEqual(self.api.stage_count, 0); self.assertFalse(self.api.promotions)
+
+    def test_missing_bindings_with_env_code_or_explicit_null_still_refuse(self):
+        original = copy.deepcopy(self.api.versions[OLD_VERSION])
+        for changes in ({"env": {"HIDDEN": {"type": "plain_text", "text": "private-value"}}},
+                        {"env": {}}, {"main_module": "entry.js"}, {"main_module": None}, {"bindings": None}):
+            old = copy.deepcopy(original)
+            del old["bindings"]; del old["main_module"]
+            old.update(changes); self.api.versions[OLD_VERSION] = old
+            with redirect_stderr(io.StringIO()):
+                with self.assertRaisesRegex(bootstrap.BootstrapError, "Exact version identity/modules/bindings"):
+                    self.plan()
+        self.assertEqual(self.api.stage_count, 0); self.assertFalse(self.api.promotions)
+
+    def test_omitted_baseline_bindings_never_hide_changed_modules_or_routing(self):
+        original = copy.deepcopy(self.api.versions[OLD_VERSION])
+        for change in (lambda old: old["modules"].append(raw_module("entry.js", b"export default {}", "application/javascript+module")),
+                       lambda old: old["modules"].__setitem__(0, raw_module("_headers", b"changed", "text/plain")),
+                       lambda old: old["assets"]["config"].update(not_found_handling="404-page")):
+            old = copy.deepcopy(original)
+            del old["bindings"]; del old["main_module"]
+            change(old); self.api.versions[OLD_VERSION] = old
+            with redirect_stderr(io.StringIO()):
+                with self.assertRaises(bootstrap.BootstrapError): self.plan()
+        self.assertEqual(self.api.stage_count, 0); self.assertFalse(self.api.promotions)
+
     def test_strict_cli_scrubs_target_and_credentials_overrides_and_uses_structured_exact_id(self):
         environment = {**self.fixture.environment, "WRANGLER_CI_OVERRIDE_NAME": "other", "CLOUDFLARE_ENV": "other",
                        "GH_TOKEN": "private-gh", "R2_SECRET_ACCESS_KEY": "private-r2", "WRANGLER_LOG": "debug"}

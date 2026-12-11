@@ -279,11 +279,15 @@ def version_shape(raw, version_id):
     return result
 
 
-def version(api, worker_id, version_id):
+def version(api, worker_id, version_id, *, assets_baseline=False):
     full_uuid(version_id)
     raw = api.get(f"accounts/{ACCOUNT}/workers/workers/{urllib.parse.quote(worker_id, safe='')}/versions/{version_id}?include=modules",
                   operation="Read exact Worker version and modules")
-    available = isinstance(raw, dict) and raw.get("id") == version_id and isinstance(raw.get("modules"), list) and isinstance(raw.get("bindings"), list)
+    # Modern GET Version omits these optional fields on the observed assets-only
+    # baseline. This exception is never used for a staged code version and is
+    # accepted only after the fixed baseline's control bytes/routing pass below.
+    omitted_bindings = assets_baseline and isinstance(raw, dict) and all(key not in raw for key in ("bindings", "env", "main_module"))
+    available = isinstance(raw, dict) and raw.get("id") == version_id and isinstance(raw.get("modules"), list) and (isinstance(raw.get("bindings"), list) or omitted_bindings)
     if not available:
         print("Cloudflare bootstrap version shape: " + json.dumps(version_shape(raw, version_id), sort_keys=True), file=sys.stderr)
     require(available,
@@ -299,7 +303,7 @@ def version(api, worker_id, version_id):
         require(len(data) <= 25 * 1024 * 1024, "Remote module is oversized.")
         names.add(name)
         modules.append({"name": name, "contentType": module.get("content_type"), "sha256": sha_bytes(data), "size": len(data)})
-    bindings = raw["bindings"]
+    bindings = [] if omitted_bindings else raw["bindings"]
     require(all(isinstance(b, dict) and isinstance(b.get("name"), str) for b in bindings)
             and len({b["name"] for b in bindings}) == len(bindings), "Duplicate or invalid remote bindings.")
     bindings = [dict(b) for b in bindings]
@@ -331,10 +335,14 @@ def version(api, worker_id, version_id):
     require(raw.get("containers") in (None, []) and raw.get("migrations") in (None, {})
             and raw.get("migration_tag") in (None, ""), "Container or Durable Object state is outside this initialization.")
     # Never return or persist assets.jwt. Only documented configuration is retained.
-    return {"id": version_id, "mainModule": raw.get("main_module"), "modules": sorted(modules, key=lambda m: m["name"]),
-            "bindings": sorted(bindings, key=lambda b: b["name"]), "assetConfig": config,
-            "cacheOptions": cache, "exports": normalized_exports, "compatibilityDate": raw.get("compatibility_date"),
-            "compatibilityFlags": raw.get("compatibility_flags") or []}
+    result = {"id": version_id, "mainModule": raw.get("main_module"), "modules": sorted(modules, key=lambda m: m["name"]),
+              "bindings": sorted(bindings, key=lambda b: b["name"]), "assetConfig": config,
+              "cacheOptions": cache, "exports": normalized_exports, "compatibilityDate": raw.get("compatibility_date"),
+              "compatibilityFlags": raw.get("compatibility_flags") or []}
+    if omitted_bindings:
+        verify_baseline({"activeVersion": result})
+        print("Cloudflare bootstrap read: omitted bindings verified against the exact assets-only baseline.", file=sys.stderr)
+    return result
 
 
 def scope(api):
@@ -399,7 +407,7 @@ def scope(api):
 def state(api):
     ownership = scope(api)
     active = current_deployment(api)
-    active_version = version(api, ownership["workerId"], active["versions"][0]["version_id"])
+    active_version = version(api, ownership["workerId"], active["versions"][0]["version_id"], assets_baseline=True)
     latest = api.get(PREFIX + "/versions?page=1&per_page=1", operation="Read latest uploaded version")
     require(isinstance(latest.get("items"), list) and len(latest["items"]) == 1, "Latest uploaded version is ambiguous.")
     service = api.get(f"accounts/{ACCOUNT}/workers/services/{WORKER}", operation="Read exact CLI deployment origin")
@@ -654,7 +662,7 @@ def apply_plan(directory, receipt, reviewed, approved_sha, api, environment, res
         require(candidate != before["activeVersion"]["id"], "Stage did not return a new version.")
         result["stagedVerification"] = verify_candidate(api, before["scope"]["workerId"], candidate, reviewed["expectedVersion"])
         require(scope(api) == before["scope"] and current_deployment(api) == before["deployment"], "Ownership, nonversioned settings or current production changed during staging.")
-        require(version(api, before["scope"]["workerId"], before["activeVersion"]["id"]) == before["activeVersion"]
+        require(version(api, before["scope"]["workerId"], before["activeVersion"]["id"], assets_baseline=True) == before["activeVersion"]
                 and public() == reviewed["baselinePublic"], "Prior active version or public source changed before promotion.")
         # Last operation before the single write is the full deployment-ID check.
         require(current_deployment(api) == before["deployment"], "Current deployment changed immediately before promotion.")

@@ -1,7 +1,7 @@
 OpsDeck website — asset credits and third-party licenses
 
 The OpsDeck mark is the unchanged application icon from this repository.
-The product image is the existing desktop screenshot from packaging/store/Screenshots/dashboard.png.
+The product image is the unchanged OpsDeck 0.11.1 Windows x64 installed-app screenshot from docs/release-verification/windows-0.11.1/x64-installed-msi.png (empty account, release v0.11.1-preview.16).
 Platform/company marks are rendered with Font Awesome Free Brands; trademarks belong to their respective owners and do not imply endorsement.
 Interface symbols are from Lucide. No remote font, icon or analytics CDN is required.
 

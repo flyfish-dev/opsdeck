@@ -104,7 +104,8 @@ def smoke(binary, family, label):
                     (evidence / f'{key}.json').write_text(json.dumps({**ready, 'host': host.platform(), 'label': label,
                         'executableSha256': sha256(binary), 'visibleWindow': True, 'sqliteIntegrity': 'ok'}, indent=2))
                     command(['pwsh', '-NoProfile', '-File', 'scripts/capture-windows-window.ps1',
-                             '-ProcessId', str(process.pid), '-OutputPath', str(evidence / f'{key}.png')])
+                             '-ProcessId', str(process.pid), '-OutputPath', str(evidence / f'{key}.png')],
+                            output_path=evidence / f'{key}-capture.log')
             finally:
                 if family == 'windows':
                     try:

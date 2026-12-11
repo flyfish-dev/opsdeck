@@ -14,6 +14,10 @@ on:
         default: preview
 permissions:
   contents: read
+env:
+  # Nested Python/PowerShell diagnostics must not inherit a cp1252 pipe on
+  # Windows and hide the original native-capture failure with an encoding error.
+  PYTHONUTF8: '1'
 jobs:
   build:
     strategy:

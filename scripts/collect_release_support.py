@@ -2,6 +2,7 @@
 import hashlib
 from pathlib import Path
 import subprocess
+import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGETS = {
@@ -11,9 +12,15 @@ TARGETS = {
 }
 
 
-def command(args):
+def command(args, *, output_path=None):
     result = subprocess.run(args, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding='utf8', errors='replace')
-    print(result.stdout, end='', flush=True)
+    if output_path is not None:
+        Path(output_path).write_text(result.stdout, encoding='utf8')
+    # A legacy console must never mask a command's real exit status. Preserve
+    # full Unicode in the evidence file and escape only unsupported log glyphs.
+    encoding = getattr(sys.stdout, 'encoding', None) or 'utf8'
+    printable = result.stdout.encode(encoding, errors='backslashreplace').decode(encoding)
+    print(printable, end='', flush=True)
     if result.returncode:
         raise RuntimeError(f'Command failed ({result.returncode}): {args[0]}')
     return result.stdout

@@ -27,3 +27,6 @@ portable/
 __pycache__/
 release-input/
 release-assets/
+
+# Generated public practice build (recreated for every website deployment)
+website/public/demo/

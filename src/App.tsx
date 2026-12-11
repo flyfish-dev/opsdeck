@@ -15,6 +15,7 @@ import { ImportPreviewDialog } from './platform/ImportPreview';
 import './platform/platform.css';
 import { createTaxGatewayClient, getTaxJob } from './tax/client';
 import { syncTaxJobToBook } from './tax/book-sync';
+import { publicDemo, ledgerBroadcastName } from './platform/runtime';
 const rawTaxGateway = createTaxGatewayClient();
 
 // Additive v0.9 development fields have explicit, conservative defaults.
@@ -31,7 +32,7 @@ export default function App() {
   const importResolver = useRef<{ resolve:()=>void; reject:(reason:Error)=>void } | null>(null);
   const importSessionRef = useRef<WorkspaceSnapshot | null>(null);
   const stateRef = useRef<PlatformState | null>(null);
-  const keyRef = useRef<WorkspaceKey>('main');
+  const keyRef = useRef<WorkspaceKey>(publicDemo ? 'demo' : 'main');
   const busyRef = useRef(false);
   const channelRef = useRef<BroadcastChannel | null>(null);
   const loadsRef = useRef(new Map<WorkspaceKey, Promise<PlatformState>>());
@@ -65,6 +66,10 @@ export default function App() {
           const legacy=await readLegacy();if(legacy)data=await migrateLegacy(legacy);
           if(data){data={...data,revision:1};validateState(data);await saveState(key,data,0);}
         }
+        if(!data && key==='demo') {
+          data={...createDemoState({at:new Date().toISOString()}),revision:1};
+          validateState(data);await saveState('demo',data,0);
+        }
         if(!data)data=createEmptyState();data=hydrate(data);validateState(data);return data;
       })();
       loadsRef.current.set(key,pending);
@@ -74,10 +79,10 @@ export default function App() {
   },[publish]);
   useEffect(()=>{
     let live=true;
-    load('main').catch(error=>{if(live)setLoadError(error instanceof Error?error.message:String(error));});
-    requestDurableStorage().catch(()=>undefined);
+    load(publicDemo ? 'demo' : 'main').catch(error=>{if(live)setLoadError(error instanceof Error?error.message:String(error));});
+    if(!publicDemo)requestDurableStorage().catch(()=>undefined);
     if('BroadcastChannel' in window){
-      const channel=new BroadcastChannel('indiebiz-revisions-v9');channelRef.current=channel;
+      const channel=new BroadcastChannel(ledgerBroadcastName);channelRef.current=channel;
       channel.onmessage=event=>{
         if(event.data?.key===keyRef.current && event.data.revision>(stateRef.current?.revision??0) && !busyRef.current){
           // Reserve the same UI mutation gate as workspace switches before awaiting disk.
@@ -123,7 +128,7 @@ export default function App() {
     submit:(id:string,input:Parameters<typeof rawTaxGateway.submit>[1])=>execute(()=>rawTaxGateway.submit(id,{...input,book:current()})),
   }),[execute]);
   const services:WorkspaceServices={
-    taxGateway,
+    taxGateway: publicDemo ? undefined : taxGateway,
     syncTaxJobToBook:id=>execute(()=>syncTaxJobToBook(id,{
       currentWorkspace:()=>({key:keyRef.current,document:current()}),
       getJob:getTaxJob,putBlob,persist,
@@ -191,7 +196,10 @@ export default function App() {
       let demo=await loadState('demo');if(!demo){demo={...createDemoState(),revision:1};validateState(demo);await saveState('demo',demo,0);}
       demo=hydrate(demo);validateState(demo);keyRef.current='demo';publish(demo);
     }),
-    resetDemo:()=>execute(()=>load('main')),
+    resetDemo:()=>execute(async()=>{
+      if(publicDemo)throw new Error('在线演示使用独立的虚构账套；请下载桌面版开始真实记账。');
+      await load('main');
+    }),
   };
   const confirmImport=async()=>{
     if(!importPreview||!importSessionRef.current)return;
@@ -210,5 +218,5 @@ export default function App() {
     channelRef.current?.postMessage({key:keyRef.current,revision:next.revision});
   })}/>;
   if(!state)return <div className="platform-start"><div><span className="platform-spinner"/><h1>正在打开你的账套</h1><p>读取本机资料与账务记录…</p></div></div>;
-  return <><Workspace state={state} busy={busy} onAction={dispatch} services={services} storageLabel={storageLabel()}/>{importPreview&&<ImportPreviewDialog preview={importPreview} busy={busy} onConfirm={confirmImport} onCancel={cancelImport}/>}</>;
+  return <><Workspace state={state} busy={busy} onAction={dispatch} services={services} publicDemo={publicDemo} storageLabel={publicDemo ? '虚构演示 · 浏览器本地保存' : storageLabel()}/>{importPreview&&<ImportPreviewDialog preview={importPreview} busy={busy} onConfirm={confirmImport} onCancel={cancelImport}/>}</>;
 }

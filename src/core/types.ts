@@ -28,6 +28,8 @@ export interface Invoice {
   verification: 'pending' | 'verified' | 'rejected'; verificationNote: string;
   contractId: string; redOf: string; replacesUnbilledTransactionId: string; attachmentIds: string[]; notes: string;
   recognizeRevenue: boolean; purchaseAccountCode: string; createdAt: string; updatedAt: string;
+  /** Local recycle-bin marker. A deleted record retains its original fields and attachments. */
+  deletedAt?: string; deletionReason?: string;
 }
 export type TransactionKind = 'unclassified' | 'business_income' | 'business_expense' | 'customer_advance' | 'owner_contribution' | 'owner_draw' | 'loan_received' | 'loan_repaid' | 'tax_payment' | 'customer_refund' | 'supplier_refund';
 export interface Transaction {
@@ -40,9 +42,11 @@ export interface Account { code: string; name: string; category: 'asset'|'liabil
 export interface VoucherLine { accountCode: string; debitMinor: Minor; creditMinor: Minor; description: string; }
 export interface Voucher {
   id: string; number: string; date: string; period: string; summary: string;
-  status: 'draft'|'reviewed'|'posted'; sourceType: 'invoice'|'transaction'|'manual'|'reversal'|'closing'|'tax_adjustment';
+  status: 'draft'|'reviewed'|'posted'; sourceType: 'invoice'|'transaction'|'manual'|'reversal'|'closing'|'tax_adjustment'|'settlement_adjustment';
   sourceId: string; lines: VoucherLine[]; attachmentIds: string[]; reversalOf: string;
   reviewedAt: string; postedAt: string; createdAt: string; updatedAt: string;
+  /** A non-cash correction that takes effect together with posting this voucher. */
+  settlementInvoiceId?: string; settlementOriginalVoucherId?: string; settlementPreviousInvoiceId?: string;
 }
 export interface Attachment { id: string; name: string; size: number; mime: string; sha256: string; storageKey?: string; createdAt: string; }
 export interface AuditEntry { id: string; at: string; actor: string; action: string; entityId: string; detail: string; }
@@ -107,14 +111,18 @@ export type PlatformAction =
  | {type:'correct_invoice_date'; id: string; date: string; recognitionDate: string; reason: string}
  | {type:'confirm_invoice'; id: string}
  | {type:'void_invoice'; id: string; reason: string}
+ | {type:'delete_invoice'; id: string; reason: string}
+ | {type:'restore_invoice'; id: string}
  | {type:'verify_invoice'; id: string; verification: Invoice['verification']; note: string}
  | {type:'save_transaction'; transaction: Partial<Transaction> & Pick<Transaction,'date'|'kind'|'amountMinor'|'counterparty'>}
  | {type:'delete_transaction'; id: string}
  | {type:'reconcile_transaction'; id: string; reconciled: boolean}
+ | {type:'link_transaction_invoice'; id: string; invoiceId: string; date: string; reason: string}
  | {type:'generate_vouchers'; period: string}
  | {type:'save_voucher'; voucher: Partial<Voucher> & Pick<Voucher,'date'|'summary'|'lines'>}
  | {type:'delete_voucher'; id: string}
  | {type:'review_voucher'; id: string}
+ | {type:'unreview_voucher'; id: string; reason: string}
  | {type:'post_voucher'; id: string}
  | {type:'reverse_voucher'; id: string; date: string; reason: string}
  | {type:'generate_filing'; period: string; kind?: 'periodic'|'annual_pit'}

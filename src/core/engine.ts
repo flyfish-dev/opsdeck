@@ -3,6 +3,7 @@ import {assertMinor,dateRequired,validDate,uid,requireValue,periodRange,rateMino
 import {ACCOUNTS,TRANSACTION_KINDS,transactionDirection} from './policy';
 import {calculateTax,calculateAnnualPit} from './tax';
 import {checkPeriod,deriveReport,contractReceived} from './reports';
+import {invoiceIdentityKey} from './accounting-links';
 
 function byId<T extends {id:string}>(items:T[],id:string,label:string):T {const item=items.find(x=>x.id===id);requireValue(item,'NOT_FOUND',`${label}不存在或已移除。`);return item;}
 function openDate(state:PlatformState,date:string):void {
@@ -12,7 +13,7 @@ function openDate(state:PlatformState,date:string):void {
 function attachmentsExist(state:PlatformState,ids:string[]):void {requireValue(Array.isArray(ids),'INVALID_ATTACHMENTS','附件列表无效。');requireValue(new Set(ids).size===ids.length,'DUPLICATE_ATTACHMENTS','附件不能重复关联。');for(const id of ids)byId(state.attachments,id,'附件');}
 function unlockSource(state:PlatformState,type:'invoice'|'transaction',id:string):void {
  const source=state.vouchers.filter(v=>v.sourceType===type&&v.sourceId===id);
- requireValue(source.every(v=>v.status==='draft'),'SOURCE_LOCKED','原始单据已审核或过账，不能直接修改。请保留原单据并冲销、更正。');
+ requireValue(source.every(v=>v.status==='draft'),'SOURCE_LOCKED','原始单据已审核或过账，不能直接修改。未过账凭证可先到凭证与账簿撤回审核；已过账请保留原单据并冲销、更正。');
  state.vouchers=state.vouchers.filter(v=>!(v.sourceType===type&&v.sourceId===id));
 }
 function validateLines(lines:VoucherLine[]):void {
@@ -41,6 +42,70 @@ function transactionLines(t:Transaction):VoucherLine[]{
  if(t.kind==='business_expense')return [line(t.category==='主营业务成本'?'5401':t.category==='财务费用'?'5603':'5602',a,0),line('1002',0,a)];
  const map:Record<string,[string,string]>={customer_advance:['1002','2203'],owner_contribution:['1002','3001'],owner_draw:['3002','1002'],loan_received:['1002','2001'],loan_repaid:['2001','1002'],tax_payment:['2221','1002'],customer_refund:['2203','1002'],supplier_refund:['1002','1123']};
  const accounts=map[t.kind];requireValue(accounts,'UNKNOWN_TRANSACTION_KIND','不支持的流水类型。');return [line(accounts[0],a,0),line(accounts[1],0,a)];
+}
+function lineBalances(lines:VoucherLine[]):Map<string,number>{
+ const balances=new Map<string,number>();for(const l of lines)balances.set(l.accountCode,(balances.get(l.accountCode)??0)+l.debitMinor-l.creditMinor);return new Map([...balances].filter(([,amount])=>amount));
+}
+function sameLineBalances(a:VoucherLine[],b:VoucherLine[]):boolean{
+ const left=lineBalances(a),right=lineBalances(b);return left.size===right.size&&[...left].every(([code,amount])=>right.get(code)===amount);
+}
+function assertUnfiledDates(state:PlatformState,dates:string[]):void{
+ const affects=(date:string,period:string,cumulative:boolean)=>{const {endDate}=periodRange(period);return inPeriod(date,period)||(cumulative&&date.slice(0,4)===endDate.slice(0,4)&&date<=endDate);};
+ requireValue(!state.filings.some(f=>['submitted','paid','archived'].includes(f.status)&&dates.some(date=>affects(date,f.period,true)))&&!(state.apiTaxRecords??[]).some(record=>dates.some(date=>affects(date,record.period,['pit_business_a','pit_business_b','pit_business_c','financial_statements'].includes(record.taxKind)))),'FILED_HISTORY_LOCKED','相关业务已影响正式申报、年度累计申报或缴款回执，请先核对官方更正流程，不能直接删除资料或改变原收付款关联。');
+ requireValue(!state.annualReports.some(report=>['submitted','archived'].includes(report.status)&&dates.some(date=>date.startsWith(String(report.year)))),'ANNUAL_HISTORY_LOCKED','相关年度已登记工商年报回执，请先核对年报更正，不能直接删除资料或改变原收付款关联。');
+}
+function assertInvoiceRemovalAllowed(state:PlatformState,i:Invoice):void{
+ requireValue(!i.deletedAt,'INVOICE_ALREADY_DELETED','该记录已在回收站。');
+ openDate(state,i.date);openDate(state,i.recognitionDate);assertUnfiledDates(state,[i.date,i.recognitionDate]);
+ requireValue(!state.vouchers.some(v=>v.sourceType==='invoice'&&v.sourceId===i.id&&v.status!=='draft'),'SOURCE_LOCKED','该发票已有已审核或已过账凭证。未过账请先到凭证与账簿撤回审核，再删除本地记录；已过账请保留原单据并更正。');
+ requireValue(!state.vouchers.some(v=>v.sourceType==='settlement_adjustment'&&v.settlementInvoiceId===i.id),'INVOICE_HAS_CORRECTION','该发票已有收付款关联更正凭证，请先处理更正记录。');
+ requireValue(!state.transactions.some(t=>t.invoiceId===i.id),'INVOICE_HAS_PAYMENTS','该发票已关联收付款。请先解除未过账流水关联；已过账业务须保留资料并更正。');
+ requireValue(!state.invoices.some(red=>red.redOf===i.id&&red.status!=='void'),'INVALID_RED_INVOICE','该蓝字发票仍有有效红字记录，请先处理误录的红字发票，再处理蓝字发票。');
+}
+export function invoiceRemovalBlockReason(state:PlatformState,i:Invoice):string{
+ try{assertInvoiceRemovalAllowed(state,i);return '';}catch(error){return error instanceof Error?error.message:String(error);}
+}
+function isReversed(state:PlatformState,voucher:Voucher):boolean{return state.vouchers.some(v=>v.reversalOf===voucher.id&&v.status==='posted');}
+function validateSettlementTarget(state:PlatformState,t:Transaction,invoiceId:string):Invoice{
+ requireValue(['business_income','business_expense'].includes(t.kind),'SETTLEMENT_KIND','补关联仅用于经营收款或经营支出，退款请按红字与实际资金流程登记。');
+ const i=byId(state.invoices,invoiceId,'关联发票');
+ requireValue(i.status==='confirmed'&&!i.redOf&&!i.replacesUnbilledTransactionId,'SETTLEMENT_INVOICE','请选择已经确认的普通蓝字业务记录；补开发票及红字不能作为本次核销来源。');
+ requireValue(i.direction===(t.kind==='business_income'?'sales':'purchase'),'INVOICE_DIRECTION','收付款方向与发票方向不一致。');
+ requireValue(!t.contractId||!i.contractId||t.contractId===i.contractId,'CONTRACT_MISMATCH','流水和发票不能关联不同合同。');
+ const allocated=state.transactions.filter(other=>other.id!==t.id&&other.invoiceId===i.id).reduce((sum,other)=>sum+other.amountMinor,0);
+ requireValue(allocated+t.amountMinor<=i.grossMinor,'OVER_ALLOCATION','本次金额加已有收付款超过发票价税合计，请核对分期和重复录入。');
+ return i;
+}
+function settlementDifference(t:Transaction,i:Invoice,original:Voucher):VoucherLine[]{
+ const desired=lineBalances(transactionLines({...t,invoiceId:i.id})),previous=lineBalances(original.lines),codes=new Set([...desired.keys(),...previous.keys()]);
+ return [...codes].map(code=>{const amount=(desired.get(code)??0)-(previous.get(code)??0);return line(code,Math.max(amount,0),Math.max(-amount,0));}).filter(l=>l.debitMinor||l.creditMinor);
+}
+function settlementCorrectionLines(state:PlatformState,t:Transaction,i:Invoice,original:Voucher,date:string):VoucherLine[]{
+ openDate(state,t.date);openDate(state,i.date);openDate(state,i.recognitionDate);openDate(state,date);
+ requireValue(date.slice(0,7)===t.date.slice(0,7)&&date.slice(0,7)===i.recognitionDate.slice(0,7)&&date>=t.date&&date>=i.recognitionDate,'SETTLEMENT_PERIOD','已过账补关联须在原收付款与发票确认的同一开放月份内更正，且更正日不得早于两项业务；跨期请先人工核对账务与申报。');
+ assertUnfiledDates(state,[t.date,i.date,i.recognitionDate,date]);
+ requireValue(original.sourceType==='transaction'&&original.sourceId===t.id&&original.status==='posted'&&!state.vouchers.some(v=>v.reversalOf===original.id),'SETTLEMENT_SOURCE','原收付款必须是尚无冲销记录的已过账凭证。');
+ requireValue(!state.invoices.some(other=>other.status!=='void'&&other.replacesUnbilledTransactionId===t.id),'SETTLEMENT_LATE_INVOICE','该收款已有补开发票，不能再补关联另一张发票。');
+ requireValue(!t.invoiceId||t.invoiceId===i.id,'SETTLEMENT_ALREADY_LINKED','该流水已有其他发票关联，请核对原业务，不能覆盖已过账的另一项核销。');
+ requireValue(state.vouchers.some(v=>v.sourceType==='invoice'&&v.sourceId===i.id&&v.status==='posted'&&!isReversed(state,v)),'SETTLEMENT_INVOICE_UNPOSTED','请先完成这张发票的凭证审核和过账，再更正已过账收付款。');
+ requireValue(sameLineBalances(original.lines,transactionLines({...t,invoiceId:''})),'SETTLEMENT_SOURCE_CHANGED','原凭证不是可自动更正的未关联收入或费用分录，请保留原账并人工核对；系统不会改写已有核销。');
+ const result=settlementDifference(t,i,original);
+ requireValue(result.length>=2&&!result.some(l=>['1001','1002'].includes(l.accountCode)),'SETTLEMENT_NO_CHANGE','原凭证已经正确核销，或无法生成不影响银行余额的更正，请核对原关联。');
+ validateLines(result);return result;
+}
+function validatePendingSettlement(state:PlatformState,voucher:Voucher):{transaction:Transaction;invoice:Invoice}{
+ const t=byId(state.transactions,voucher.sourceId,'更正流水'),i=validateSettlementTarget(state,t,voucher.settlementInvoiceId??''),original=byId(state.vouchers,voucher.settlementOriginalVoucherId??'','原收付款凭证');
+ requireValue(t.invoiceId===(voucher.settlementPreviousInvoiceId??''),'SETTLEMENT_STALE','收付款的关联已改变，请核对并重新准备更正凭证。');
+ requireValue(sameLineBalances(voucher.lines,settlementCorrectionLines(state,t,i,original,voucher.date)),'SETTLEMENT_LINES_CHANGED','更正分录与原凭证不一致，不能过账。');
+ return {transaction:t,invoice:i};
+}
+function settlementReversalTarget(state:PlatformState,voucher:Voucher):{transaction:Transaction;invoiceId:string}|undefined{
+ if(voucher.sourceType!=='reversal')return;
+ const original=state.vouchers.find(v=>v.id===voucher.reversalOf);if(original?.sourceType!=='settlement_adjustment')return;
+ const t=byId(state.transactions,original.sourceId,'原更正流水');openDate(state,t.date);openDate(state,voucher.date);assertUnfiledDates(state,[t.date,voucher.date]);
+ requireValue(voucher.date.slice(0,7)===original.period&&voucher.date>=original.date,'SETTLEMENT_PERIOD','关联更正的冲销须在同一开放月份办理；跨期请人工核对。');
+ requireValue(t.invoiceId===original.settlementInvoiceId,'SETTLEMENT_STALE','当前发票关联与原更正不一致，请先核对关联历史。');
+ return {transaction:t,invoiceId:original.settlementPreviousInvoiceId??''};
 }
 function validateInvoiceLinks(state:PlatformState,i:Invoice,payments=state.transactions.filter(t=>t.invoiceId===i.id),reds=state.invoices.filter(x=>x.redOf===i.id&&x.status!=='void')):void {
  if(payments.length){
@@ -71,7 +136,7 @@ function validateInvoice(state:PlatformState,i:Invoice):void {
  requireValue(i.counterparty.trim(),'INVOICE_COUNTERPARTY','请填写发票交易对方。');
  requireValue(['standard_1','standard_3','exempt','special_case'].includes(i.taxTreatment),'INVALID_TAX_TREATMENT','请选择税务处理方式。');
  if(i.taxTreatment==='exempt')requireValue(i.exemptionReason.trim(),'EXEMPT_REASON','免税业务必须填写适用政策或确认说明。');
- requireValue(!state.invoices.some(x=>x.id!==i.id&&x.direction===i.direction&&x.number===i.number&&x.code===i.code),'DUPLICATE_INVOICE','该发票代码及号码已录入，请勿重复入账。');
+ requireValue(!state.invoices.some(x=>x.id!==i.id&&!x.deletedAt&&invoiceIdentityKey(x)===invoiceIdentityKey(i)),'DUPLICATE_INVOICE','该发票代码及号码已录入（进项和销项共用查重）。请先更正或删除误录的本地记录，不要重复录入另一方向。');
  if(i.contractId){const c=byId(state.contracts,i.contractId,'合同');requireValue(c.status!=='cancelled','CANCELLED_CONTRACT','已取消合同不能关联新发票。');}
  if(i.redOf){const original=byId(state.invoices,i.redOf,'被冲红发票');requireValue(original.id!==i.id&&!original.redOf&&original.status==='confirmed'&&original.direction===i.direction,'INVALID_RED_INVOICE','红字发票必须关联同方向的已确认蓝字发票。');if(i.direction==='purchase')requireValue(original.purchaseAccountCode===i.purchaseAccountCode,'RED_ACCOUNT_MISMATCH','红字采购发票须沿用原蓝票的采购科目。');requireValue(original.kind===i.kind,'RED_KIND_MISMATCH','红字与蓝字发票种类必须一致。');const others=state.invoices.filter(x=>x.id!==i.id&&x.redOf===i.redOf&&x.status!=='void');requireValue(others.reduce((s,x)=>s+x.netMinor,0)+i.netMinor<=original.netMinor&&others.reduce((s,x)=>s+x.taxMinor,0)+i.taxMinor<=original.taxMinor,'RED_EXCEEDS_ORIGINAL','累计红冲金额或税额不能超过原发票。');}
  if(i.replacesUnbilledTransactionId){
@@ -254,6 +319,15 @@ export function applyAction(previous:PlatformState,action:PlatformAction,context
   case 'void_invoice': {
    const i=byId(state.invoices,action.id,'发票');openDate(state,i.date);openDate(state,i.recognitionDate);requireValue(i.status==='draft','INVOICE_VOID','本地只能取消未确认草稿，正式发票请使用税务系统红冲并归档结果。');requireValue(action.reason.trim().length>=2,'REASON_REQUIRED','请填写取消原因。');validateInvoiceLinks(state,{...i,status:'void'});unlockSource(state,'invoice',i.id);i.status='void';i.notes=`${i.notes}\n取消原因：${action.reason}`.trim();i.updatedAt=at;financial=true;entityId=i.id;detail=action.reason;break;
   }
+  case 'delete_invoice': {
+   const i=byId(state.invoices,action.id,'发票');requireValue(action.reason.trim().length>=4,'REASON_REQUIRED','请填写至少 4 个字的本地删除原因。');assertInvoiceRemovalAllowed(state,i);unlockSource(state,'invoice',i.id);
+   i.status='void';i.deletedAt=at;i.deletionReason=action.reason.trim();i.updatedAt=at;entityId=i.id;financial=true;detail=`发票 ${i.number} 移入本地回收站，保留原字段和附件，不代表税局作废。原因：${i.deletionReason}`;break;
+  }
+  case 'restore_invoice': {
+   const i=byId(state.invoices,action.id,'发票');requireValue(i.deletedAt&&i.status==='void','INVOICE_NOT_DELETED','该发票不在本地回收站。');openDate(state,i.date);openDate(state,i.recognitionDate);assertUnfiledDates(state,[i.date,i.recognitionDate]);
+   const restored={...i,status:'draft' as const};delete restored.deletedAt;delete restored.deletionReason;validateInvoice(state,restored);resetInvoiceVerification(restored,i);restored.updatedAt=at;
+   restored.notes=[restored.notes,`从本地回收站恢复为草稿。原删除原因：${i.deletionReason}`].filter(Boolean).join('\n');Object.assign(i,restored);delete i.deletedAt;delete i.deletionReason;entityId=i.id;financial=true;detail=`恢复发票 ${i.number} 为草稿，待重新核验和确认。`;break;
+  }
   case 'verify_invoice': {
    const i=byId(state.invoices,action.id,'发票');requireValue(['pending','verified','rejected'].includes(action.verification),'INVALID_VERIFICATION','查验状态不正确。');requireValue(action.note.trim().length>=2,'VERIFICATION_EVIDENCE','请记录人工查验来源、时间或结果编号。');i.verification=action.verification;i.verificationNote=action.note.trim();i.updatedAt=at;financial=true;entityId=i.id;detail='保存人工核验记录；本软件未自动连接税务查验平台';break;
   }
@@ -270,6 +344,21 @@ export function applyAction(previous:PlatformState,action:PlatformAction,context
   }
   case 'delete_transaction':{const t=byId(state.transactions,action.id,'流水');openDate(state,t.date);unlockSource(state,'transaction',t.id);state.transactions=state.transactions.filter(x=>x.id!==t.id);entityId=t.id;financial=true;detail='删除未审核流水';break;}
   case 'reconcile_transaction':{const t=byId(state.transactions,action.id,'流水');openDate(state,t.date);t.reconciled=action.reconciled;t.updatedAt=at;entityId=t.id;financial=true;detail=action.reconciled?'已对照银行流水人工核对':'撤销流水核对';break;}
+  case 'link_transaction_invoice': {
+   const t=byId(state.transactions,action.id,'流水'),i=validateSettlementTarget(state,t,action.invoiceId);requireValue(action.reason.trim().length>=4,'REASON_REQUIRED','请填写至少 4 个字的关联核对说明。');
+   requireValue(!state.vouchers.some(v=>v.sourceType==='settlement_adjustment'&&v.sourceId===t.id&&!isReversed(state,v)),'SETTLEMENT_EXISTS','该流水已有待完成或有效的关联更正，请先处理原更正凭证。');
+   const original=state.vouchers.find(v=>v.sourceType==='transaction'&&v.sourceId===t.id);
+   if(!original||original.status==='draft'){
+    openDate(state,t.date);assertUnfiledDates(state,[t.date,i.date,i.recognitionDate]);
+    const updated=applyAction(state,{type:'save_transaction',transaction:{...t,invoiceId:i.id,contractId:t.contractId||i.contractId}},context);Object.assign(state,updated);
+    entityId=t.id;financial=true;detail=`补关联发票 ${i.number}，撤回原未审核流水凭证，重新生成时仅核销往来。${action.reason.trim()}`;break;
+   }
+   requireValue(original.status==='posted','SOURCE_LOCKED','原流水凭证已审核但尚未过账，请先到凭证与账簿撤回审核，再补关联发票。');
+   const lines=settlementCorrectionLines(state,t,i,original,action.date);
+   const correction=draftVoucher(state,{date:action.date,summary:`收付款补关联发票 ${i.number}：${action.reason.trim()}`,sourceType:'settlement_adjustment',sourceId:t.id,lines},at);
+   correction.settlementInvoiceId=i.id;correction.settlementOriginalVoucherId=original.id;correction.settlementPreviousInvoiceId=t.invoiceId;correction.attachmentIds=[...new Set([...t.attachmentIds,...i.attachmentIds])];
+   state.vouchers.push(correction);entityId=correction.id;financial=true;detail=`保留原凭证 ${original.number}，生成不影响银行余额的往来更正草稿；审核过账时才更新发票关联。${action.reason.trim()}`;break;
+  }
   case 'generate_vouchers': {
    const {startDate,endDate}=periodRange(action.period);requireValue(startDate.slice(0,7)===endDate.slice(0,7),'MONTH_REQUIRED','凭证按月份生成。');openDate(state,startDate);
    for(const i of state.invoices.filter(i=>i.status==='confirmed'&&!i.replacesUnbilledTransactionId&&inPeriod(i.recognitionDate,action.period))){if(state.vouchers.some(v=>v.sourceType==='invoice'&&v.sourceId===i.id))continue;const v=draftVoucher(state,{date:i.recognitionDate,summary:`${i.redOf?'红字 ':''}${i.direction==='sales'?'销售':'采购'}发票 ${i.number}`,sourceType:'invoice',sourceId:i.id,lines:invoiceLines(i)},at);v.attachmentIds=[...i.attachmentIds];state.vouchers.push(v);}
@@ -281,9 +370,14 @@ export function applyAction(previous:PlatformState,action:PlatformAction,context
    const v=draftVoucher(state,{date:action.voucher.date,summary:action.voucher.summary,sourceType:'manual',sourceId:uid(),lines:action.voucher.lines},at);if(old){v.id=old.id;v.number=old.number;v.createdAt=old.createdAt;v.sourceId=old.sourceId;}v.attachmentIds=action.voucher.attachmentIds??old?.attachmentIds??[];attachmentsExist(state,v.attachmentIds);if(old)state.vouchers=state.vouchers.map(x=>x.id===v.id?v:x);else state.vouchers.push(v);financial=true;entityId=v.id;detail='保存手工凭证草稿';break;
   }
   case 'delete_voucher':{const v=byId(state.vouchers,action.id,'凭证');openDate(state,v.date);requireValue(v.status==='draft','VOUCHER_IMMUTABLE','已审核或过账凭证不能删除。');state.vouchers=state.vouchers.filter(x=>x.id!==v.id);financial=true;entityId=v.id;detail='删除凭证草稿';break;}
-  case 'review_voucher':{const v=byId(state.vouchers,action.id,'凭证');openDate(state,v.date);requireValue(v.status==='draft','VOUCHER_TRANSITION','只有草稿凭证可以审核。');validateLines(v.lines);v.status='reviewed';v.reviewedAt=at;v.updatedAt=at;financial=true;entityId=v.id;detail='审核凭证';break;}
-  case 'post_voucher':{const v=byId(state.vouchers,action.id,'凭证');openDate(state,v.date);requireValue(v.status==='reviewed','VOUCHER_NOT_REVIEWED','凭证须先审核再过账。');validateLines(v.lines);v.number=numberFor(state,v.period);v.status='posted';v.postedAt=at;v.updatedAt=at;financial=true;entityId=v.id;detail=`过账 ${v.number}；凭证内容已锁定`;break;}
-  case 'reverse_voucher':{const original=byId(state.vouchers,action.id,'凭证');requireValue(original.status==='posted'&&original.sourceType!=='closing','REVERSAL_SOURCE','仅已过账业务凭证可冲销；损益结转由期间流程处理。');openDate(state,action.date);requireValue(action.date>=original.date,'REVERSAL_DATE','冲销日期不能早于原凭证。');requireValue(action.reason.trim().length>=2,'REVERSAL_REASON','请填写冲销原因。');requireValue(!state.vouchers.some(v=>v.reversalOf===original.id),'ALREADY_REVERSED','该凭证已有冲销记录。');const v=draftVoucher(state,{date:action.date,summary:`冲销 ${original.number}：${action.reason}`,sourceType:'reversal',sourceId:original.id,lines:original.lines.map(l=>({...l,debitMinor:l.creditMinor,creditMinor:l.debitMinor}))},at);v.reversalOf=original.id;state.vouchers.push(v);financial=true;entityId=v.id;detail=action.reason;break;}
+  case 'review_voucher':{const v=byId(state.vouchers,action.id,'凭证');openDate(state,v.date);requireValue(v.status==='draft','VOUCHER_TRANSITION','只有草稿凭证可以审核。');validateLines(v.lines);if(v.sourceType==='settlement_adjustment')validatePendingSettlement(state,v);settlementReversalTarget(state,v);v.status='reviewed';v.reviewedAt=at;v.updatedAt=at;financial=true;entityId=v.id;detail='审核凭证';break;}
+  case 'unreview_voucher':{
+   const v=byId(state.vouchers,action.id,'凭证');requireValue(v.status==='reviewed'&&!v.postedAt,'VOUCHER_TRANSITION','仅已审核但尚未过账的凭证可以撤回审核；已过账凭证请保留并创建冲销。');
+   openDate(state,v.date);assertUnfiledDates(state,[v.date]);requireValue(action.reason.trim().length>=4,'REASON_REQUIRED','请填写至少 4 个字的撤回审核原因。');
+   const previousReviewedAt=v.reviewedAt;v.status='draft';v.reviewedAt='';v.updatedAt=at;financial=true;entityId=v.id;detail=`撤回凭证 ${v.number} 的审核并退回草稿，原审核时间 ${previousReviewedAt}。原因：${action.reason.trim()}。分录、附件和原始单据保持不变。`;break;
+  }
+  case 'post_voucher':{const v=byId(state.vouchers,action.id,'凭证');openDate(state,v.date);requireValue(v.status==='reviewed','VOUCHER_NOT_REVIEWED','凭证须先审核再过账。');validateLines(v.lines);const settlement=v.sourceType==='settlement_adjustment'?validatePendingSettlement(state,v):undefined;const reversal=settlementReversalTarget(state,v);if(settlement){settlement.transaction.invoiceId=settlement.invoice.id;settlement.transaction.updatedAt=at;}if(reversal){reversal.transaction.invoiceId=reversal.invoiceId;reversal.transaction.updatedAt=at;}v.number=numberFor(state,v.period);v.status='posted';v.postedAt=at;v.updatedAt=at;financial=true;entityId=v.id;detail=`过账 ${v.number}；凭证内容已锁定${settlement?'；同步完成收付款发票关联，银行余额未变':reversal?'；已恢复更正前的收付款发票关联':''}`;break;}
+  case 'reverse_voucher':{const original=byId(state.vouchers,action.id,'凭证');requireValue(!state.vouchers.some(v=>v.sourceType==='settlement_adjustment'&&v.settlementOriginalVoucherId===original.id&&!isReversed(state,v)),'SETTLEMENT_EXISTS','原流水已有有效或待完成的补关联更正，请先冲销已过账更正或删除未审核更正草稿，再处理原流水凭证。');requireValue(original.status==='posted'&&original.sourceType!=='closing','REVERSAL_SOURCE','仅已过账业务凭证可冲销；损益结转由期间流程处理。');openDate(state,action.date);requireValue(action.date>=original.date,'REVERSAL_DATE','冲销日期不能早于原凭证。');requireValue(action.reason.trim().length>=2,'REVERSAL_REASON','请填写冲销原因。');requireValue(!state.vouchers.some(v=>v.reversalOf===original.id),'ALREADY_REVERSED','该凭证已有冲销记录。');const v=draftVoucher(state,{date:action.date,summary:`冲销 ${original.number}：${action.reason}`,sourceType:'reversal',sourceId:original.id,lines:original.lines.map(l=>({...l,debitMinor:l.creditMinor,creditMinor:l.debitMinor}))},at);v.reversalOf=original.id;settlementReversalTarget(state,v);state.vouchers.push(v);financial=true;entityId=v.id;detail=action.reason;break;}
   case 'generate_filing':{const calc=action.kind==='annual_pit'?calculateAnnualPit(state,action.period):calculateTax(state,action.period);const f:Filing={id:uid(),period:action.period,kind:action.kind??'periodic',status:'draft',calculation:calc,sourceRevision:state.financialRevision,externalReference:'',receiptAttachmentIds:[],paymentReference:'',paymentAttachmentIds:[],paidMinor:0,notes:'',createdAt:at,reviewedAt:'',exportedAt:'',submittedAt:'',paidAt:'',archivedAt:''};state.filings.push(f);entityId=f.id;detail=`生成 ${action.period} 申报底稿，不代表官方申报`;break;}
   case 'review_filing':{const f=filingFresh(state,action.id);requireValue(f.status==='draft','FILING_TRANSITION','只有草稿可以复核。');requireValue(f.calculation.endDate<at.slice(0,10),'PERIOD_NOT_ENDED','申报所属期间尚未结束，可预估和保存底稿，期满后再复核申报。');requireValue(f.calculation.eligible,'FILING_BLOCKED','请先处理底稿中的阻断项，再重新生成。');f.status='reviewed';f.reviewedAt=at;entityId=f.id;detail='人工复核申报底稿';break;}
   case 'export_filing':{const f=filingFresh(state,action.id);requireValue(['reviewed','exported'].includes(f.status),'FILING_NOT_REVIEWED','请先复核申报底稿。');f.status='exported';f.exportedAt=at;entityId=f.id;detail='申报资料已导出，等待在官方系统办理';break;}
@@ -326,7 +420,7 @@ export function validateState(state:unknown):asserts state is PlatformState {
  const has=(items:{id:string}[],id:string,label:string)=>{if(id)requireValue(items.some(x=>x.id===id),'BROKEN_REFERENCE',`${label}关联记录不存在。`);};
  for(const c of s.contracts){assertMinor(c.amountMinor);assertMinor(c.stampBaseMinor);requireValue(typeof c.title==='string'&&typeof c.customer==='string'&&['draft','signed','active','accepted','closed','cancelled'].includes(c.status),'INVALID_CONTRACT','合同记录无效。');attachmentsExist(s,c.attachmentIds);}
  const allMoney=[...s.contracts.map(c=>c.amountMinor),...s.invoices.map(i=>i.grossMinor),...s.transactions.map(t=>t.amountMinor),...(s.apiTaxRecords??[]).map(r=>r.paidMinor??0)];let budget=0n;for(const m of allMoney){assertMinor(m);budget+=BigInt(m);}requireValue(budget<=9_000_000_000_000n,'MONEY_TOTAL_LIMIT','账套累计单据金额超出安全计算范围。');
- const invoiceKeys=new Set<string>();for(const i of s.invoices){dateRequired(i.date);dateRequired(i.recognitionDate);for(const a of [i.netMinor,i.taxMinor,i.grossMinor])assertMinor(a);requireValue(i.netMinor+i.taxMinor===i.grossMinor&&i.grossMinor>0,'INVOICE_TOTAL','备份中发票金额不平衡。');requireValue(['draft','confirmed','void'].includes(i.status)&&['sales','purchase'].includes(i.direction)&&['normal','special'].includes(i.kind)&&['pending','verified','rejected'].includes(i.verification),'INVALID_INVOICE','发票记录状态无效。');const key=[i.direction,i.code,i.number].join('|');requireValue(!invoiceKeys.has(key),'DUPLICATE_INVOICE','账套包含重复发票。');invoiceKeys.add(key);has(s.contracts,i.contractId,'合同');has(s.invoices,i.redOf,'红字发票');has(s.transactions,i.replacesUnbilledTransactionId,'补开发票');if(i.redOf)requireValue(i.redOf!==i.id&&!s.invoices.find(x=>x.id===i.redOf)!.redOf,'INVALID_RED_INVOICE','红字发票引用无效。');attachmentsExist(s,i.attachmentIds);}
+ const invoiceKeys=new Set<string>();for(const i of s.invoices){dateRequired(i.date);dateRequired(i.recognitionDate);for(const a of [i.netMinor,i.taxMinor,i.grossMinor])assertMinor(a);requireValue(i.netMinor+i.taxMinor===i.grossMinor&&i.grossMinor>0,'INVOICE_TOTAL','备份中发票金额不平衡。');requireValue(['draft','confirmed','void'].includes(i.status)&&['sales','purchase'].includes(i.direction)&&['normal','special'].includes(i.kind)&&['pending','verified','rejected'].includes(i.verification),'INVALID_INVOICE','发票记录状态无效。');requireValue(i.deletedAt===undefined||(typeof i.deletedAt==='string'&&!Number.isNaN(Date.parse(i.deletedAt))&&i.status==='void'&&typeof i.deletionReason==='string'&&i.deletionReason.trim().length>=4),'INVALID_INVOICE_DELETION','本地回收站记录缺少有效删除时间或原因。');const key=[i.direction,i.code,i.number].join('|');if(!i.deletedAt){requireValue(!invoiceKeys.has(key),'DUPLICATE_INVOICE','账套包含重复发票。');invoiceKeys.add(key);}has(s.contracts,i.contractId,'合同');has(s.invoices,i.redOf,'红字发票');has(s.transactions,i.replacesUnbilledTransactionId,'补开发票');if(i.redOf)requireValue(i.redOf!==i.id&&!s.invoices.find(x=>x.id===i.redOf)!.redOf,'INVALID_RED_INVOICE','红字发票引用无效。');attachmentsExist(s,i.attachmentIds);}
  const bankRefs=new Set<string>();for(const t of s.transactions){dateRequired(t.date);assertMinor(t.amountMinor);requireValue(t.amountMinor>0&&TRANSACTION_KINDS.some(x=>x.value===t.kind),'INVALID_TRANSACTION','流水金额或类型无效。');if(t.bankReference){requireValue(!bankRefs.has(t.bankReference),'DUPLICATE_BANK_REFERENCE','账套包含重复银行流水号。');bankRefs.add(t.bankReference);}has(s.invoices,t.invoiceId,'流水发票');has(s.filings,t.filingId,'税款流水');has(s.contracts,t.contractId,'流水合同');attachmentsExist(s,t.attachmentIds);validateApiTaxPaymentLink(s,t);}
  const paymentsByInvoice=new Map<string,Transaction[]>(),redsByInvoice=new Map<string,Invoice[]>();
  for(const t of s.transactions)if(t.invoiceId){const linked=paymentsByInvoice.get(t.invoiceId)??[];linked.push(t);paymentsByInvoice.set(t.invoiceId,linked);}
@@ -334,6 +428,15 @@ export function validateState(state:unknown):asserts state is PlatformState {
  for(const i of s.invoices)validateInvoiceLinks(s,i,paymentsByInvoice.get(i.id)??[],redsByInvoice.get(i.id)??[]);
  let voucherBudget=0n;for(const v of s.vouchers)for(const l of v.lines){assertMinor(l.debitMinor);voucherBudget+=BigInt(l.debitMinor);}requireValue(voucherBudget<=9_000_000_000_000n,'MONEY_TOTAL_LIMIT','累计凭证金额超出安全计算范围。');
  const postedNos=new Set<string>(),sources=new Set<string>();for(const v of s.vouchers){dateRequired(v.date);requireValue(v.period===v.date.slice(0,7)&&['draft','reviewed','posted'].includes(v.status),'INVALID_VOUCHER','凭证期间或状态无效。');validateLines(v.lines);if(v.status==='posted'){requireValue(v.postedAt&&v.reviewedAt&&!postedNos.has(v.number),'INVALID_POSTING','已过账凭证缺少审核时间或编号重复。');postedNos.add(v.number);}if(v.sourceType==='invoice'||v.sourceType==='transaction'){const key=`${v.sourceType}:${v.sourceId}`;requireValue(!sources.has(key),'DUPLICATE_SOURCE','同一原始单据不能重复生成凭证。');sources.add(key);has(v.sourceType==='invoice'?s.invoices:s.transactions,v.sourceId,'凭证来源');}has(s.vouchers,v.reversalOf,'冲销凭证');attachmentsExist(s,v.attachmentIds);}
+ const activeSettlements=new Set<string>();for(const v of s.vouchers.filter(item=>item.sourceType==='settlement_adjustment')){
+  const t=byId(s.transactions,v.sourceId,'关联更正流水'),i=byId(s.invoices,v.settlementInvoiceId??'','关联更正发票'),original=byId(s.vouchers,v.settlementOriginalVoucherId??'','原收付款凭证');
+  requireValue(typeof v.settlementPreviousInvoiceId==='string'&&(!v.settlementPreviousInvoiceId||v.settlementPreviousInvoiceId===i.id),'INVALID_SETTLEMENT','关联更正的原发票字段无效。');
+  requireValue(original.status==='posted'&&original.sourceType==='transaction'&&original.sourceId===t.id&&['business_income','business_expense'].includes(t.kind)&&i.direction===(t.kind==='business_income'?'sales':'purchase')&&i.status==='confirmed'&&!i.redOf&&!i.replacesUnbilledTransactionId,'INVALID_SETTLEMENT','关联更正的原凭证或目标发票无效。');
+  requireValue(v.date.slice(0,7)===t.date.slice(0,7)&&v.date.slice(0,7)===i.recognitionDate.slice(0,7)&&v.date>=t.date&&v.date>=i.recognitionDate,'INVALID_SETTLEMENT','关联更正不在同一业务月份。');
+  requireValue(sameLineBalances(original.lines,transactionLines({...t,invoiceId:''}))&&sameLineBalances(v.lines,settlementDifference(t,i,original))&&!v.lines.some(l=>['1001','1002'].includes(l.accountCode)),'INVALID_SETTLEMENT','关联更正分录与保留的原凭证不符。');
+  if(!isReversed(s,v)){requireValue(!activeSettlements.has(t.id),'DUPLICATE_SETTLEMENT','同一流水存在重复的有效关联更正。');activeSettlements.add(t.id);requireValue(t.invoiceId===(v.status==='posted'?i.id:v.settlementPreviousInvoiceId),'INVALID_SETTLEMENT','关联更正状态与流水的当前发票关联不符。');}
+ }
+ for(const i of s.invoices.filter(item=>item.deletedAt))requireValue(!s.vouchers.some(v=>v.sourceType==='invoice'&&v.sourceId===i.id),'INVALID_INVOICE_DELETION','回收站发票不能保留有效记账凭证。');
  const periods=new Set<string>();for(const p of s.periods){requireValue(/^\d{4}-(0[1-9]|1[0-2])$/.test(p.period)&&!periods.has(p.period)&&['open','closed'].includes(p.status),'INVALID_PERIOD','期间记录无效或重复。');periods.add(p.period);}
  for(const a of s.attachments)requireValue(typeof a.name==='string'&&Number.isSafeInteger(a.size)&&a.size>=0&&/^[a-f0-9]{64}$/i.test(a.sha256),'INVALID_ATTACHMENT','附件元数据无效。');
  for(const a of s.annualReports){requireValue(Number.isInteger(a.year)&&a.year>=2000&&a.year<=2100&&['draft','prepared','submitted','archived'].includes(a.status)&&a.snapshot&&a.snapshot.profile,'INVALID_ANNUAL_REPORT','工商年报记录结构无效。');for(const m of [a.snapshot.revenueMinor,a.snapshot.expenseMinor,a.snapshot.profitMinor,a.snapshot.assetsMinor,a.snapshot.liabilitiesMinor,a.snapshot.taxPaidMinor])assertMinor(m,'年报金额',true);attachmentsExist(s,a.receiptAttachmentIds);if(['submitted','archived'].includes(a.status))requireValue(a.reference&&a.receiptAttachmentIds.length>0,'MISSING_ANNUAL_RECEIPT','已提交工商年报缺少官方回执。');}

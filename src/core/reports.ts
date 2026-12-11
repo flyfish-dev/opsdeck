@@ -1,6 +1,7 @@
 import type {PlatformState, FinancialReport, TrialBalanceLine, CheckItem, DashboardData, Contract} from './types';
 import {ACCOUNTS,transactionDirection} from './policy';
 import {periodRange, inPeriod} from './money';
+import {invoiceIdentityKey,matchingUnlinkedInvoices} from './accounting-links';
 export function isClosing(state: PlatformState, voucher: PlatformState['vouchers'][number]):boolean {
  return voucher.sourceType==='closing'||(voucher.sourceType==='reversal'&&state.vouchers.find(x=>x.id===voucher.reversalOf)?.sourceType==='closing');
 }
@@ -41,7 +42,7 @@ export function deriveReport(state:PlatformState,period:string):FinancialReport 
  if(cashFlows.unclassified.inMinor||cashFlows.unclassified.outMinor)warnings.push({code:'CASHFLOW_UNCLASSIFIED',severity:'warning',title:'现金流存在未分类项目',detail:'手工凭证现金发生额不能可靠区分经营、投资或筹资，请复核未分类项目。',module:'reports'});
  if(draftCount)warnings.push({code:'REPORT_UNPOSTED',severity:'warning',title:'尚有未过账凭证',detail:`本期 ${draftCount} 张未过账凭证未计入报表。`,module:'accounting'});
  if(assetsMinor-liabilitiesMinor-equityMinor!==0)warnings.push({code:'REPORT_UNBALANCED',severity:'error',title:'资产负债不平衡',detail:'请检查凭证和科目数据。',module:'accounting'});
- return {period,startDate,endDate,revenueMinor,expenseMinor,profitMinor:revenueMinor-expenseMinor,cashInMinor,cashOutMinor,cashBalanceMinor:(closing.get('1001')??0)+(closing.get('1002')??0),receivableMinor:closing.get('1122')??0,payableMinor:-(closing.get('2202')??0),assetsMinor,liabilitiesMinor,equityMinor,balanceDifferenceMinor:assetsMinor-liabilitiesMinor-equityMinor,cashFlows,trialBalance:[...map.values()],ledger,warnings,postedCount:posted.filter(v=>v.date>=startDate).length};
+ return {period,startDate,endDate,revenueMinor,expenseMinor,profitMinor:revenueMinor-expenseMinor,cashInMinor,cashOutMinor,cashBalanceMinor:(closing.get('1001')??0)+(closing.get('1002')??0),receivableMinor:closing.get('1122')??0,payableMinor:-(closing.get('2202')??0)||0,assetsMinor,liabilitiesMinor,equityMinor,balanceDifferenceMinor:assetsMinor-liabilitiesMinor-equityMinor,cashFlows,trialBalance:[...map.values()],ledger,warnings,postedCount:posted.filter(v=>v.date>=startDate).length};
 }
 export function contractReceived(state:PlatformState,contract:Contract|string):number {
  const id=typeof contract==='string'?contract:contract.id;
@@ -53,9 +54,14 @@ export function checkPeriod(state:PlatformState,period:string):CheckItem[]{
  for(const t of state.transactions.filter(t=>inPeriod(t.date,period))){
   if(t.kind==='unclassified')checks.push({code:'UNCLASSIFIED_TRANSACTION',severity:'error',title:'往来流水尚未分类',detail:`${t.date} ${t.counterparty}，请确认性质后生成凭证。`,entityId:t.id,module:'ledger'});
   if(!state.vouchers.some(v=>v.sourceType==='transaction'&&v.sourceId===t.id))checks.push({code:'MISSING_TRANSACTION_VOUCHER',severity:'error',title:'流水尚未生成凭证',detail:t.description||t.counterparty,entityId:t.id,module:'ledger'});
+  const matching=matchingUnlinkedInvoices(state,t);if(matching.length)checks.push({code:'POSSIBLE_INVOICE_LINK',severity:'warning',title:'这笔收付款可能已有发票',detail:`${t.counterparty} · 可核对 ${matching.length} 张发票。若属于同一业务，请到流水详情补关联，避免各确认一次收入或费用。`,entityId:t.id,module:'ledger'});
+  const source=state.vouchers.find(v=>v.sourceType==='transaction'&&v.sourceId===t.id&&v.status==='posted');
+  if(t.invoiceId&&source&&source.lines.some(l=>['5001','5051','5401','5601','5602','5603'].includes(l.accountCode))&&!state.vouchers.some(v=>v.sourceType==='settlement_adjustment'&&v.sourceId===t.id&&v.status==='posted'&&!state.vouchers.some(r=>r.reversalOf===v.id&&r.status==='posted')))checks.push({code:'LINKED_SOURCE_STALE',severity:'error',title:'发票关联与原收付款分录不一致',detail:`${t.counterparty} · 旧凭证仍在确认收入或费用。请到流水详情核对并生成补关联更正，保留原凭证。`,entityId:t.id,module:'ledger'});
   if(!t.reconciled)checks.push({code:'UNRECONCILED',severity:'error',title:'流水尚未核对',detail:`${t.date} · ${t.counterparty}`,entityId:t.id,module:'ledger'});
  }
+ const seenInvoiceKeys=new Set<string>();
  for(const i of state.invoices.filter(i=>inPeriod(i.recognitionDate||i.date,period)&&i.status!=='void')){
+  const identity=invoiceIdentityKey(i);if(!seenInvoiceKeys.has(identity)&&state.invoices.some(other=>other.id!==i.id&&other.status!=='void'&&invoiceIdentityKey(other)===identity))checks.push({code:'CROSS_DIRECTION_INVOICE',severity:'error',title:'同一发票被重复录入进项和销项',detail:`${i.number} · 请核对原票，先处理误录红字，再删除未过账的错误方向记录；已过账请保留原账并更正。`,entityId:i.id,module:'invoices'});seenInvoiceKeys.add(identity);
   if(i.direction==='purchase'&&!i.purchaseAccountCode&&!state.vouchers.some(v=>v.sourceType==='invoice'&&v.sourceId===i.id&&v.status==='posted'))checks.push({code:'PURCHASE_ACCOUNT_REQUIRED',severity:'error',title:'采购性质尚未确认',detail:'请确认资产、预付、成本或期间费用后入账。',entityId:i.id,module:'invoices'});
   if(i.status==='draft')checks.push({code:'DRAFT_INVOICE',severity:'error',title:'发票尚未确认',detail:i.number,entityId:i.id,module:'invoices'});
   if(i.verification==='rejected')checks.push({code:'REJECTED_INVOICE',severity:'error',title:'发票查验异常',detail:i.number,entityId:i.id,module:'invoices'});
@@ -69,6 +75,6 @@ export function checkPeriod(state:PlatformState,period:string):CheckItem[]{
 export function deriveDashboard(state:PlatformState,period=new Date().toISOString().slice(0,7)):DashboardData{
  const report=deriveReport(state,period);const {endDate}=periodRange(period);const year=endDate.slice(0,4);const months=Number(endDate.slice(5,7));
  const monthly=Array.from({length:Math.min(months,6)},(_,i)=>`${year}-${String(months-Math.min(months,6)+i+1).padStart(2,'0')}`).map(p=>{const r=deriveReport(state,p);return {period:p,revenueMinor:r.revenueMinor,expenseMinor:r.expenseMinor};});
- return {period,incomeMinor:report.revenueMinor,expenseMinor:report.expenseMinor,profitMinor:report.profitMinor,cashMinor:report.cashBalanceMinor,receivableMinor:report.receivableMinor,payableMinor:report.payableMinor,draftVouchers:state.vouchers.filter(v=>v.status!=='posted').length,pendingInvoices:state.invoices.filter(i=>i.status==='draft'||i.verification==='pending').length,openContracts:state.contracts.filter(c=>!['closed','cancelled'].includes(c.status)).length,dueContracts:state.contracts.filter(c=>c.dueDate&&c.dueDate<=endDate&&!['closed','cancelled'].includes(c.status)&&contractReceived(state,c)<c.amountMinor).length,checks:checkPeriod(state,period),monthly};
+ return {period,incomeMinor:report.revenueMinor,expenseMinor:report.expenseMinor,profitMinor:report.profitMinor,cashMinor:report.cashBalanceMinor,receivableMinor:report.receivableMinor,payableMinor:report.payableMinor,draftVouchers:state.vouchers.filter(v=>v.status!=='posted').length,pendingInvoices:state.invoices.filter(i=>i.status!=='void'&&(i.status==='draft'||i.verification==='pending')).length,openContracts:state.contracts.filter(c=>!['closed','cancelled'].includes(c.status)).length,dueContracts:state.contracts.filter(c=>c.dueDate&&c.dueDate<=endDate&&!['closed','cancelled'].includes(c.status)&&contractReceived(state,c)<c.amountMinor).length,checks:checkPeriod(state,period),monthly};
 }
 export const computeReports=deriveReport;

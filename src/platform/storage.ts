@@ -1,6 +1,7 @@
 import { invoke } from '@tauri-apps/api/core';
 import type { PlatformState } from '../core/types';
 import { sha256 } from './backup';
+import { ledgerDatabaseName, publicDemo } from './runtime';
 
 export const isDesktop = () => typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
 export const storageLabel = () => isDesktop() ? '本机 · SQLite' : '本机 · 浏览器';
@@ -11,6 +12,7 @@ let database: Promise<IDBDatabase> | undefined;
 
 /** A backup or delayed operation must retain the identity of its original book. */
 export function assertWorkspaceDocument(key: WorkspaceKey, document: PlatformState): void {
+  if (publicDemo && key !== 'demo') throw new Error('在线演示只能使用独立的虚构账套。请下载桌面版管理真实业务。');
   if (key !== 'main' && key !== 'demo') throw new Error('账套标识不合法。');
   if (document.demo !== (key === 'demo')) throw new Error('正式账套与演示账套不能互相覆盖。请切换到备份所属的账套后再恢复。');
 }
@@ -32,7 +34,7 @@ function openDatabase(): Promise<IDBDatabase> {
   if (!globalThis.indexedDB) return Promise.reject(new Error('当前浏览器不支持本地账套存储，请使用桌面版或现代浏览器。'));
   const opening = new Promise<IDBDatabase>((resolve, reject) => {
     let abandoned = false;
-    const request = indexedDB.open('indiebiz-manager-v9', 1);
+    const request = indexedDB.open(ledgerDatabaseName, 1);
     request.onupgradeneeded = () => {
       const db = request.result;
       db.createObjectStore('records', { keyPath: 'key' });
@@ -60,6 +62,7 @@ function requestValue<T>(request: IDBRequest<T>): Promise<T> {
 }
 
 export async function loadState(key: WorkspaceKey): Promise<PlatformState | null> {
+  if (publicDemo && key !== 'demo') throw new Error('在线演示不读取真实账套。');
   if (isDesktop()) {
     const document = await invoke<PlatformState | null>('platform_load', { workspaceKey: key });
     if (document) assertWorkspaceDocument(key, document);

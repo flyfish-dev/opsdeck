@@ -1,6 +1,6 @@
 {
   "name": "opsdeck",
-  "version": "0.11.1",
+  "version": "0.11.2",
   "private": true,
   "type": "module",
   "scripts": {
@@ -15,7 +15,8 @@
     "start": "node --env-file-if-exists=.env scripts/serve.mjs",
     "build:server": "node scripts/build-server.mjs",
     "test:release": "python3 -m unittest discover -s scripts/tests",
-    "check:release": "node scripts/release-source-checks.mjs"
+    "check:release": "node scripts/release-source-checks.mjs",
+    "build:website-demo": "node scripts/build-website-demo.mjs"
   },
   "engines": {
     "node": ">=24"

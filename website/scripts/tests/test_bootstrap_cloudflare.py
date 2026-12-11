@@ -149,6 +149,7 @@ class BootstrapTests(unittest.TestCase):
     def test_optional_origin_is_pinned_for_direct_api_and_never_assumed_dash(self):
         for response, encoding in [({"default_environment": {"script": {}}}, "missing"),
                                    ({"default_environment": {"script": {"last_deployed_from": None}}}, "null"),
+                                   ({"default_environment": {"script": {"last_deployed_from": ""}}}, "empty-string"),
                                    ({"default_environment": {}}, "script-missing"),
                                    ({"default_environment": {"script": None}}, "script-null")]:
             with self.subTest(encoding=encoding):
@@ -162,7 +163,7 @@ class BootstrapTests(unittest.TestCase):
                     with self.assertRaisesRegex(bootstrap.BootstrapError, "Strict CLI"):
                         self.plan("strict-cli")
                     plan = self.plan("direct-api")
-                    self.assertIsNone(plan["before"]["lastDeployedFrom"])
+                    self.assertIn(plan["before"]["lastDeployedFrom"], (None, ""))
                     self.assertEqual(plan["before"]["deploymentOriginEncoding"], encoding)
                     self.assertEqual(plan["before"]["serviceMetadataSha256"], bootstrap.fingerprint(response))
                     self.assertEqual(self.api.stage_count, 0)
@@ -182,7 +183,6 @@ class BootstrapTests(unittest.TestCase):
                 self.apply(plan)
             for response in [[], {}, {"default_environment": []}, {"default_environment": {"script": []}},
                              {"default_environment": {"script": {"last_deployed_from": []}}},
-                             {"default_environment": {"script": {"last_deployed_from": ""}}},
                              {"default_environment": {"script": {"last_deployed_from": "dash\n"}}}]:
                 with self.subTest(response=response):
                     with self.assertRaises(bootstrap.BootstrapError):

@@ -415,7 +415,9 @@ def state(api):
     script = service["default_environment"].get("script")
     require(script is None or isinstance(script, dict), "Deployment script metadata has an invalid shape.")
     origin = script.get("last_deployed_from") if script else None
-    require(origin is None or isinstance(origin, str) and 0 < len(origin) <= 128 and all(ord(c) >= 32 for c in origin),
+    if origin is not None and (not isinstance(origin, str) or len(origin) > 128 or any(ord(c) < 32 for c in origin)):
+        print("Cloudflare bootstrap read: invalidDeploymentOriginType=" + type(origin).__name__, file=sys.stderr)
+    require(origin is None or isinstance(origin, str) and len(origin) <= 128 and all(ord(c) >= 32 for c in origin),
             "Deployment origin has an invalid shape.")
     # Cloudflare documents last_deployed_from as optional. Missing provenance
     # never becomes "dash": strict-cli still refuses it. The explicit direct
@@ -423,7 +425,7 @@ def state(api):
     # unknown provenance and its raw encoding to the reviewed service digest.
     # https://developers.cloudflare.com/api/workers/legacy/scripts/versions/methods/get/
     origin_encoding = "script-missing" if "script" not in service["default_environment"] else "script-null" if script is None else (
-        "missing" if "last_deployed_from" not in script else "null" if origin is None else "string")
+        "missing" if "last_deployed_from" not in script else "null" if origin is None else "empty-string" if origin == "" else "string")
     print("Cloudflare bootstrap read: deploymentOriginEncoding=" + origin_encoding, file=sys.stderr)
     return {"scope": ownership, "deployment": active, "activeVersion": active_version,
             "latestUploadedVersionId": full_uuid(latest["items"][0].get("id")), "lastDeployedFrom": origin,

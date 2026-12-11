@@ -70,7 +70,7 @@ jobs:
       attestations: read
     env:
       GH_TOKEN: ${{ github.token }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || secrets.CLOUDFLARE_ACCOUNT_ID || '0602f2b38062606e1a22971acaccd4ee' }}
       OPSDECK_RELEASE_BUCKET: ${{ vars.OPSDECK_RELEASE_BUCKET }}
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_API_TOKEN_ID: ${{ vars.CLOUDFLARE_API_TOKEN_ID }}

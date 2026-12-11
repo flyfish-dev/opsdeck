@@ -1124,6 +1124,34 @@ details[open] > summary > svg {
   color: var(--muted);
   line-height: 1.95;
 }
+.windows-install-help {
+  padding-block: 40px;
+  border-bottom: 1px solid var(--line);
+}
+.windows-install-help h2 {
+  margin-bottom: 14px;
+  font-size: 25px;
+}
+.troubleshooting-steps {
+  padding: 0 24px 22px 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.9;
+}
+.troubleshooting-steps ol {
+  padding-left: 20px;
+}
+.troubleshooting-steps li + li,
+.troubleshooting-steps p {
+  margin-top: 10px;
+}
+.troubleshooting-steps code,
+.verify-commands code {
+  overflow-wrap: anywhere;
+}
+.expected-download {
+  color: var(--ink);
+}
 .verify-section {
   display: grid;
   grid-template-columns: 1fr 1fr;

@@ -152,7 +152,7 @@ permissions belong to the separate website deployment workflow, not this writer.
 
 | GitHub setting | Type | Purpose |
 | --- | --- | --- |
-| `CLOUDFLARE_ACCOUNT_ID` | Variable or same-named Secret | Required account ID, 32 lowercase hex characters. |
+| `CLOUDFLARE_ACCOUNT_ID` | Variable or same-named Secret | Actions defaults to the nonsecret account confirmed in the signed-in dashboard, `0602f2b38062606e1a22971acaccd4ee`; a configured value takes precedence. Local commands still require it explicitly. Deployment rechecks zone/account ownership. |
 | `OPSDECK_RELEASE_BUCKET` | Optional variable | Private R2 bucket name, default `opsdeck-releases`, shared with website deployment. The implementation uses the default R2 jurisdiction endpoint. |
 | `OPSDECK_RELEASE_MIRROR_ENABLED` | Optional variable | Mirror jobs run by default. Only literal `false` deliberately pauses them for operations; no extra enablement confirmation is needed. |
 | `CLOUDFLARE_API_TOKEN` | Secret | Reuse only if this existing token already grants the target bucket's object read/write permissions. The script never expands its permissions. |

@@ -47,7 +47,7 @@ Cloudflare 凭据、不上传 R2、不执行安装包。已落盘的 `release-in
 
 | 设置 | 配置位置 | 作用 |
 | --- | --- | --- |
-| `CLOUDFLARE_ACCOUNT_ID` | GitHub Actions Variable；也兼容同名 Secret | 必填。32 位小写十六进制账户 ID；该账户必须持有 active 状态的 `flyfish.group` zone。 |
+| `CLOUDFLARE_ACCOUNT_ID` | 可选 GitHub Actions Variable；也兼容同名 Secret | Actions 默认使用 2026-12-11 已在登录界面核对的账户 `0602f2b38062606e1a22971acaccd4ee`。本机命令仍需显式设置；该账户必须持有 active 状态的 `flyfish.group` zone，实际部署会再次核验。 |
 | `CLOUDFLARE_API_TOKEN` | GitHub Actions Secret | 必填。复用用户已有、可部署该 Worker 的 Token；只注入实际部署步骤。 |
 | `OPSDECK_RELEASE_BUCKET` | 可选 GitHub Actions Variable | 默认 `opsdeck-releases`。部署和镜像共用；覆盖值写入实际配置与部署产物，便于审查。 |
 | `OPSDECK_R2_API_TOKEN` | 可选独立 Secret | 镜像可使用仅限目标桶的 R2 读写 Token；部署 Token 没有对象读写权限时使用。 |

@@ -282,7 +282,19 @@ test("every OS and architecture selects its recommended package and every altern
         await click(document.querySelectorAll(".format-list > button")[index]);
         const file = selectedFile();
         assert.equal(file.name, expected[index].name);
+        assert(download().textContent.includes(names[platform]));
+        assert(download().textContent.includes(label));
         assert.equal(download().getAttribute("href"), file.downloadUrl);
+        if (platform === "windows") {
+          assert(
+            document.querySelector("#windows-install-help").textContent.includes(file.name),
+            "troubleshooting identifies the selected file after each format change",
+          );
+          assert(
+            document.querySelector(".verify-commands code").textContent.includes(file.name),
+            "the PowerShell checksum command follows the selected package",
+          );
+        }
         assert.equal(
           document.querySelectorAll('.format-list [aria-pressed="true"]')
             .length,

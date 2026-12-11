@@ -900,7 +900,7 @@ function DownloadPage({ release, notify, route }) {
                   download={chosen.name}
                 >
                   <ArrowDownToLine size={19} />
-                  下载 {settings.name} 版本
+                  下载 {settings.name} {settings.architectures[architecture]}
                 </a>
                 <div className="download-source">
                   {release.source === "edge" ? (
@@ -1030,6 +1030,11 @@ function DownloadPage({ release, notify, route }) {
                   : "仍有正式分发条件待完成"}
               </p>
             )}
+            {platform === "windows" && (
+              <a className="text-link" href="#windows-install-help">
+                Windows 安装与打不开排查 <ArrowRight size={14} />
+              </a>
+            )}
           </div>
           <External href={DOCS + "RELEASE_HANDOFF.md"} className="text-link">
             查看完整交接与验证范围 <ArrowUpRight size={15} />
@@ -1048,8 +1053,9 @@ function DownloadPage({ release, notify, route }) {
               Windows
             </h3>
             <p>
-              打开“设置 → 系统 → 关于”，查看系统类型。基于 x64 的处理器选
-              x64；基于 ARM 的处理器选 ARM64。
+              打开“设置 → 系统 → 关于”，查看系统类型。64 位操作系统、基于
+              x64 的处理器选 x64；基于 ARM 的处理器选 ARM64。当前没有
+              32 位 Windows 版本，处理器为 x64 不代表操作系统也是 64 位。
             </p>
           </article>
           <article>
@@ -1074,6 +1080,82 @@ function DownloadPage({ release, notify, route }) {
           </article>
         </div>
       </section>
+      {platform === "windows" && (
+        <section id="windows-install-help" className="faq windows-install-help">
+          <div>
+            <span className="eyebrow">Windows 安装帮助</span>
+            <h2>按看到的提示排查。</h2>
+            <p className="small muted">
+              首次安装建议选择“安装程序”。独立程序和便携包仍需要本机运行环境。
+            </p>
+          </div>
+          <div className="faq-items">
+            <details>
+              <summary>
+                “此应用无法在你的电脑上运行”
+                <ChevronDown size={18} />
+              </summary>
+              <div className="troubleshooting-steps">
+                <ol>
+                  <li>
+                    核对“系统类型”中的操作系统位数和处理器架构。x64 包需要
+                    64 位 Windows 和 x64 处理器；ARM64 包用于 ARM 设备。
+                  </li>
+                  <li>
+                    使用本页带有版本、系统和架构的完整文件名。旧 continuous
+                    发布中的通用文件名不能用来判断架构。
+                  </li>
+                  <li>
+                    等待下载完成，再核对文件大小与 SHA-256。若不同，请通过本页或
+                    GitHub 原始文件重新下载。
+                  </li>
+                </ol>
+                {chosen && (
+                  <p className="expected-download">
+                    当前所选文件：<code>{chosen.name}</code>
+                    <br />
+                    完整大小：{chosen.size.toLocaleString("zh-CN")} 字节。
+                    <a href="#verify-download">查看校验方法</a>
+                  </p>
+                )}
+                <p>
+                  仍然失败时，请保留完整文件名、校验值、Windows
+                  版本、系统类型和报错截图，便于定位具体安装包。
+                </p>
+                <External href="https://support.microsoft.com/en-gb/windows/experience/compatibility/32-bit-and-64-bit-windows-frequently-asked-questions">
+                  微软：查看 Windows 位数与系统类型 <ArrowUpRight size={12} />
+                </External>
+              </div>
+            </details>
+            <details>
+              <summary>
+                提示缺少 WebView2，或没有打开应用窗口
+                <ChevronDown size={18} />
+              </summary>
+              <p>
+                先核对文件架构和完整性，再使用安装程序完成安装。若系统明确提示缺少
+                WebView2，请从微软官网下载与设备匹配的 Evergreen Runtime；只有
+                Edge 浏览器不等于已装好 WebView2 Runtime。
+                <External href="https://developer.microsoft.com/en-us/microsoft-edge/webview2/#download-section">
+                  微软 WebView2 下载
+                </External>。
+                已安装仍打不开时，请保留启动错误信息，不要删除账套数据。
+              </p>
+            </details>
+            <details>
+              <summary>
+                提示无法验证发布者，或被设备策略阻止
+                <ChevronDown size={18} />
+              </summary>
+              <p>
+                当前 Windows 预发布包尚未签名。若设备要求可信签名，请联系设备管理员或
+                等待签名版本；不需要关闭系统安全保护，也不要安装开发者根证书。
+                文件校验值只能确认下载内容，不能替代可信发布者签名。
+              </p>
+            </details>
+          </div>
+        </section>
+      )}
       <section id="verify-download" className="verify-section">
         <div>
           <span className="eyebrow">下载之后</span>
@@ -1085,7 +1167,11 @@ function DownloadPage({ release, notify, route }) {
         </div>
         <div className="verify-commands">
           <label>Windows PowerShell</label>
-          <code>Get-FileHash .\你的安装包 -Algorithm SHA256</code>
+          <code>
+            {platform === "windows" && chosen
+              ? `Get-FileHash -LiteralPath ".\\${chosen.name}" -Algorithm SHA256`
+              : "Get-FileHash -LiteralPath \".\\你的安装包\" -Algorithm SHA256"}
+          </code>
           <label>macOS</label>
           <code>shasum -a 256 你的安装包</code>
           <label>Linux</label>

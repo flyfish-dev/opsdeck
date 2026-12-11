@@ -1,4 +1,5 @@
 import base64
+from contextlib import redirect_stderr
 import copy
 from datetime import timedelta
 import importlib.util
@@ -6,6 +7,7 @@ import io
 import json
 from pathlib import Path
 import sys
+import subprocess
 import tempfile
 import unittest
 from unittest import mock
@@ -389,6 +391,39 @@ class BootstrapTests(unittest.TestCase):
         self.assertFalse(any("/versions?" in p for p in api.calls))
         api = UploadApi([])
         self.assertEqual(bootstrap.upload_direct(api, self.directory, expected), NEW_VERSION)
+
+
+class ArtifactTransportTests(unittest.TestCase):
+    def test_success_preserves_exact_binary_output_and_reports_only_fixed_phase(self):
+        client = bootstrap.ArtifactGitHub({"GH_TOKEN": "private-token"})
+        result = subprocess.CompletedProcess([], 0, stdout=b"private-binary-output", stderr=b"private-warning")
+        phases = {"repos/flyfish-dev/opsdeck/actions/artifacts/99": "artifact-metadata",
+                  "repos/flyfish-dev/opsdeck/actions/runs/123": "source-run",
+                  "repos/flyfish-dev/opsdeck/actions/runs/123/attempts/1/jobs?per_page=100": "source-jobs",
+                  "repos/flyfish-dev/opsdeck/actions/artifacts/99/zip": "artifact-download"}
+        for endpoint, phase in phases.items():
+            stream = io.StringIO(); target = io.BytesIO()
+            with redirect_stderr(stream), mock.patch.object(bootstrap.publisher.GitHub, "_run", return_value=result) as call:
+                self.assertIs(client._run(["api", endpoint], target), result)
+            call.assert_called_once_with(["api", endpoint], target)
+            self.assertEqual(stream.getvalue(), "GitHub bootstrap read phase: " + phase + "\n")
+
+    def test_failure_exposes_numeric_status_without_raw_stderr_stdout_or_token(self):
+        client = bootstrap.ArtifactGitHub({"GH_TOKEN": "private-token"})
+        result = subprocess.CompletedProcess([], 1, stdout=b"private-body", stderr=b"private-token HTTP 403 private-response")
+        stream = io.StringIO()
+        with redirect_stderr(stream), mock.patch.object(bootstrap.publisher.GitHub, "_run", return_value=result):
+            with self.assertRaisesRegex(bootstrap.BootstrapError, r"artifact-download failed \(CLI exit 1, HTTP 403\)") as failure:
+                client._run(["api", "repos/flyfish-dev/opsdeck/actions/artifacts/99/zip"])
+        self.assertNotIn("private", str(failure.exception) + stream.getvalue())
+
+    def test_transport_failure_never_emits_underlying_message(self):
+        client = bootstrap.ArtifactGitHub({"GH_TOKEN": "private-token"})
+        stream = io.StringIO()
+        with redirect_stderr(stream), mock.patch.object(bootstrap.publisher.GitHub, "_run", side_effect=bootstrap.publisher.PublishError("private-response")):
+            with self.assertRaisesRegex(bootstrap.BootstrapError, "source-run could not complete") as failure:
+                client._run(["api", "repos/flyfish-dev/opsdeck/actions/runs/123"])
+        self.assertNotIn("private", str(failure.exception) + stream.getvalue())
 
 
 if __name__ == "__main__":

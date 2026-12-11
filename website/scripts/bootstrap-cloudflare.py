@@ -112,6 +112,25 @@ def extract_zip(archive, output):
                     target.write(source.read(member))
 
 
+class ArtifactGitHub(publisher.GitHub):
+    """Retain fixed read phases and numeric failure status, never CLI output."""
+    def _run(self, arguments, output=None):
+        endpoint = arguments[1] if len(arguments) > 1 else ""
+        phase = ("artifact-download" if endpoint.endswith("/zip") else
+                 "artifact-metadata" if "/actions/artifacts/" in endpoint else
+                 "source-jobs" if "/jobs?" in endpoint else "source-run")
+        print("GitHub bootstrap read phase: " + phase, file=sys.stderr)
+        try:
+            result = super()._run(arguments, output)
+        except publisher.PublishError:
+            raise BootstrapError("GitHub " + phase + " could not complete (PublishError); no CLI response was emitted.") from None
+        if result.returncode:
+            codes = sorted(set(re.findall(rb"\bHTTP ([1-5][0-9]{2})\b", result.stderr or b"")))
+            status = ",".join(code.decode("ascii") for code in codes) or "unavailable"
+            raise BootstrapError(f"GitHub {phase} failed (CLI exit {result.returncode}, HTTP {status}); no CLI response was emitted.")
+        return result
+
+
 def fetch_artifact(github, artifact_id, output, *, expected_zip_sha=None, expected_source=None, approved_plan_sha=None):
     require(re.fullmatch(r"[1-9]\d*", artifact_id) is not None, "Invalid artifact ID.")
     info = github.api(f"repos/{REPO}/actions/artifacts/{artifact_id}")
@@ -611,7 +630,7 @@ def main():
         if args.operation.startswith("fetch-"):
             require(args.receipt is not None, "A source receipt path is required.")
             environment = {key: value for key, value in os.environ.items() if key not in ("CLOUDFLARE_API_TOKEN", "OPSDECK_R2_API_TOKEN") and not key.startswith("R2_")}
-            receipt = fetch_artifact(publisher.GitHub(environment), args.artifact_id, args.directory,
+            receipt = fetch_artifact(ArtifactGitHub(environment), args.artifact_id, args.directory,
                 expected_zip_sha=args.artifact_sha256 if args.operation == "fetch-source" else None,
                 expected_source=args.source_sha, approved_plan_sha=args.plan_sha256 if args.operation == "fetch-plan" else None)
             args.receipt.write_bytes(deploy.json_bytes(receipt)); print(json.dumps(receipt)); return 0
@@ -630,8 +649,8 @@ def main():
         print(json.dumps({"success": result["success"], "deploymentId": result["deploymentId"], "sourceCommit": result["sourceCommit"], "releaseCacheHitVerified": False})); return 0
     except BootstrapError as error:
         print("Cloudflare bootstrap stopped: " + str(error), file=sys.stderr); return 1
-    except Exception:
-        print("Cloudflare bootstrap stopped. No raw response, token or JWT was emitted. Review retained phase/identifiers before another attempt.", file=sys.stderr); return 1
+    except Exception as error:
+        print(f"Cloudflare bootstrap stopped during {args.operation} ({type(error).__name__}). No raw response, token or JWT was emitted. Review retained phase/identifiers before another attempt.", file=sys.stderr); return 1
 
 
 if __name__ == "__main__":

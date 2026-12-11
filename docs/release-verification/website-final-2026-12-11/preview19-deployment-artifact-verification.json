@@ -1,0 +1,39 @@
+{
+  "checkedAt": "2026-12-11T12:41:53.383892+00:00",
+  "workflowRun": 48784115326,
+  "workflowUrl": "https://github.com/flyfish-dev/opsdeck/actions/runs/48784115326",
+  "sourceCommit": "5ba5ec4bd6015133ab96292bc607e9d98dacfc45",
+  "fallbackTag": "v0.11.2-preview.19",
+  "artifactPlanSha256": "1c374e3f2f6b948b6468973d93b68b1b78f1dd1e0e750645187ff2566a762057",
+  "artifactDigests": [
+    {
+      "id": 16521974751,
+      "name": "opsdeck-website-deployment-48784115326-1",
+      "digest": "sha256:aeee1888a0819f97c2cc38b6b040b01afda4d73a6536f5a47991026df42d33a8"
+    },
+    {
+      "id": 16521484723,
+      "name": "opsdeck-website-deployment-result-48784115326-1",
+      "digest": "sha256:baa25054d550406b482cc3b26a4de5327030c915970c0355731045cdb4e726c0"
+    }
+  ],
+  "retainedManualFileCount": 33,
+  "publicChecks": [
+    {
+      "url": "https://opsdeck.flyfish.group/__deployment.json",
+      "status": 200,
+      "size": 412,
+      "sha256": "b361713cceb9a1f471b175b029eff8e08b89ff9f514a3b0809a4aef63be81d7d",
+      "cacheStatus": "REVALIDATED",
+      "cloudflareRay": "a68490bf8c051054-ORD"
+    },
+    {
+      "url": "https://opsdeck.flyfish.group/releases/fallback.json",
+      "status": 200,
+      "size": 39553,
+      "sha256": "3cd1a9618ed54f9159a004b9e520f81bb7f450509323671634ad3a52ddee333c",
+      "cacheStatus": "REVALIDATED",
+      "cloudflareRay": "a68490ebfab11054-ORD"
+    }
+  ]
+}

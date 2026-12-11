@@ -1,0 +1,20 @@
+{
+  "verifiedAt": "2026-12-11T12:49:48.890851+00:00",
+  "releaseTag": "v0.11.2-preview.19",
+  "applicationSourceCommit": "5ba5ec4bd6015133ab96292bc607e9d98dacfc45",
+  "pageUrl": "https://opsdeck.flyfish.group/download?platform=windows&arch=x64",
+  "observedDefaultRelease": "v0.11.2-preview.19",
+  "observedDownloadSource": "Cloudflare 边缘下载",
+  "downloadUrl": "https://opsdeck.flyfish.group/downloads/v0.11.2-preview.19/OpsDeck_0.11.2_windows_x64_setup.exe",
+  "action": "Clicked the visible Windows x64 download link in a live browser and waited for the completed download. Software was not executed.",
+  "filename": "OpsDeck_0.11.2_windows_x64_setup.exe",
+  "bytes": 4562294,
+  "sha256": "6bc96c14dd450c8791e3e1f6df664dd79d4ee38f86b4ba04253b9a25ddce6754",
+  "matchesOfficialReleaseAsset": true,
+  "screenshot": {
+    "path": "docs/user-guide/screenshots/03-download-page.jpg",
+    "bytes": 79901,
+    "sha256": "b47c4a03cc04a962e68b21745a13f72c2cfc348c12b32c11b47d092b79e9d5bd"
+  },
+  "scope": "One complete browser-downloaded Windows x64 installer; not an independent full 28-asset browser audit."
+}

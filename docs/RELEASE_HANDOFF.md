@@ -4,10 +4,12 @@
 
 ## 1. 本版身份与当前状态
 
-- 应用版本：**0.11.2**，继续按已确认的预发布方式交付。
-- 当前应用功能与线上界面基线：[`d484a94c19121340eea988b77ce0f27afdd4d51f`](https://github.com/flyfish-dev/opsdeck/commit/d484a94c19121340eea988b77ce0f27afdd4d51f)。随后补充的 Windows CI 桌面探针修复仍须由新源码完整构建验收。
-- [run 48776515341 / #18](https://github.com/flyfish-dev/opsdeck/actions/runs/48776515341) **已结束失败，`v0.11.2-preview.18` 没有标签或公开发布**。Linux x64 / ARM64、macOS Intel / ARM64、Windows x64 五个平台通过；Windows ARM64 在两个新运行机上均于编译前的十秒桌面探针停止，Windows 11 x64 仿真及发布作业没有执行。[历史运行记录](release-verification/v0.11.2-preview.18.json) 与 [该批 Windows x64 原始证据](release-verification/windows-0.11.2-preview.18/README.md) 独立保留。
-- 当前正在准备新的完整发布：仅延长 CI 探针有界冷启动等待并保留子进程和清理诊断，真实窗口、前台、遮挡、安装及实际应用启动条件全部保留。**最终标签、源码、六平台产物与公开附件验收须由新运行记录补齐，不以第 18 次候选构建代替。**
+- 应用版本：**0.11.2**；[v0.11.2-preview.19 已公开发布](https://github.com/flyfish-dev/opsdeck/releases/tag/v0.11.2-preview.19)，发布时间为 **2026-12-11 21:37:28（Asia/Tokyo）**，GitHub Release ID 为 `478155400`。
+- 最终源码：[`5ba5ec4bd6015133ab96292bc607e9d98dacfc45`](https://github.com/flyfish-dev/opsdeck/commit/5ba5ec4bd6015133ab96292bc607e9d98dacfc45)。[run 48780987807 / #19](https://github.com/flyfish-dev/opsdeck/actions/runs/48780987807) 第 1 次尝试即完成六平台原生构建、独立 Windows 11 x64 仿真、来源签名验证及公开发布；标签与 Release target 都精确绑定该提交。
+- 已公开 **24 个应用包 + 4 个元数据附件，共 28 个文件、374,032,560 字节**。发布作业在公开前重新下载全部 28 个草稿附件并逐项校验 SHA-256 与大小，公开后再次核对标签、发布身份和附件身份。独立读取公开元数据两次，28 项文件名、ID、大小和摘要均保持一致。
+- 本机额外抽验 **4 个完整公开文件，共 42,891,975 字节**：ARM64 DEB、独立二进制、便携 tar.gz 和来源证明；另保存 AppImage 首 1 MiB 的 HTTP 206 样本，不计入完整包验收。公开来源证明中的 27 个文件摘要与全量公开元数据一致，源码、仓库、工作流和运行绑定一致。**不将本机部分抽验写成全部 28 文件的独立下载**；全量公开分发的实际字节验证另由 [官网及镜像验收](release-verification/website-final-2026-12-11/) 记录。[本次发布证据](release-verification/v0.11.2-preview.19.json) 明确区分各层范围。
+- Windows 三环境共 **12 次实际安装/启动、12 张原图人工复核**通过，全部使用第 19 次运行的新产物。[Windows 原始证据与截图](release-verification/windows-0.11.2/README.md) 保留完整进程、窗口、SQLite、安装载荷和退出结果。CI 探针采用 60 秒有界冷启动等待与子进程诊断，真实窗口、前台、遮挡、安装及实际应用启动条件全部保留。
+- 历史 [run 48776515341 / #18](https://github.com/flyfish-dev/opsdeck/actions/runs/48776515341) 已结束失败，`v0.11.2-preview.18` 没有标签或公开发布。Linux x64 / ARM64、macOS Intel / ARM64、Windows x64 五个平台通过；Windows ARM64 在两个新运行机上均于编译前的十秒桌面探针停止，Windows 11 x64 仿真及发布作业没有执行。[历史运行记录](release-verification/v0.11.2-preview.18.json) 与 [该批 Windows x64 原始证据](release-verification/windows-0.11.2-preview.18/README.md) 独立保留，不替代第 19 次结果。
 - 旧运行 `v0.11.2-preview.17` 的六平台构建与 Windows 仿真验证通过，但公开发布失败：第 1、3 次发布作业在创建标签时停止，第 2 次遇到 Sigstore 透明日志服务 HTTP 500，未覆盖既有版本或附件。[历史运行记录](release-verification/v0.11.2-preview.17.json) 与 [Windows 原始证据](release-verification/windows-0.11.2-preview.17/README.md) 独立保留，不替代本次最终源码的验收。
 
 ## 2. 客户纠错与账务变化
@@ -44,7 +46,7 @@
 
 ## 3. 本地业务验收
 
-本批源码已经通过 TypeScript、**290 项 Node 业务/协议/存储/演示隔离回归**、84 项 Python 发布工具检查、构建及本地 Web / 网关启动检查。最终六平台原生构建仍以最终运行记录为准。
+本批源码已经通过 TypeScript、**290 项 Node 业务/协议/存储/演示隔离回归**、84 项 Python 发布工具检查、构建及本地 Web / 网关启动检查。最终六平台分别完成源码门禁，每个平台的 10 项 Rust 原生测试均通过；作业链接与原始通过日志摘要保存在 [第 19 次发布记录](release-verification/v0.11.2-preview.19.json)。
 
 本版新增客户纠错测试覆盖本地删除与恢复、跨方向去重及旧账套可加载、审核撤回、单据保护、累计申报保护、收入和采购费用更正、旧关联与原分录失配、并发分配、篡改拒绝，以及更正的审核、过账和冲销恢复。
 
@@ -56,7 +58,7 @@
 
 最终源码的线上练习界面已通过正常可见控件复核收入分项、撤回审核、修正后账簿余额、月末检查、导入取消和月份完整显示。实际操作、金额、截图摘要与未执行事项记录在 [浏览器验收单](release-verification/browser-0.11.2-2026-12-11.json)，其中没有真实纳税主体申报或缴税。
 
-## 4. 六平台分发矩阵与验收要求
+## 4. 六平台分发矩阵与实际验收
 
 | 平台 | 每种架构文件 | 两种架构合计 |
 | --- | --- | ---: |
@@ -64,11 +66,11 @@
 | macOS Intel / Apple Silicon | DMG、APP ZIP | 4 |
 | Linux x64 / ARM64 | DEB、RPM、AppImage、便携 tar.gz、独立二进制 | 10 |
 
-共 **24 个应用包**，再加 `RELEASE_MANIFEST.json`、`RELEASE_NOTES.md`、`SHA256SUMS.txt`、`BUILD_PROVENANCE.sigstore.json`，预期共 **28 个附件**。公开前须完整验证版本、架构、源码、运行编号、文件字节和来源签名；不覆盖既有公开标签或附件。
+共 **24 个应用包**，再加 `RELEASE_MANIFEST.json`、`RELEASE_NOTES.md`、`SHA256SUMS.txt`、`BUILD_PROVENANCE.sigstore.json`，已公开 **28 个附件**。完整矩阵、版本、架构、源码、运行编号、文件字节和来源签名均通过发布门禁，没有覆盖既有公开标签或附件。
 
-每个平台分别执行源码回归与原生测试。Windows 需实际安装 MSI / NSIS、启动独立及便携程序，并保存当前进程的工作区就绪、前台窗口、截图、SQLite 与退出证据；独立 Windows 11 ARM64 作业再运行同批 x64 应用，结论明确为 x64 仿真。macOS 验证 DMG、ZIP、签名完整性和实际启动；Linux 验证 DEB 实装、AppImage 及便携启动和包身份。
+每个平台分别完成源码回归与原生测试。Windows 已实际安装 MSI / NSIS、启动独立及便携程序，并保存当前进程的工作区就绪、前台窗口、截图、SQLite 与退出证据；独立 Windows 11 ARM64 作业再次运行同批 x64 应用，结论明确为 x64 仿真。macOS 完成 DMG、ZIP、签名完整性和实际启动检查；Linux 完成 DEB 实装、AppImage 及便携启动和包身份检查。
 
-Windows 原生 x64 构建环境不自动等于客户 Windows 10/11 Intel/AMD 机器；macOS ad-hoc 签名不等于 Apple 公证；Linux 基线为 Ubuntu 24.04 / glibc 2.39。实际完成结果必须来自本批运行。
+Windows 原生 x64 构建环境为 Windows Server 2025，不能直接等同于客户 Windows 10/11 Intel/AMD 机器；macOS ad-hoc 签名不等于 Apple 公证；Linux 基线为 Ubuntu 24.04 / glibc 2.39。macOS 与 Linux 的进程和 SQLite 启动检查不单独证明全部交互业务流程。
 
 ## 5. 数据兼容、升级与备份
 
@@ -80,11 +82,11 @@ Windows 原生 x64 构建环境不自动等于客户 Windows 10/11 Intel/AMD 机
 
 ## 6. 官网、在线练习与使用手册
 
-官网目标：[opsdeck.flyfish.group](https://opsdeck.flyfish.group/)，沿用已选择的方案 1。主站与下载镜像的部署证据由官网验收单独记录，不能将站点静态缓存等同于应用包加速验收。
+主站已经上线，沿用已选择的方案 1：[官网](https://opsdeck.flyfish.group/)、[软件下载](https://opsdeck.flyfish.group/download)、[在线演示](https://opsdeck.flyfish.group/demo/)、[完整图文手册](https://opsdeck.flyfish.group/manual/)。主站、演示和手册均已部署；网站实际提交、公开文件读回和本次应用包镜像验收由 [官网最终证据目录](release-verification/website-final-2026-12-11/) 单独绑定，不能将站点静态缓存等同于应用包加速验收。
 
 应用增加独立的公共练习构建：使用虚构账套、独立浏览器存储与广播通道，无法切换到真实账套；官方税务网关保持禁用。公开页面提示不要录入真实经营资料，并提供桌面下载入口。
 
-完整使用手册：[USER_GUIDE.md](USER_GUIDE.md)。最终页面与文档截图只使用真实运行界面中的虚构数据；原客户邮件和财务截图不会公开。手册、在线练习及官网最终 URL 和截图完成情况，以本次最终部署与手册交付记录为准。
+完整使用手册已提供 [在线阅读](https://opsdeck.flyfish.group/manual/) 与 [仓库文档](USER_GUIDE.md)，覆盖安装、账套、合同、发票、收付款、凭证、报表、结账、税务底稿、报税接入、导入、备份和审计。30 张功能截图均来自真实运行界面中的虚构数据；原客户邮件和财务截图没有公开。后续下载页更新与文档文件交付以本次最终部署和手册交付记录为准。
 
 ## 7. 报税与平台签名的实际范围
 
@@ -103,6 +105,6 @@ npm run build:portable
 npm start
 ```
 
-当前完整发布只由应用变更触发，官网与文档使用独立流程。文档或网站更新不会借机替换本次已构建应用包；实际公开标签应固定绑定本节前述源码。
+当前完整发布只由应用变更触发，官网与文档使用独立流程。文档或网站更新不会替换本次已构建应用包；实际公开标签固定绑定本节前述源码。
 
 创建版本标签前须保持默认分支的工作流文件与待发布源码一致。第 17 次运行期间，官网部署工作流在 main 上更新，旧源码与默认分支产生工作流差异；这与 GitHub 对此类引用创建额外要求工作流写权限的规则吻合。发布程序没有保留原始 API 错误正文，因此该权限原因保留为有证据支持的推断。收尾阶段先集中合并所需工作流改动，再启动最终完整构建并保持分支稳定，不扩大自动化令牌权限，也不改写旧标签。参见 [GitHub 引用权限](https://docs.github.com/en/rest/git/refs#create-a-reference) 与 [发布目标权限](https://docs.github.com/en/rest/releases/releases#create-a-release)。

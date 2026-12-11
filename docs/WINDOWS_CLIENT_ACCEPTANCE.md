@@ -2,9 +2,9 @@
 
 ## 本次已发布版本与真实验收
 
-[v0.11.1-preview.16](https://github.com/flyfish-dev/opsdeck/releases/tag/v0.11.1-preview.16) 已于 2026-12-11 17:54:20（Asia/Tokyo）发布，源码为 `5a592b21ba0ccb002e43fc5309d3b125aa568128`。Windows Server 2025 x64、Windows 11 ARM64、独立 Windows 11 ARM64 上的 x64 仿真，共完成 12 次实际安装/启动到工作区的验收；发布前对全部 28 个附件重新下载并校验。原始截图、进程/SQLite/窗口结果及完整来源见[本次 Windows 验收报告](release-verification/windows-0.11.1/README.md)。
+[v0.11.2-preview.19](https://github.com/flyfish-dev/opsdeck/releases/tag/v0.11.2-preview.19) 已于 2026-12-11 21:37:28（Asia/Tokyo）发布，源码为 `5ba5ec4bd6015133ab96292bc607e9d98dacfc45`。Windows Server 2025 x64、Windows 11 ARM64、独立 Windows 11 ARM64 上的 x64 仿真，共完成 12 次实际安装/启动到工作区的验收；发布流程在公开前对全部 28 个附件重新下载并校验。原始截图、进程/SQLite/窗口结果及完整来源见[本次 Windows 验收报告](release-verification/windows-0.11.2/README.md)。公开后的独立 4 文件抽验及全部 28 项元数据二次读回见[发布验收记录](release-verification/v0.11.2-preview.19.json)；全部 28 文件的公开分发字节验收另见[官网及镜像证据](release-verification/website-final-2026-12-11/)。
 
-客户重新下载 Windows x64 安装版时，应选择 `OpsDeck_0.11.1_windows_x64_setup.exe`，4,554,238 字节，SHA-256 为 `b0d189ac6e29a8e3e6defa31f946b7056d15653574fd8b4db3d82c3c44689dbc`。这份安装器已完成真实安装和内部 x64 应用启动检查；预发布尚无可信发布者签名。客户具体硬件和操作系统仍以该设备复验为准。
+客户重新下载 Windows x64 安装版时，应选择 `OpsDeck_0.11.2_windows_x64_setup.exe`，4,562,294 字节，SHA-256 为 `6bc96c14dd450c8791e3e1f6df664dd79d4ee38f86b4ba04253b9a25ddce6754`。这份安装器已完成真实安装和内部 x64 应用启动检查；预发布尚无可信发布者签名。客户具体硬件和操作系统仍以该设备复验为准。
 
 ## 2026-12-11 发现的旧下载问题
 
@@ -42,6 +42,8 @@ NSIS 引导器为 x86 不代表其安装的应用是 32 位；必须继续验证
 测试脚本现在仅在 `GITHUB_ACTIONS=true` 且 `RUNNER_ENVIRONMENT=github-hosted` 时准备截图桌面：临时启用当前测试用户的 `DisablePrivacyExperience` 策略，关闭该会话中来自 Windows 系统目录的 `UserOOBEBroker` / `WWAHost`，完成截图后恢复原策略值。不修改客户系统、不自动选择隐私选项，也不关闭安全功能。这个托管镜像问题见 [GitHub runner-images #14069](https://github.com/actions/runner-images/issues/14069)；策略语义见 [Microsoft 官方说明](https://learn.microsoft.com/windows/client-management/mdm/policy-csp-privacy#disableprivacyexperience)。
 
 编译前还会运行标为 `CI desktop probe` 的临时窗口检查，及早识别托管桌面被遮挡的问题，避免编译完所有安装包后才发现测试桌面不可用。探针不代表 OpsDeck 启动成功；之后仍须完成四种真实应用的安装/启动与截图检查。捕获失败时，独立保存 `.failure.json` 的前台与五个命中位置的窗口/PID/进程名以及 `.failure.png`，随后继续让作业失败；这些失败文件不能作为通过证据。
+
+[第 18 次构建](release-verification/v0.11.2-preview.18.json)在两个新的 Windows ARM64 运行机上均于编译前因十秒探针等待超时停止，未发布。后续源码将这一等待改为 60 秒有界等待，显式使用 `-NoProfile -NonInteractive -STA`，保留子进程标准输出、错误输出、五个启动阶段、真实窗口及退出诊断；没有增加执行策略绕过，也没有放宽实际窗口、前台、遮挡或应用启动条件。[第 19 次的三项 Windows 验收](release-verification/windows-0.11.2/README.md)全部通过：x64 原生、ARM64 原生及独立 ARM64 仿真主机的首次探针窗口分别耗时 4.088、6.416、7.936 秒，随后 12 次实际应用启动全部通过。由于本轮首次窗口都未超过旧十秒预算，不能据此确定第 18 次失败的精确原因；新增诊断用于使后续失败能够被准确定位。
 
 [第 11 次构建](https://github.com/flyfish-dev/opsdeck/actions/runs/48738845681)的编译前探针进一步确认：当前前台为 `SearchHost` 的 `Search`，中央位置被 `StartMenuExperienceHost` 的 `Start` 遮挡，右下位置被 `ShellExperienceHost` 的 `New notification` 自动播放通知遮挡。因此只在同一临时 CI 会话内，对进程名、窗口类和标题均与这三项记录完全一致的宿主面板调用 [ShowWindow(SW_HIDE)](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-showwindow)；不终止这些 shell 进程、不更改通知设置、不关闭其他对话框。隐藏请求后仍必须实际通过前台、五点命中及截图检查，未知遮挡会继续导致失败。
 

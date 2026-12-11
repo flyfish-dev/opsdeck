@@ -1,0 +1,188 @@
+{
+  "accountId": "0602f2b38062606e1a22971acaccd4ee",
+  "artifactPlanSha256": "bf734d29b5fad66ca5ae36a617f476039da45d2119353aed89b31f7a19e51a3b",
+  "bucketCreated": false,
+  "fallbackSha256Verified": true,
+  "fallbackTag": "v0.11.1-preview.16",
+  "htmlBytesVerified": true,
+  "htmlVerificationRepresentation": "xmlhttprequest",
+  "httpsSourceCommitVerified": true,
+  "publicDemoHtmlBytesVerified": true,
+  "publicDemoNetworkBlockedByCsp": true,
+  "publicManualBytesVerified": true,
+  "publicManualFiles": [
+    {
+      "path": "/manual/",
+      "sha256": "cbf73716db4d80ee5acc95a8dee2108db41e99b08eb908d724b4b5d04949052e",
+      "size": 71526
+    },
+    {
+      "path": "/manual/manual.css",
+      "sha256": "508f4c0315cbcb47b58a9fef0bf904969a0c11cd39988bc00dd6d7339bbbb47c",
+      "size": 2387
+    },
+    {
+      "path": "/manual/manifest.json",
+      "sha256": "cb50349765a3b7c298284e62a376cb81d410140f478b14a0b279c5b2ea0a1e1a",
+      "size": 4836
+    },
+    {
+      "path": "/manual/images/18-voucher-review.jpg",
+      "sha256": "68911a1f4edccfb1b8c82da25c4e9177cf30c8a70ae24e840f6e1104b1ecfe08",
+      "size": 122326
+    },
+    {
+      "path": "/manual/images/02-profit-report.jpg",
+      "sha256": "35fb2c6bb6de87f3f0d07f5b4f40fcdcf00ce82b1cff7a9b2cf24dc506f2a177",
+      "size": 80876
+    },
+    {
+      "path": "/manual/images/03-download-page.jpg",
+      "sha256": "0b6b6f1033263c4fa9448cd1716bbd610beabee5669c09c715ec0d05f5569beb",
+      "size": 78453
+    },
+    {
+      "path": "/manual/images/04-profile-settings.jpg",
+      "sha256": "9489303a4394736e8bb2550a4d2172a18a8eb9ac69dc4aca08a7b75e12e0e481",
+      "size": 110961
+    },
+    {
+      "path": "/manual/images/05-demo-workspace.jpg",
+      "sha256": "e32816a06c74529472cdd389f0c4b0bef7235c92d484e12d6a1ff57a910e7c63",
+      "size": 95038
+    },
+    {
+      "path": "/manual/images/06-dashboard.jpg",
+      "sha256": "61abb0a2fc88fe47dae0ffd70b987ae192454f3256d8eabfa8b7a8c83d856a75",
+      "size": 106111
+    },
+    {
+      "path": "/manual/images/07-contract-detail.jpg",
+      "sha256": "1a74d15c0846f5cbc4cf3ec619268208b799c6495e32655b8a79b27621889446",
+      "size": 92102
+    },
+    {
+      "path": "/manual/images/08-sales-invoice-form.jpg",
+      "sha256": "ea319f1d4608fee5cce5161fa6f4af393179c03fe275d2c0795357ca0c435b88",
+      "size": 118561
+    },
+    {
+      "path": "/manual/images/11-linked-transaction.jpg",
+      "sha256": "458c215aea76b5c8b9df30a0a9484c692f10b53f2c3eba145985eb1625563d7a",
+      "size": 102874
+    },
+    {
+      "path": "/manual/images/10-purchase-invoice.jpg",
+      "sha256": "9915a87d7c9807639cc73893ff5eac51de721ccf069fe8f2284b46ed451808eb",
+      "size": 119400
+    },
+    {
+      "path": "/manual/images/12-partial-payment.jpg",
+      "sha256": "ef190fd35d3d5c851384d1b57089effbb09f193b32fe424cde8b110028882cdb",
+      "size": 103978
+    },
+    {
+      "path": "/manual/images/13-late-invoice.jpg",
+      "sha256": "9d2e1af92024ba613a7df1253cd309e203ec59c22c59fff29c0d29b4c92c0ca2",
+      "size": 114089
+    },
+    {
+      "path": "/manual/images/14-red-invoice.jpg",
+      "sha256": "b5e83705074493ee8a562b10e7f0439e18d589b4e11ecfa7fabb026c1265e427",
+      "size": 119987
+    },
+    {
+      "path": "/manual/images/15-invoice-recycle-action.jpg",
+      "sha256": "7ab5aba9eada514de9144a977f7b8537cbd7008f8ca9dbfb9ce6f39418442c54",
+      "size": 120645
+    },
+    {
+      "path": "/manual/images/16-invoice-recycle-restore.jpg",
+      "sha256": "2154b647a780554ab5a071d5c26c87f0e9bd8f7f06b08a2587bb9b3bf567c387",
+      "size": 97916
+    },
+    {
+      "path": "/manual/images/17-link-correction.jpg",
+      "sha256": "3a9dba120b293d33a839a9ee74d9f0b2c8b2658e029ab2d9ad0ba0dcafde4508",
+      "size": 113899
+    },
+    {
+      "path": "/manual/images/19-voucher-detail.jpg",
+      "sha256": "23fa18805b52064ffa814ece897ef159ee2f23a7f4ed3b0dddc7756fa6c463b6",
+      "size": 106492
+    },
+    {
+      "path": "/manual/images/20-trial-balance.jpg",
+      "sha256": "e61a449a0d95acafba72978bd0ce4dd23e33306a8693d9284dda129b17cb6a73",
+      "size": 104766
+    },
+    {
+      "path": "/manual/images/21-month-closing.jpg",
+      "sha256": "032c3238e60ea9afd54604566df94a4fc7d5b262cfafb1adfed2621cb4c1b3f3",
+      "size": 91780
+    },
+    {
+      "path": "/manual/images/22-tax-adjustment.jpg",
+      "sha256": "069ced58ec8035c382d6339aaadbb4e76bbdde0f7e7658852abc74d9efc7018d",
+      "size": 120984
+    },
+    {
+      "path": "/manual/images/23-tax-workpaper.jpg",
+      "sha256": "1e959d6fce13ae1507e9fc60aa5d8156c4392899e4a5a754a76d3bf022add3ab",
+      "size": 134257
+    },
+    {
+      "path": "/manual/images/24-manual-receipt.jpg",
+      "sha256": "702836019db203a8450f7f43ab1f6c4009d0e6d307435d404bfcb4c3b45cfa51",
+      "size": 109141
+    },
+    {
+      "path": "/manual/images/25-api-unavailable.jpg",
+      "sha256": "d1d2513dc658a495ab0d5ff1c38926f88f152155a8f2abb9dd514be26d7c9d63",
+      "size": 97949
+    },
+    {
+      "path": "/manual/images/26-api-setup.jpg",
+      "sha256": "55031b0f975e93a0bb8404a6da035ddc0d1dd67a54e8fcf05addbb2c06e003cc",
+      "size": 137276
+    },
+    {
+      "path": "/manual/images/29-annual-report.jpg",
+      "sha256": "94e4a5f44ed8260263f243f788221a30f36b00124f45781975a33a43f47145c6",
+      "size": 86603
+    },
+    {
+      "path": "/manual/images/30-documents.jpg",
+      "sha256": "501f4385ef28b06fe172c5d1c30239a0fa95e45bfd1dc7f5b1897ca6ed1f3f32",
+      "size": 72173
+    },
+    {
+      "path": "/manual/images/31-import-preview.jpg",
+      "sha256": "b21528135b12cf193bcccfd8ab6059950c923cfb5ee4fc414f0b232943272e40",
+      "size": 93327
+    },
+    {
+      "path": "/manual/images/32-backup-export.jpg",
+      "sha256": "461dd8e59d7322e7ba8924705772268d58335a0c40b2c34fee7d07ab32e4f43b",
+      "size": 72669
+    },
+    {
+      "path": "/manual/images/33-backup-restore.jpg",
+      "sha256": "198a1e380c7fe1b3af134f72ddb8b4b62463c90b20296098f131163622630cd9",
+      "size": 75620
+    },
+    {
+      "path": "/manual/images/35-audit-log.jpg",
+      "sha256": "0d00a9bb11264bb2976af3588fc96adaa0baad1cc4efe3c132592f69c37eabb1",
+      "size": 140031
+    }
+  ],
+  "publicManualScreenshotCount": 30,
+  "publicManualSourceSha256": "49006535c2bc827cd48048ac94c15eb428ce2454ad4cb12f0864f013fe5b96c3",
+  "releaseCacheHitVerified": false,
+  "schemaVersion": 1,
+  "sourceCommit": "5ba5ec4bd6015133ab96292bc607e9d98dacfc45",
+  "success": true,
+  "url": "https://opsdeck.flyfish.group",
+  "worker": "opsdeck-web"
+}

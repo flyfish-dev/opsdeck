@@ -1,0 +1,18 @@
+{
+  "asset": "OpsDeck_0.11.2_linux_arm64_appimage.AppImage",
+  "expectedSize": 82029064,
+  "expectedSha256": "573092fb364c2e51f0e3bb3395de5b37a6cc537afb1c4301e92d7870c4bfcf1c",
+  "startedAt": 1796993398.9404407,
+  "status": 200,
+  "headers": {
+    "Content-Length": "82029064",
+    "Content-Type": "application/octet-stream",
+    "ETag": "\"sha256-573092fb364c2e51f0e3bb3395de5b37a6cc537afb1c4301e92d7870c4bfcf1c\"",
+    "Cf-Ray": "a6849ce54c3f02c0-ORD",
+    "Cf-Cache-Status": "MISS"
+  },
+  "actualSize": 8192,
+  "actualSha256": "8227588103fbaea29021fa44e3b94fe8f5e05df7ab8a29b5b98e40d4c341d50f",
+  "elapsedSeconds": 5.095558899996831,
+  "success": false
+}

@@ -1,0 +1,549 @@
+{
+  "schemaVersion": 2,
+  "repository": "flyfish-dev/opsdeck",
+  "releaseUrl": "https://github.com/flyfish-dev/opsdeck/releases/tag/v0.11.2-preview.19",
+  "releaseId": 478155400,
+  "tag": "v0.11.2-preview.19",
+  "version": "0.11.2",
+  "channel": "preview",
+  "draft": false,
+  "prerelease": true,
+  "publicationStatus": "published",
+  "publishedAt": "2026-12-11T12:37:28Z",
+  "sourceCommit": "5ba5ec4bd6015133ab96292bc607e9d98dacfc45",
+  "runId": "48780987807",
+  "runNumber": 19,
+  "runUrl": "https://github.com/flyfish-dev/opsdeck/actions/runs/48780987807",
+  "runAttempt": 1,
+  "runConclusion": "success",
+  "packageCount": 24,
+  "metadataCount": 4,
+  "publicAssetCount": 28,
+  "totalPublicBytes": 374032560,
+  "unchangedPublicMetadataConfirmed": true,
+  "metadataReadbackAt": "2026-12-11T12:46:05Z",
+  "publicMetadataReadbackScope": "Public release visibility, prerelease status, exact target, tag commit, and all 28 asset names/IDs/sizes/SHA-256 digests were read twice and remained unchanged.",
+  "independentFullPublicByteDownloads": 4,
+  "independentFullPublicByteDownloadBytes": 42891975,
+  "all28PublicBytesIndependentlyDownloadedHere": false,
+  "independentPublicDownloadScope": "Partial public GitHub sampling only: three complete ARM64 application files and the provenance bundle. The redundant full local GitHub transfer was stopped after slow delivery; unfinished bytes are not counted as verified assets. Full 28-file byte verification is supplied by the successful publication workflow and separately by the mirror/public-distribution audit, not claimed as this executor's full download.",
+  "independentPublicDownloads": [
+    {
+      "name": "BUILD_PROVENANCE.sigstore.json",
+      "assetId": 865333099,
+      "bytes": 15763,
+      "sha256": "8be409ffed6893d1fee7e0bb32d449e916c52211356566740f05b4ad3f8620b7",
+      "publicUrl": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.2-preview.19/BUILD_PROVENANCE.sigstore.json",
+      "retrievalUrl": "https://api.github.com/repos/flyfish-dev/opsdeck/releases/assets/865333099",
+      "actualFullBytesDownloaded": true,
+      "githubDigestAndSizeMatched": true
+    },
+    {
+      "name": "OpsDeck_0.11.2_linux_arm64_deb.deb",
+      "assetId": 865333498,
+      "bytes": 8778046,
+      "sha256": "56c0d431ae99cb982d6dafbd91b318aa726190bff8481736bdf0ec0b824dfa64",
+      "publicUrl": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.2-preview.19/OpsDeck_0.11.2_linux_arm64_deb.deb",
+      "retrievalUrl": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.2-preview.19/OpsDeck_0.11.2_linux_arm64_deb.deb",
+      "actualFullBytesDownloaded": true,
+      "githubDigestAndSizeMatched": true
+    },
+    {
+      "name": "OpsDeck_0.11.2_linux_arm64_portable.tar.gz",
+      "assetId": 865333604,
+      "bytes": 8507694,
+      "sha256": "468fd047814ab7a5d34c0e73f90ad03d8eff9cf3c3e1282cf7d01cfd442f86c2",
+      "publicUrl": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.2-preview.19/OpsDeck_0.11.2_linux_arm64_portable.tar.gz",
+      "retrievalUrl": "https://api.github.com/repos/flyfish-dev/opsdeck/releases/assets/865333604",
+      "actualFullBytesDownloaded": true,
+      "githubDigestAndSizeMatched": true
+    },
+    {
+      "name": "OpsDeck_0.11.2_linux_arm64_standalone.bin",
+      "assetId": 865333824,
+      "bytes": 25590472,
+      "sha256": "b3193daafc00f63484976e5a9302838fd9594fe98acab4e0f5670f6c12aea6aa",
+      "publicUrl": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.2-preview.19/OpsDeck_0.11.2_linux_arm64_standalone.bin",
+      "retrievalUrl": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.2-preview.19/OpsDeck_0.11.2_linux_arm64_standalone.bin",
+      "actualFullBytesDownloaded": true,
+      "githubDigestAndSizeMatched": true
+    }
+  ],
+  "rangeSample": {
+    "name": "OpsDeck_0.11.2_linux_arm64_appimage.AppImage",
+    "requestedRange": "bytes=0-1048575",
+    "httpStatus": 206,
+    "receivedBytes": 1048576,
+    "sha256": "406a1efaafc2edb6cf50b21d61f5b4e61e24c733bdbd092645fa670d732746ce",
+    "matchesFirstMiBOfInterruptedCanonicalUrlDownload": true,
+    "isFullAssetVerification": false
+  },
+  "publicationWorkflowVerification": {
+    "jobId": 149977845445,
+    "jobUrl": "https://github.com/flyfish-dev/opsdeck/actions/runs/48780987807/job/149977845445",
+    "conclusion": "success",
+    "all28DraftAssetsDownloadedAndExactSha256AndSizeVerifiedBeforePublication": true,
+    "finalPublicTagAndAssetIdentitiesReadBack": true,
+    "complete24PackageMatrixVerified": true,
+    "canonicalWindowsPeAndArchivedPayloadVerification": true,
+    "signedProvenanceVerification": "passed in Preserve and verify the signed provenance",
+    "steps": [
+      {
+        "name": "Set up job",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run actions/checkout@v7",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run actions/setup-python@v7",
+        "conclusion": "success"
+      },
+      {
+        "name": "Download this run's six platform artifacts",
+        "conclusion": "success"
+      },
+      {
+        "name": "Validate the complete 24-package matrix",
+        "conclusion": "success"
+      },
+      {
+        "name": "Reinspect canonical Windows downloads and exact archived executable payloads",
+        "conclusion": "success"
+      },
+      {
+        "name": "Attest exact release bytes with GitHub build provenance",
+        "conclusion": "success"
+      },
+      {
+        "name": "Preserve and verify the signed provenance",
+        "conclusion": "success"
+      },
+      {
+        "name": "Upload draft, download and verify, then publish immutable release",
+        "conclusion": "success"
+      },
+      {
+        "name": "Post Run actions/setup-python@v7",
+        "conclusion": "success"
+      },
+      {
+        "name": "Post Run actions/checkout@v7",
+        "conclusion": "success"
+      },
+      {
+        "name": "Complete job",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "provenance": {
+    "bundleIndependentlyDownloadedAndDigestMatched": true,
+    "subjectsMatchedAgainstAllPublicAssetMetadata": 27,
+    "applicationSubjectsAlsoMatchedAgainstIndependentFullBytes": 3,
+    "sourceWorkflowRepositoryAndRunBindingsMatched": true,
+    "invocation": "https://github.com/flyfish-dev/opsdeck/actions/runs/48780987807/attempts/1",
+    "signatureVerificationScope": "Cryptographic verification was performed by the successful publication workflow. This independent audit parsed the exact downloaded bundle and checked the 27 subject digests against public GitHub metadata plus exact source/workflow/repository/run bindings; it did not independently verify the certificate signature."
+  },
+  "nativeJobs": [
+    {
+      "id": 149969044528,
+      "name": "macos / build (macos-15-intel, x64, x86_64-apple-darwin)",
+      "url": "https://github.com/flyfish-dev/opsdeck/actions/runs/48780987807/job/149969044528",
+      "attempt": 1,
+      "conclusion": "success"
+    },
+    {
+      "id": 149969044851,
+      "name": "macos / build (macos-15, arm64, aarch64-apple-darwin)",
+      "url": "https://github.com/flyfish-dev/opsdeck/actions/runs/48780987807/job/149969044851",
+      "attempt": 1,
+      "conclusion": "success"
+    },
+    {
+      "id": 149969045040,
+      "name": "linux / build (ubuntu-24.04, x64, x86_64-unknown-linux-gnu)",
+      "url": "https://github.com/flyfish-dev/opsdeck/actions/runs/48780987807/job/149969045040",
+      "attempt": 1,
+      "conclusion": "success"
+    },
+    {
+      "id": 149969045077,
+      "name": "windows / build (arm64)",
+      "url": "https://github.com/flyfish-dev/opsdeck/actions/runs/48780987807/job/149969045077",
+      "attempt": 1,
+      "conclusion": "success"
+    },
+    {
+      "id": 149969045086,
+      "name": "windows / build (x64)",
+      "url": "https://github.com/flyfish-dev/opsdeck/actions/runs/48780987807/job/149969045086",
+      "attempt": 1,
+      "conclusion": "success"
+    },
+    {
+      "id": 149969045106,
+      "name": "linux / build (ubuntu-24.04-arm, arm64, aarch64-unknown-linux-gnu)",
+      "url": "https://github.com/flyfish-dev/opsdeck/actions/runs/48780987807/job/149969045106",
+      "attempt": 1,
+      "conclusion": "success"
+    },
+    {
+      "id": 149974866986,
+      "name": "windows / x64 packages on Windows 11 ARM64 emulation",
+      "url": "https://github.com/flyfish-dev/opsdeck/actions/runs/48780987807/job/149974866986",
+      "attempt": 1,
+      "conclusion": "success"
+    }
+  ],
+  "sixNativeTestLogChecks": [
+    {
+      "jobId": 149969044528,
+      "nativeTestLines": [
+        "2026-12-11T12:33:31.7871030Z test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s"
+      ],
+      "startupSmokeLines": [
+        "2026-12-11T12:19:21.7566190Z Built local web/gateway startup passed: UI HTTP, CSP, disabled submission, empty isolated store, client/origin/CSRF guards. No provider request sent."
+      ]
+    },
+    {
+      "jobId": 149969044851,
+      "nativeTestLines": [
+        "2026-12-11T12:26:36.6134220Z test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s"
+      ],
+      "startupSmokeLines": [
+        "2026-12-11T12:18:40.4343780Z Built local web/gateway startup passed: UI HTTP, CSP, disabled submission, empty isolated store, client/origin/CSRF guards. No provider request sent."
+      ]
+    },
+    {
+      "jobId": 149969045040,
+      "nativeTestLines": [
+        "2026-12-11T12:24:35.0274342Z test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+      ],
+      "startupSmokeLines": [
+        "2026-12-11T12:18:41.6459438Z Built local web/gateway startup passed: UI HTTP, CSP, disabled submission, empty isolated store, client/origin/CSRF guards. No provider request sent."
+      ]
+    },
+    {
+      "jobId": 149969045106,
+      "nativeTestLines": [
+        "2026-12-11T12:26:00.1674472Z test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+      ],
+      "startupSmokeLines": [
+        "2026-12-11T12:19:23.3489868Z Built local web/gateway startup passed: UI HTTP, CSP, disabled submission, empty isolated store, client/origin/CSRF guards. No provider request sent."
+      ]
+    },
+    {
+      "jobId": 149969045077,
+      "nativeTestLines": [
+        "2026-12-11T12:27:33.7409883Z test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\r"
+      ],
+      "startupSmokeLines": [
+        "2026-12-11T12:19:31.0238025Z Built local web/gateway startup passed: UI HTTP, CSP, disabled submission, empty isolated store, client/origin/CSRF guards. No provider request sent.\r"
+      ]
+    },
+    {
+      "jobId": 149969045086,
+      "nativeTestLines": [
+        "2026-12-11T12:26:35.6644697Z test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\r"
+      ],
+      "startupSmokeLines": [
+        "2026-12-11T12:18:56.1436466Z Built local web/gateway startup passed: UI HTTP, CSP, disabled submission, empty isolated store, client/origin/CSRF guards. No provider request sent.\r"
+      ]
+    }
+  ],
+  "windowsAcceptance": {
+    "report": "windows-0.11.2/verification.json",
+    "screenshots": "windows-0.11.2/README.md",
+    "applicationLaunchesIndependentlyReviewed": 12,
+    "all12OriginalScreenshotsVisuallyReviewed": true,
+    "publicStandaloneMetadataBinding": [
+      {
+        "architecture": "x64",
+        "name": "OpsDeck_0.11.2_windows_x64_standalone.exe",
+        "publicMetadataSha256": "90d09e333d82383de3826084dbf60403bfdd87deaf154b3405dced413db7d79d",
+        "actualNativeStandaloneAndPortableExecutableDigestsMatched": true
+      },
+      {
+        "architecture": "arm64",
+        "name": "OpsDeck_0.11.2_windows_arm64_standalone.exe",
+        "publicMetadataSha256": "2b7e2f1c0ff36ff5502f569baba22325aec42823ec45869831c4e1488d651084",
+        "actualNativeStandaloneAndPortableExecutableDigestsMatched": true
+      }
+    ],
+    "nativeX64Environment": "Windows Server 2025",
+    "windows11X64Scope": "x64 emulation on Windows 11 ARM64, not native Intel/AMD client hardware"
+  },
+  "publicDistributionVerification": {
+    "reportDirectory": "website-final-2026-12-11/",
+    "scope": "Separate website/mirror audit owns all 28 public source-to-R2 objects and independent complete R2 byte downloads. Consult its exact receipt for completion; this receipt does not replace that gate."
+  },
+  "supersededCandidates": [
+    {
+      "tag": "v0.11.2-preview.17",
+      "published": false,
+      "receipt": "v0.11.2-preview.17.json"
+    },
+    {
+      "tag": "v0.11.2-preview.18",
+      "published": false,
+      "receipt": "v0.11.2-preview.18.json"
+    }
+  ],
+  "files": [
+    {
+      "name": "BUILD_PROVENANCE.sigstore.json",
+      "assetId": 865333099,
+      "bytes": 15763,
+      "githubSha256": "8be409ffed6893d1fee7e0bb32d449e916c52211356566740f05b4ad3f8620b7",
+      "publicUrl": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.2-preview.19/BUILD_PROVENANCE.sigstore.json",
+      "publicMetadataReadTwice": true,
+      "actualFullBytesIndependentlyVerifiedHere": true
+    },
+    {
+      "name": "OpsDeck_0.11.2_linux_arm64_appimage.AppImage",
+      "assetId": 865333230,
+      "bytes": 82029064,
+      "githubSha256": "573092fb364c2e51f0e3bb3395de5b37a6cc537afb1c4301e92d7870c4bfcf1c",
+      "publicUrl": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.2-preview.19/OpsDeck_0.11.2_linux_arm64_appimage.AppImage",
+      "publicMetadataReadTwice": true,
+      "actualFullBytesIndependentlyVerifiedHere": false
+    },
+    {
+      "name": "OpsDeck_0.11.2_linux_arm64_deb.deb",
+      "assetId": 865333498,
+      "bytes": 8778046,
+      "githubSha256": "56c0d431ae99cb982d6dafbd91b318aa726190bff8481736bdf0ec0b824dfa64",
+      "publicUrl": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.2-preview.19/OpsDeck_0.11.2_linux_arm64_deb.deb",
+      "publicMetadataReadTwice": true,
+      "actualFullBytesIndependentlyVerifiedHere": true
+    },
+    {
+      "name": "OpsDeck_0.11.2_linux_arm64_portable.tar.gz",
+      "assetId": 865333604,
+      "bytes": 8507694,
+      "githubSha256": "468fd047814ab7a5d34c0e73f90ad03d8eff9cf3c3e1282cf7d01cfd442f86c2",
+      "publicUrl": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.2-preview.19/OpsDeck_0.11.2_linux_arm64_portable.tar.gz",
+      "publicMetadataReadTwice": true,
+      "actualFullBytesIndependentlyVerifiedHere": true
+    },
+    {
+      "name": "OpsDeck_0.11.2_linux_arm64_rpm.rpm",
+      "assetId": 865333702,
+      "bytes": 8778926,
+      "githubSha256": "dc24697a8d9adbb4a749592e00ec9d785a8a06513e244fdf1da5d43e93969a9b",
+      "publicUrl": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.2-preview.19/OpsDeck_0.11.2_linux_arm64_rpm.rpm",
+      "publicMetadataReadTwice": true,
+      "actualFullBytesIndependentlyVerifiedHere": false
+    },
+    {
+      "name": "OpsDeck_0.11.2_linux_arm64_standalone.bin",
+      "assetId": 865333824,
+      "bytes": 25590472,
+      "githubSha256": "b3193daafc00f63484976e5a9302838fd9594fe98acab4e0f5670f6c12aea6aa",
+      "publicUrl": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.2-preview.19/OpsDeck_0.11.2_linux_arm64_standalone.bin",
+      "publicMetadataReadTwice": true,
+      "actualFullBytesIndependentlyVerifiedHere": true
+    },
+    {
+      "name": "OpsDeck_0.11.2_linux_x64_appimage.AppImage",
+      "assetId": 865333981,
+      "bytes": 83716600,
+      "githubSha256": "2dcfbb546a688b7c85bcf71083d132e9cb0f37d1b8d2bf577a5802f6d11ed987",
+      "publicUrl": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.2-preview.19/OpsDeck_0.11.2_linux_x64_appimage.AppImage",
+      "publicMetadataReadTwice": true,
+      "actualFullBytesIndependentlyVerifiedHere": false
+    },
+    {
+      "name": "OpsDeck_0.11.2_linux_x64_deb.deb",
+      "assetId": 865334335,
+      "bytes": 8622890,
+      "githubSha256": "9281d0b5ec076f77fd69338a84ee0c45122f7b227c0fd9aa9c99ae38ff392623",
+      "publicUrl": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.2-preview.19/OpsDeck_0.11.2_linux_x64_deb.deb",
+      "publicMetadataReadTwice": true,
+      "actualFullBytesIndependentlyVerifiedHere": false
+    },
+    {
+      "name": "OpsDeck_0.11.2_linux_x64_portable.tar.gz",
+      "assetId": 865334462,
+      "bytes": 8416666,
+      "githubSha256": "1cc90225bb441b85f51fd692c9342e999e04aabcd2a3098302adbdb02805252c",
+      "publicUrl": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.2-preview.19/OpsDeck_0.11.2_linux_x64_portable.tar.gz",
+      "publicMetadataReadTwice": true,
+      "actualFullBytesIndependentlyVerifiedHere": false
+    },
+    {
+      "name": "OpsDeck_0.11.2_linux_x64_rpm.rpm",
+      "assetId": 865334605,
+      "bytes": 8623430,
+      "githubSha256": "228f23f36e8145c32839399ef908bc4f7f16bcfb9b40679bb4dc4dfddb41af19",
+      "publicUrl": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.2-preview.19/OpsDeck_0.11.2_linux_x64_rpm.rpm",
+      "publicMetadataReadTwice": true,
+      "actualFullBytesIndependentlyVerifiedHere": false
+    },
+    {
+      "name": "OpsDeck_0.11.2_linux_x64_standalone.bin",
+      "assetId": 865334727,
+      "bytes": 26823304,
+      "githubSha256": "5bca314d80ea10c7ea048abb0fb5a7b6329ebf2c62120255e9f048e6b0c4d198",
+      "publicUrl": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.2-preview.19/OpsDeck_0.11.2_linux_x64_standalone.bin",
+      "publicMetadataReadTwice": true,
+      "actualFullBytesIndependentlyVerifiedHere": false
+    },
+    {
+      "name": "OpsDeck_0.11.2_macos_arm64_app.zip",
+      "assetId": 865334920,
+      "bytes": 6228619,
+      "githubSha256": "533f3fd38e022b9a2dca3a66196d5976720e6370bc58eaea70ab019b7454e99a",
+      "publicUrl": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.2-preview.19/OpsDeck_0.11.2_macos_arm64_app.zip",
+      "publicMetadataReadTwice": true,
+      "actualFullBytesIndependentlyVerifiedHere": false
+    },
+    {
+      "name": "OpsDeck_0.11.2_macos_arm64_dmg.dmg",
+      "assetId": 865335026,
+      "bytes": 6238981,
+      "githubSha256": "54fc83fd0cae8ea9c8c5e9d4e812584443a41eea213c506e7bb3168386b2b5e9",
+      "publicUrl": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.2-preview.19/OpsDeck_0.11.2_macos_arm64_dmg.dmg",
+      "publicMetadataReadTwice": true,
+      "actualFullBytesIndependentlyVerifiedHere": false
+    },
+    {
+      "name": "OpsDeck_0.11.2_macos_x64_app.zip",
+      "assetId": 865335160,
+      "bytes": 6656162,
+      "githubSha256": "15675ea8b7d123cc491293b5f39d950e1426834ba1a01d67ed6620526a4fa0df",
+      "publicUrl": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.2-preview.19/OpsDeck_0.11.2_macos_x64_app.zip",
+      "publicMetadataReadTwice": true,
+      "actualFullBytesIndependentlyVerifiedHere": false
+    },
+    {
+      "name": "OpsDeck_0.11.2_macos_x64_dmg.dmg",
+      "assetId": 865335406,
+      "bytes": 6662218,
+      "githubSha256": "a227fd64886161ee8b35da7d1e19842d68c5ab38f1f45a6b3d792ee422c21085",
+      "publicUrl": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.2-preview.19/OpsDeck_0.11.2_macos_x64_dmg.dmg",
+      "publicMetadataReadTwice": true,
+      "actualFullBytesIndependentlyVerifiedHere": false
+    },
+    {
+      "name": "OpsDeck_0.11.2_windows_arm64_msi.msi",
+      "assetId": 865335548,
+      "bytes": 6041600,
+      "githubSha256": "9a607f1350b8a0ac2551c35685b3bbea91e379acfa6300453206d420ffc49fe4",
+      "publicUrl": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.2-preview.19/OpsDeck_0.11.2_windows_arm64_msi.msi",
+      "publicMetadataReadTwice": true,
+      "actualFullBytesIndependentlyVerifiedHere": false
+    },
+    {
+      "name": "OpsDeck_0.11.2_windows_arm64_msix.msix",
+      "assetId": 865335652,
+      "bytes": 5892004,
+      "githubSha256": "0ae35470fbb2eab12ec5aa28a2a6204471f9b6f2141ddd9633d9335548144287",
+      "publicUrl": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.2-preview.19/OpsDeck_0.11.2_windows_arm64_msix.msix",
+      "publicMetadataReadTwice": true,
+      "actualFullBytesIndependentlyVerifiedHere": false
+    },
+    {
+      "name": "OpsDeck_0.11.2_windows_arm64_portable.zip",
+      "assetId": 865335780,
+      "bytes": 6017102,
+      "githubSha256": "3b3be39a42d60015a283f0dfe4fc6eb458b5100444e41a8a44a8842052ac430b",
+      "publicUrl": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.2-preview.19/OpsDeck_0.11.2_windows_arm64_portable.zip",
+      "publicMetadataReadTwice": true,
+      "actualFullBytesIndependentlyVerifiedHere": false
+    },
+    {
+      "name": "OpsDeck_0.11.2_windows_arm64_setup.exe",
+      "assetId": 865335891,
+      "bytes": 3997706,
+      "githubSha256": "484427dfb80975679ba35ae6799abfaf59ddcd22ba0404aebdd448b4bf160908",
+      "publicUrl": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.2-preview.19/OpsDeck_0.11.2_windows_arm64_setup.exe",
+      "publicMetadataReadTwice": true,
+      "actualFullBytesIndependentlyVerifiedHere": false
+    },
+    {
+      "name": "OpsDeck_0.11.2_windows_arm64_standalone.exe",
+      "assetId": 865335993,
+      "bytes": 14960640,
+      "githubSha256": "2b7e2f1c0ff36ff5502f569baba22325aec42823ec45869831c4e1488d651084",
+      "publicUrl": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.2-preview.19/OpsDeck_0.11.2_windows_arm64_standalone.exe",
+      "publicMetadataReadTwice": true,
+      "actualFullBytesIndependentlyVerifiedHere": false
+    },
+    {
+      "name": "OpsDeck_0.11.2_windows_x64_msi.msi",
+      "assetId": 865336096,
+      "bytes": 6463488,
+      "githubSha256": "7067d6cf83f5559526139451c06591f129709752d72d761ac118e3d85a0cbb23",
+      "publicUrl": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.2-preview.19/OpsDeck_0.11.2_windows_x64_msi.msi",
+      "publicMetadataReadTwice": true,
+      "actualFullBytesIndependentlyVerifiedHere": false
+    },
+    {
+      "name": "OpsDeck_0.11.2_windows_x64_msix.msix",
+      "assetId": 865336206,
+      "bytes": 6333406,
+      "githubSha256": "7cef75ee825aa8ef0d01b1a2701fe75e47c1f5c0dade7d5e1ecf3b3ad15604f3",
+      "publicUrl": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.2-preview.19/OpsDeck_0.11.2_windows_x64_msix.msix",
+      "publicMetadataReadTwice": true,
+      "actualFullBytesIndependentlyVerifiedHere": false
+    },
+    {
+      "name": "OpsDeck_0.11.2_windows_x64_portable.zip",
+      "assetId": 865336327,
+      "bytes": 6428554,
+      "githubSha256": "2966987465af090b3844150b284c676519c6e751c12f5ec227abbd34b59ce63c",
+      "publicUrl": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.2-preview.19/OpsDeck_0.11.2_windows_x64_portable.zip",
+      "publicMetadataReadTwice": true,
+      "actualFullBytesIndependentlyVerifiedHere": false
+    },
+    {
+      "name": "OpsDeck_0.11.2_windows_x64_setup.exe",
+      "assetId": 865336456,
+      "bytes": 4562294,
+      "githubSha256": "6bc96c14dd450c8791e3e1f6df664dd79d4ee38f86b4ba04253b9a25ddce6754",
+      "publicUrl": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.2-preview.19/OpsDeck_0.11.2_windows_x64_setup.exe",
+      "publicMetadataReadTwice": true,
+      "actualFullBytesIndependentlyVerifiedHere": false
+    },
+    {
+      "name": "OpsDeck_0.11.2_windows_x64_standalone.exe",
+      "assetId": 865336587,
+      "bytes": 17603072,
+      "githubSha256": "90d09e333d82383de3826084dbf60403bfdd87deaf154b3405dced413db7d79d",
+      "publicUrl": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.2-preview.19/OpsDeck_0.11.2_windows_x64_standalone.exe",
+      "publicMetadataReadTwice": true,
+      "actualFullBytesIndependentlyVerifiedHere": false
+    },
+    {
+      "name": "RELEASE_MANIFEST.json",
+      "assetId": 865336734,
+      "bytes": 26589,
+      "githubSha256": "626f3c672b3541a0aed857c97b7a835df28f6ca83ba1e958d9cd4e8230756dfc",
+      "publicUrl": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.2-preview.19/RELEASE_MANIFEST.json",
+      "publicMetadataReadTwice": true,
+      "actualFullBytesIndependentlyVerifiedHere": false
+    },
+    {
+      "name": "RELEASE_NOTES.md",
+      "assetId": 865336859,
+      "bytes": 14597,
+      "githubSha256": "baf73395241081afeae8672ead4cd83f65a3537e004c4da4e3b7741eeb1e1f4b",
+      "publicUrl": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.2-preview.19/RELEASE_NOTES.md",
+      "publicMetadataReadTwice": true,
+      "actualFullBytesIndependentlyVerifiedHere": false
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "assetId": 865336957,
+      "bytes": 2673,
+      "githubSha256": "e88e3097033971b8dbc20ec1648b0c53770c5a31ed288b4c3d4169f020e602ee",
+      "publicUrl": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.2-preview.19/SHA256SUMS.txt",
+      "publicMetadataReadTwice": true,
+      "actualFullBytesIndependentlyVerifiedHere": false
+    }
+  ],
+  "recordedAt": "2026-12-11T12:47:32.127252+00:00"
+}

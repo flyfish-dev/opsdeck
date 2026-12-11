@@ -1,0 +1,182 @@
+{
+  "checkedAt": "2026-12-11T12:40:04.724Z",
+  "id": 478155400,
+  "tag_name": "v0.11.2-preview.19",
+  "draft": false,
+  "prerelease": true,
+  "target_commitish": "5ba5ec4bd6015133ab96292bc607e9d98dacfc45",
+  "published_at": "2026-12-11T12:37:28Z",
+  "html_url": "https://github.com/flyfish-dev/opsdeck/releases/tag/v0.11.2-preview.19",
+  "assetCount": 28,
+  "totalBytes": 374032560,
+  "assets": [
+    {
+      "name": "BUILD_PROVENANCE.sigstore.json",
+      "size": 15763,
+      "digest": "sha256:8be409ffed6893d1fee7e0bb32d449e916c52211356566740f05b4ad3f8620b7",
+      "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.2-preview.19/BUILD_PROVENANCE.sigstore.json"
+    },
+    {
+      "name": "OpsDeck_0.11.2_linux_arm64_appimage.AppImage",
+      "size": 82029064,
+      "digest": "sha256:573092fb364c2e51f0e3bb3395de5b37a6cc537afb1c4301e92d7870c4bfcf1c",
+      "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.2-preview.19/OpsDeck_0.11.2_linux_arm64_appimage.AppImage"
+    },
+    {
+      "name": "OpsDeck_0.11.2_linux_arm64_deb.deb",
+      "size": 8778046,
+      "digest": "sha256:56c0d431ae99cb982d6dafbd91b318aa726190bff8481736bdf0ec0b824dfa64",
+      "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.2-preview.19/OpsDeck_0.11.2_linux_arm64_deb.deb"
+    },
+    {
+      "name": "OpsDeck_0.11.2_linux_arm64_portable.tar.gz",
+      "size": 8507694,
+      "digest": "sha256:468fd047814ab7a5d34c0e73f90ad03d8eff9cf3c3e1282cf7d01cfd442f86c2",
+      "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.2-preview.19/OpsDeck_0.11.2_linux_arm64_portable.tar.gz"
+    },
+    {
+      "name": "OpsDeck_0.11.2_linux_arm64_rpm.rpm",
+      "size": 8778926,
+      "digest": "sha256:dc24697a8d9adbb4a749592e00ec9d785a8a06513e244fdf1da5d43e93969a9b",
+      "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.2-preview.19/OpsDeck_0.11.2_linux_arm64_rpm.rpm"
+    },
+    {
+      "name": "OpsDeck_0.11.2_linux_arm64_standalone.bin",
+      "size": 25590472,
+      "digest": "sha256:b3193daafc00f63484976e5a9302838fd9594fe98acab4e0f5670f6c12aea6aa",
+      "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.2-preview.19/OpsDeck_0.11.2_linux_arm64_standalone.bin"
+    },
+    {
+      "name": "OpsDeck_0.11.2_linux_x64_appimage.AppImage",
+      "size": 83716600,
+      "digest": "sha256:2dcfbb546a688b7c85bcf71083d132e9cb0f37d1b8d2bf577a5802f6d11ed987",
+      "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.2-preview.19/OpsDeck_0.11.2_linux_x64_appimage.AppImage"
+    },
+    {
+      "name": "OpsDeck_0.11.2_linux_x64_deb.deb",
+      "size": 8622890,
+      "digest": "sha256:9281d0b5ec076f77fd69338a84ee0c45122f7b227c0fd9aa9c99ae38ff392623",
+      "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.2-preview.19/OpsDeck_0.11.2_linux_x64_deb.deb"
+    },
+    {
+      "name": "OpsDeck_0.11.2_linux_x64_portable.tar.gz",
+      "size": 8416666,
+      "digest": "sha256:1cc90225bb441b85f51fd692c9342e999e04aabcd2a3098302adbdb02805252c",
+      "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.2-preview.19/OpsDeck_0.11.2_linux_x64_portable.tar.gz"
+    },
+    {
+      "name": "OpsDeck_0.11.2_linux_x64_rpm.rpm",
+      "size": 8623430,
+      "digest": "sha256:228f23f36e8145c32839399ef908bc4f7f16bcfb9b40679bb4dc4dfddb41af19",
+      "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.2-preview.19/OpsDeck_0.11.2_linux_x64_rpm.rpm"
+    },
+    {
+      "name": "OpsDeck_0.11.2_linux_x64_standalone.bin",
+      "size": 26823304,
+      "digest": "sha256:5bca314d80ea10c7ea048abb0fb5a7b6329ebf2c62120255e9f048e6b0c4d198",
+      "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.2-preview.19/OpsDeck_0.11.2_linux_x64_standalone.bin"
+    },
+    {
+      "name": "OpsDeck_0.11.2_macos_arm64_app.zip",
+      "size": 6228619,
+      "digest": "sha256:533f3fd38e022b9a2dca3a66196d5976720e6370bc58eaea70ab019b7454e99a",
+      "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.2-preview.19/OpsDeck_0.11.2_macos_arm64_app.zip"
+    },
+    {
+      "name": "OpsDeck_0.11.2_macos_arm64_dmg.dmg",
+      "size": 6238981,
+      "digest": "sha256:54fc83fd0cae8ea9c8c5e9d4e812584443a41eea213c506e7bb3168386b2b5e9",
+      "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.2-preview.19/OpsDeck_0.11.2_macos_arm64_dmg.dmg"
+    },
+    {
+      "name": "OpsDeck_0.11.2_macos_x64_app.zip",
+      "size": 6656162,
+      "digest": "sha256:15675ea8b7d123cc491293b5f39d950e1426834ba1a01d67ed6620526a4fa0df",
+      "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.2-preview.19/OpsDeck_0.11.2_macos_x64_app.zip"
+    },
+    {
+      "name": "OpsDeck_0.11.2_macos_x64_dmg.dmg",
+      "size": 6662218,
+      "digest": "sha256:a227fd64886161ee8b35da7d1e19842d68c5ab38f1f45a6b3d792ee422c21085",
+      "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.2-preview.19/OpsDeck_0.11.2_macos_x64_dmg.dmg"
+    },
+    {
+      "name": "OpsDeck_0.11.2_windows_arm64_msi.msi",
+      "size": 6041600,
+      "digest": "sha256:9a607f1350b8a0ac2551c35685b3bbea91e379acfa6300453206d420ffc49fe4",
+      "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.2-preview.19/OpsDeck_0.11.2_windows_arm64_msi.msi"
+    },
+    {
+      "name": "OpsDeck_0.11.2_windows_arm64_msix.msix",
+      "size": 5892004,
+      "digest": "sha256:0ae35470fbb2eab12ec5aa28a2a6204471f9b6f2141ddd9633d9335548144287",
+      "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.2-preview.19/OpsDeck_0.11.2_windows_arm64_msix.msix"
+    },
+    {
+      "name": "OpsDeck_0.11.2_windows_arm64_portable.zip",
+      "size": 6017102,
+      "digest": "sha256:3b3be39a42d60015a283f0dfe4fc6eb458b5100444e41a8a44a8842052ac430b",
+      "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.2-preview.19/OpsDeck_0.11.2_windows_arm64_portable.zip"
+    },
+    {
+      "name": "OpsDeck_0.11.2_windows_arm64_setup.exe",
+      "size": 3997706,
+      "digest": "sha256:484427dfb80975679ba35ae6799abfaf59ddcd22ba0404aebdd448b4bf160908",
+      "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.2-preview.19/OpsDeck_0.11.2_windows_arm64_setup.exe"
+    },
+    {
+      "name": "OpsDeck_0.11.2_windows_arm64_standalone.exe",
+      "size": 14960640,
+      "digest": "sha256:2b7e2f1c0ff36ff5502f569baba22325aec42823ec45869831c4e1488d651084",
+      "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.2-preview.19/OpsDeck_0.11.2_windows_arm64_standalone.exe"
+    },
+    {
+      "name": "OpsDeck_0.11.2_windows_x64_msi.msi",
+      "size": 6463488,
+      "digest": "sha256:7067d6cf83f5559526139451c06591f129709752d72d761ac118e3d85a0cbb23",
+      "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.2-preview.19/OpsDeck_0.11.2_windows_x64_msi.msi"
+    },
+    {
+      "name": "OpsDeck_0.11.2_windows_x64_msix.msix",
+      "size": 6333406,
+      "digest": "sha256:7cef75ee825aa8ef0d01b1a2701fe75e47c1f5c0dade7d5e1ecf3b3ad15604f3",
+      "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.2-preview.19/OpsDeck_0.11.2_windows_x64_msix.msix"
+    },
+    {
+      "name": "OpsDeck_0.11.2_windows_x64_portable.zip",
+      "size": 6428554,
+      "digest": "sha256:2966987465af090b3844150b284c676519c6e751c12f5ec227abbd34b59ce63c",
+      "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.2-preview.19/OpsDeck_0.11.2_windows_x64_portable.zip"
+    },
+    {
+      "name": "OpsDeck_0.11.2_windows_x64_setup.exe",
+      "size": 4562294,
+      "digest": "sha256:6bc96c14dd450c8791e3e1f6df664dd79d4ee38f86b4ba04253b9a25ddce6754",
+      "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.2-preview.19/OpsDeck_0.11.2_windows_x64_setup.exe"
+    },
+    {
+      "name": "OpsDeck_0.11.2_windows_x64_standalone.exe",
+      "size": 17603072,
+      "digest": "sha256:90d09e333d82383de3826084dbf60403bfdd87deaf154b3405dced413db7d79d",
+      "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.2-preview.19/OpsDeck_0.11.2_windows_x64_standalone.exe"
+    },
+    {
+      "name": "RELEASE_MANIFEST.json",
+      "size": 26589,
+      "digest": "sha256:626f3c672b3541a0aed857c97b7a835df28f6ca83ba1e958d9cd4e8230756dfc",
+      "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.2-preview.19/RELEASE_MANIFEST.json"
+    },
+    {
+      "name": "RELEASE_NOTES.md",
+      "size": 14597,
+      "digest": "sha256:baf73395241081afeae8672ead4cd83f65a3537e004c4da4e3b7741eeb1e1f4b",
+      "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.2-preview.19/RELEASE_NOTES.md"
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "size": 2673,
+      "digest": "sha256:e88e3097033971b8dbc20ec1648b0c53770c5a31ed288b4c3d4169f020e602ee",
+      "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.11.2-preview.19/SHA256SUMS.txt"
+    }
+  ]
+}

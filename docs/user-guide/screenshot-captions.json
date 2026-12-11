@@ -1,7 +1,7 @@
 {
   "schema": "opsdeck.user-guide.captions.v1",
   "source": "Actual public-demo UI screenshots, fictional records only",
-  "status": "complete_30_pending_final_download_page",
+  "status": "complete_and_visually_reviewed",
   "screenshots": [
     {
       "id": "UG02",
@@ -20,12 +20,15 @@
       "id": "UG03",
       "file": "03-download-page.jpg",
       "markdown_path": "user-guide/screenshots/03-download-page.jpg",
-      "caption": "官网下载页：按操作系统和处理器架构选择安装包，并核对签名、公证与预发布说明。截图为当时已发布版本，实际下载以页面实时版本为准。",
-      "review_status": "visually_checked",
-      "sha256": "0b6b6f1033263c4fa9448cd1716bbd610beabee5669c09c715ec0d05f5569beb",
-      "bytes": 78453,
+      "caption": "官网下载页显示v0.11.2-preview.19预发布，Windows x64安装包通过Cloudflare边缘下载。按系统和架构选择文件，签名与公证状态以页面说明为准。",
+      "review_status": "final_recapture_visually_checked",
+      "sha256": "b47c4a03cc04a962e68b21745a13f72c2cfc348c12b32c11b47d092b79e9d5bd",
+      "bytes": 79901,
       "width": 1348,
-      "height": 926
+      "height": 926,
+      "capture_source_commit": "5ba5ec4bd6015133ab96292bc607e9d98dacfc45",
+      "capture_url": "https://opsdeck.flyfish.group/download",
+      "release_tag": "v0.11.2-preview.19"
     },
     {
       "id": "UG04",
@@ -348,7 +351,8 @@
       "height": 936
     }
   ],
-  "pending_final_recapture_ids": [
-    "UG03"
-  ]
+  "pending_final_recapture_ids": [],
+  "final_application_source_commit": "5ba5ec4bd6015133ab96292bc607e9d98dacfc45",
+  "release_tag": "v0.11.2-preview.19",
+  "capture_provenance_note": "The seven application recaptures (UG02, UG06, UG18, UG19, UG20, UG21, UG31) were taken from deployed d484a94. Their capture_source_commit values are retained; the final application source is 5ba5ec4 and these UI screens were unchanged."
 }

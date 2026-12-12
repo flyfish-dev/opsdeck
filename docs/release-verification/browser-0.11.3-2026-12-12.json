@@ -1,0 +1,150 @@
+{
+  "schema": "opsdeck.browser-acceptance.v1",
+  "applicationVersion": "0.11.3",
+  "sourceCommit": "2db9e5f910581e9790f75897575d02e7c11f4609",
+  "checkedOn": "2026-12-12",
+  "timezone": "Asia/Tokyo",
+  "url": "https://opsdeck.flyfish.group/demo/",
+  "environment": "Cloud Chrome; fictional isolated demo only",
+  "interactionMethod": "visible UI controls through CUA",
+  "result": "passed",
+  "checks": {
+    "purchaseFilterNewInvoiceDefault": "purchase; observed before saving, then canceled",
+    "postedSettlementReversal": "created, reviewed, posted 记-202612-0004; prior invoice association restored to empty",
+    "reversalOfSettlementReversal": "blocked with SETTLEMENT_REVERSAL_CHAIN guidance; no extra draft persisted",
+    "relinkAfterReversal": {
+      "voucher": "记-202612-0005",
+      "status": "posted",
+      "incomeMinor": 396040,
+      "bankMinorBeforeBulk": 6106000,
+      "accountsReceivableMinor": 3778800,
+      "invoiceAssociationRestored": true
+    },
+    "bulkReconcile": {
+      "count": 2,
+      "amountsMinor": [
+        100,
+        200
+      ],
+      "result": "both reconciled; selection cleared"
+    },
+    "bulkReviewAndPost": {
+      "count": 2,
+      "reviewSelectionCleared": true,
+      "reselectedReviewedBeforePosting": true,
+      "result": "both posted",
+      "bankMinor": 6106300,
+      "incomeMinor": 396040
+    },
+    "restoreBackup": {
+      "before": {
+        "transactions": 8,
+        "vouchers": 17
+      },
+      "after": {
+        "transactions": 6,
+        "vouchers": 13
+      },
+      "checkpointRestored": {
+        "transactions": 8,
+        "vouchers": 17
+      },
+      "finalRestoredBaseline": {
+        "transactions": 6,
+        "vouchers": 13
+      }
+    },
+    "persistedBackupChecks": {
+      "sha256EnvelopeValid": true,
+      "originalPostedVouchersUnchanged": 12,
+      "newPostedVouchers": 4,
+      "newReversals": 1,
+      "newSettlementAdjustments": 1,
+      "reversalAndRelinkNoBankLines": true,
+      "originalInvoiceAssociationRestored": true
+    }
+  },
+  "screenshots": [
+    {
+      "file": "36-settlement-reversal-guard.jpg",
+      "sha256": "12d4cdafdf9b4b1b6ff707418a0be529a0b457c049a816e1efff635ea77ae283",
+      "size": 127379,
+      "width": 1363,
+      "height": 936,
+      "repositoryPath": "docs/user-guide/screenshots/36-settlement-reversal-guard.jpg"
+    },
+    {
+      "file": "37-relink-after-reversal.jpg",
+      "sha256": "4cd8132d542d798e7130cface39c1a6dd6156f0d71768c5a67827ef1e34a821d",
+      "size": 112409,
+      "width": 1363,
+      "height": 936,
+      "repositoryPath": "docs/user-guide/screenshots/37-relink-after-reversal.jpg"
+    },
+    {
+      "file": "38-transaction-bulk-reconcile.jpg",
+      "sha256": "c3df811d54db732f25897c9f31edb8f8e2e9d4085450f604af86dcf2df4c0263",
+      "size": 92916,
+      "width": 1363,
+      "height": 936,
+      "repositoryPath": "docs/user-guide/screenshots/38-transaction-bulk-reconcile.jpg"
+    },
+    {
+      "file": "39-voucher-bulk-post.jpg",
+      "sha256": "b76cad68d2b4bfaa63a01edaeea48a997398c40ef1a222f112c698d6efd302c2",
+      "size": 105866,
+      "width": 1363,
+      "height": 936,
+      "repositoryPath": "docs/user-guide/screenshots/39-voucher-bulk-post.jpg"
+    },
+    {
+      "file": "40-restore-checkpoint.jpg",
+      "sha256": "2ca08e53308c83367ed238e8704a89760cb2a91ab4147f36b89d350ab4f7fde2",
+      "size": 70821,
+      "width": 1363,
+      "height": 936,
+      "repositoryPath": "docs/user-guide/screenshots/40-restore-checkpoint.jpg"
+    },
+    {
+      "file": "purchase-default-0.11.3.jpg",
+      "sha256": "776b68d7aea89adf0e8b7aef36710a06f2022f58883fa4afc069b69515d78a72",
+      "size": 100904,
+      "width": 1363,
+      "height": 936,
+      "repositoryPath": "docs/release-verification/browser-0.11.3/purchase-default-0.11.3.jpg"
+    },
+    {
+      "file": "relink-result-bank.jpg",
+      "sha256": "3efb353bc5ed1399da60215a92d4f046f00d64d16c65ffdcf798a767eb83928a",
+      "size": 93632,
+      "width": 1363,
+      "height": 936,
+      "repositoryPath": "docs/release-verification/browser-0.11.3/relink-result-bank.jpg"
+    },
+    {
+      "file": "relink-result-income.jpg",
+      "sha256": "3e7fc3a72a9e056773216abe690a557dcc6d8eea6d1b1804a695d5d97f8d050a",
+      "size": 97077,
+      "width": 1363,
+      "height": 936,
+      "repositoryPath": "docs/release-verification/browser-0.11.3/relink-result-income.jpg"
+    }
+  ],
+  "backups": [
+    {
+      "file": "baseline-demo.ibiz9",
+      "size": 52466,
+      "sha256": "be9f533cbc5736a81b745900985e3e668f86e74a21c1d3314e81b8de452fea2a"
+    },
+    {
+      "file": "verified-flows-demo.ibiz9",
+      "size": 61251,
+      "sha256": "8911e81ddc78163679c8f6ea77808f3c89eace425375d02bc74f2d48b8fa0d67"
+    }
+  ],
+  "notPerformed": [
+    "Real tax provider submission, official receipts or payment",
+    "Native desktop interaction in this browser session",
+    "Fabricating an invalid old book through hidden browser state"
+  ]
+}

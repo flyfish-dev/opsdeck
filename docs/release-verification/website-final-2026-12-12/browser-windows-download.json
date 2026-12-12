@@ -1,0 +1,19 @@
+{
+  "schema": "opsdeck.browser-public-download.v1",
+  "checkedOn": "2026-12-12",
+  "timezone": "Asia/Tokyo",
+  "releaseTag": "v0.11.3-preview.20",
+  "releaseId": 479548815,
+  "sourceCommit": "2db9e5f910581e9790f75897575d02e7c11f4609",
+  "pageUrl": "https://opsdeck.flyfish.group/download?platform=windows&arch=x64",
+  "downloadUrl": "https://opsdeck.flyfish.group/downloads/v0.11.3-preview.20/OpsDeck_0.11.3_windows_x64_setup.exe",
+  "method": "Clicked the visible Windows x64 button in Cloud Chrome and waited for the complete browser download event",
+  "file": "OpsDeck_0.11.3_windows_x64_setup.exe",
+  "bytes": 4563927,
+  "sha256": "799d0924586d81b57576fc821a88bbf522faa7b4bd7e5f88e58bc0a394eeb7b0",
+  "matchesVisiblePageSha256": true,
+  "matchesGitHubReleaseAssetDigest": true,
+  "fileHeader": "MZ",
+  "result": "passed",
+  "scope": "One complete public installer independently downloaded. Other release assets are covered by the separately recorded full workflow verification; installer execution is not part of this browser download."
+}

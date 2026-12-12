@@ -1,0 +1,330 @@
+{
+  "schemaVersion": 1,
+  "repository": "flyfish-dev/opsdeck",
+  "reviewedAt": "2026-12-12T14:52:12.297647+00:00",
+  "origin": "https://opsdeck.flyfish.group",
+  "releaseTag": "v0.11.3-preview.20",
+  "releaseId": 479548815,
+  "sourceCommit": "2db9e5f910581e9790f75897575d02e7c11f4609",
+  "workflow": {
+    "path": ".github/workflows/website-release-sync.yml",
+    "runId": 48987414122,
+    "runNumber": 45,
+    "runAttempt": 1,
+    "url": "https://github.com/flyfish-dev/opsdeck/actions/runs/48987414122",
+    "conclusion": "success",
+    "headSha": "2db9e5f910581e9790f75897575d02e7c11f4609",
+    "createdAt": "2026-12-12T14:46:53Z",
+    "completedReadbackUpdatedAt": "2026-12-12T14:50:46Z",
+    "jobs": [
+      {
+        "id": 150673983744,
+        "name": "validate",
+        "html_url": "https://github.com/flyfish-dev/opsdeck/actions/runs/48987414122/job/150673983744",
+        "started_at": "2026-12-12T14:46:57Z",
+        "completed_at": "2026-12-12T14:47:37Z",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-12-12T14:46:58Z",
+            "completed_at": "2026-12-12T14:47:00Z"
+          },
+          {
+            "name": "Run actions/checkout@v7",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-12-12T14:47:00Z",
+            "completed_at": "2026-12-12T14:47:05Z"
+          },
+          {
+            "name": "Run actions/setup-node@v6",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-12-12T14:47:05Z",
+            "completed_at": "2026-12-12T14:47:09Z"
+          },
+          {
+            "name": "Run actions/setup-python@v7",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-12-12T14:47:09Z",
+            "completed_at": "2026-12-12T14:47:09Z"
+          },
+          {
+            "name": "Install the locked local Worker runtime and bootstrap test dependency",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-12-12T14:47:09Z",
+            "completed_at": "2026-12-12T14:47:24Z"
+          },
+          {
+            "name": "Build the actual static assets for runtime verification",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-12-12T14:47:24Z",
+            "completed_at": "2026-12-12T14:47:26Z"
+          },
+          {
+            "name": "Verify edge HTTP behavior and conditional mirror publishing",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7,
+            "started_at": "2026-12-12T14:47:26Z",
+            "completed_at": "2026-12-12T14:47:29Z"
+          },
+          {
+            "name": "Exercise actual workerd and R2 bindings without network storage",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8,
+            "started_at": "2026-12-12T14:47:29Z",
+            "completed_at": "2026-12-12T14:47:33Z"
+          },
+          {
+            "name": "Post Run actions/setup-python@v7",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 14,
+            "started_at": "2026-12-12T14:47:33Z",
+            "completed_at": "2026-12-12T14:47:34Z"
+          },
+          {
+            "name": "Post Run actions/setup-node@v6",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 15,
+            "started_at": "2026-12-12T14:47:34Z",
+            "completed_at": "2026-12-12T14:47:34Z"
+          },
+          {
+            "name": "Post Run actions/checkout@v7",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 16,
+            "started_at": "2026-12-12T14:47:34Z",
+            "completed_at": "2026-12-12T14:47:34Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 17,
+            "started_at": "2026-12-12T14:47:34Z",
+            "completed_at": "2026-12-12T14:47:34Z"
+          }
+        ]
+      },
+      {
+        "id": 150674206414,
+        "name": "mirror",
+        "html_url": "https://github.com/flyfish-dev/opsdeck/actions/runs/48987414122/job/150674206414",
+        "started_at": "2026-12-12T14:47:41Z",
+        "completed_at": "2026-12-12T14:50:45Z",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1,
+            "started_at": "2026-12-12T14:47:42Z",
+            "completed_at": "2026-12-12T14:47:43Z"
+          },
+          {
+            "name": "Run actions/checkout@v7",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2,
+            "started_at": "2026-12-12T14:47:43Z",
+            "completed_at": "2026-12-12T14:47:45Z"
+          },
+          {
+            "name": "Run actions/setup-python@v7",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3,
+            "started_at": "2026-12-12T14:47:45Z",
+            "completed_at": "2026-12-12T14:47:45Z"
+          },
+          {
+            "name": "Run actions/setup-node@v6",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4,
+            "started_at": "2026-12-12T14:47:45Z",
+            "completed_at": "2026-12-12T14:47:46Z"
+          },
+          {
+            "name": "Install the pinned S3 writer SDK",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5,
+            "started_at": "2026-12-12T14:47:46Z",
+            "completed_at": "2026-12-12T14:47:51Z"
+          },
+          {
+            "name": "Verify, mirror, read back, then advance latest",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6,
+            "started_at": "2026-12-12T14:47:51Z",
+            "completed_at": "2026-12-12T14:50:16Z"
+          },
+          {
+            "name": "Verify all 28 public files for every mirrored tag and require a real edge HIT",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7,
+            "started_at": "2026-12-12T14:50:16Z",
+            "completed_at": "2026-12-12T14:50:41Z"
+          },
+          {
+            "name": "Retain verified mirror and public-cache receipts",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8,
+            "started_at": "2026-12-12T14:50:41Z",
+            "completed_at": "2026-12-12T14:50:42Z"
+          },
+          {
+            "name": "Post Run actions/setup-node@v6",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 14,
+            "started_at": "2026-12-12T14:50:42Z",
+            "completed_at": "2026-12-12T14:50:42Z"
+          },
+          {
+            "name": "Post Run actions/setup-python@v7",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 15,
+            "started_at": "2026-12-12T14:50:42Z",
+            "completed_at": "2026-12-12T14:50:42Z"
+          },
+          {
+            "name": "Post Run actions/checkout@v7",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 16,
+            "started_at": "2026-12-12T14:50:42Z",
+            "completed_at": "2026-12-12T14:50:43Z"
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 17,
+            "started_at": "2026-12-12T14:50:43Z",
+            "completed_at": "2026-12-12T14:50:43Z"
+          }
+        ]
+      }
+    ]
+  },
+  "workflowEvidenceTimes": {
+    "mirrorReceiptEmittedAt": "2026-12-12T14:50:16.7080481Z",
+    "allPublicDownloadsReceiptEmittedAt": "2026-12-12T14:50:41.2554853Z"
+  },
+  "verifiedMirrors": [
+    {
+      "tag": "v0.11.3-preview.20",
+      "sourceCommit": "2db9e5f910581e9790f75897575d02e7c11f4609",
+      "channel": "preview",
+      "assetCount": 28,
+      "catalogSha256": "13ff827c47ffb11fbff508e4f9ef9fb2daf9942c5839dfaa954b38231d8b509a",
+      "latestAdvanced": true,
+      "releaseUrl": "https://github.com/flyfish-dev/opsdeck/releases/tag/v0.11.3-preview.20"
+    }
+  ],
+  "verifiedDownloads": [
+    {
+      "origin": "https://opsdeck.flyfish.group",
+      "tag": "v0.11.3-preview.20",
+      "sourceCommit": "2db9e5f910581e9790f75897575d02e7c11f4609",
+      "verifiedAssets": 28,
+      "cacheEvidence": {
+        "asset": "OpsDeck_0.11.3_linux_x64_appimage.AppImage",
+        "size": 83716600,
+        "sha256": "932092e3c84280c1cacf3b17cabfb1e852e1b71782e46426aadc0bbf2440b656",
+        "cacheStatus": "HIT",
+        "cloudflareRay": "a68d8a8e8a63b9f2-SEA",
+        "etag": "\"sha256-932092e3c84280c1cacf3b17cabfb1e852e1b71782e46426aadc0bbf2440b656\""
+      }
+    }
+  ],
+  "publicFilesVerifiedByWorkflow": 28,
+  "publicFileBytesVerifiedByWorkflow": 374026333,
+  "completeAssetIdentityAndDigests": "../v0.11.3-preview.20.json",
+  "successfulWorkflowChecks": {
+    "releaseSourceAndBuildProvenance": true,
+    "all28GithubAssetSizesAndHashes": true,
+    "all28R2ObjectFullReadbackSizesAndHashes": true,
+    "conditionalLatestPointerAdvance": true,
+    "all28PublicFullDownloadSizesAndHashes": true,
+    "all28PublicContentLengthEtagAndAttachmentFilename": true,
+    "largestAssetHead200Conditional304Range206AndUnsatisfiable416": true,
+    "largestAssetRangePrefixMatchesVerifiedFullDownload": true,
+    "realCloudflareCacheHit": true,
+    "scope": "Checks are enforced by the source-bound scripts and successful workflow steps. The retained receipts explicitly identify the tag, source, 28-file result and real cache HIT. This audit did not independently stream all public package bodies."
+  },
+  "implementationSources": {
+    "mirror": "https://github.com/flyfish-dev/opsdeck/blob/2db9e5f910581e9790f75897575d02e7c11f4609/website/scripts/sync-release.py",
+    "publicDownloads": "https://github.com/flyfish-dev/opsdeck/blob/2db9e5f910581e9790f75897575d02e7c11f4609/website/scripts/check-downloads.mjs",
+    "workflow": "https://github.com/flyfish-dev/opsdeck/blob/2db9e5f910581e9790f75897575d02e7c11f4609/.github/workflows/website-release-sync.yml"
+  },
+  "retainedArtifact": {
+    "id": 16621479368,
+    "name": "opsdeck-release-mirror-48987414122-1",
+    "size_in_bytes": 921,
+    "digest": "sha256:a9c5b43bf98fec78f3b953e4ea087a63a607363dd5cab1cb84ede4cc386590c5",
+    "workflow_run": {
+      "id": 48987414122,
+      "repository_id": 1489540986,
+      "head_repository_id": 1489540986,
+      "head_branch": "main",
+      "head_sha": "2db9e5f910581e9790f75897575d02e7c11f4609"
+    }
+  },
+  "independentReceiptVerification": {
+    "downloadedReceiptZip": true,
+    "zipSizeMatched": true,
+    "zipSha256Matched": true,
+    "digestAlsoPresentInWorkflowUploadLog": true,
+    "publicPackageBytesIndependentlyDownloadedByThisAudit": 0,
+    "sourceFiles": [
+      {
+        "name": "opsdeck-download-acceptance.json",
+        "size": 604,
+        "sha256": "debf26db6c03ad737472a66035ab7391ca789a6705555b188441348d3d92c1e4"
+      },
+      {
+        "name": "opsdeck-mirror-result.json",
+        "size": 350,
+        "sha256": "3e1d239f3ab3b82979171e225d1a72b05c0c124578bd7db28351c266394dd106"
+      }
+    ],
+    "distinction": "This audit independently downloaded and hashed the 921-byte receipt ZIP. The 374026333-byte full package verification was executed by the identified GitHub workflow. A separate browser-selected Windows download is recorded by the parent in browser acceptance evidence."
+  },
+  "supersededOrExcludedRuns": [
+    {
+      "runId": 48984845908,
+      "runNumber": 43,
+      "scope": "Succeeded for v0.11.2-preview.19 only; excluded from current-release acceptance."
+    },
+    {
+      "runId": 48986702240,
+      "runNumber": 44,
+      "scope": "Validation succeeded, mirror job skipped after the skipped website deployment; excluded from current-release acceptance."
+    }
+  ]
+}

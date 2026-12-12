@@ -1,0 +1,280 @@
+{
+  "schemaVersion": 1,
+  "repository": "flyfish-dev/opsdeck",
+  "version": "0.11.3",
+  "tag": "v0.11.3-preview.20",
+  "sourceCommit": "2db9e5f910581e9790f75897575d02e7c11f4609",
+  "runId": 48984536203,
+  "runNumber": 20,
+  "runAttempt": 1,
+  "runUrl": "https://github.com/flyfish-dev/opsdeck/actions/runs/48984536203/attempts/1",
+  "runConclusion": "failure",
+  "publicationStatus": "stopped_after_draft_creation_before_asset_upload",
+  "failedAt": "2026-12-12T14:39:36.9115853Z",
+  "publishJob": {
+    "id": 150671198971,
+    "url": "https://github.com/flyfish-dev/opsdeck/actions/runs/48984536203/job/150671198971",
+    "conclusion": "failure",
+    "failedStep": "Upload draft, download and verify, then publish immutable release",
+    "logMessage": "Release stopped: Created release could not be read back; no assets were uploaded.",
+    "steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 1,
+        "started_at": "2026-12-12T14:38:00Z",
+        "completed_at": "2026-12-12T14:38:01Z"
+      },
+      {
+        "name": "Run actions/checkout@v7",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 2,
+        "started_at": "2026-12-12T14:38:01Z",
+        "completed_at": "2026-12-12T14:38:03Z"
+      },
+      {
+        "name": "Run actions/setup-python@v7",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 3,
+        "started_at": "2026-12-12T14:38:03Z",
+        "completed_at": "2026-12-12T14:38:03Z"
+      },
+      {
+        "name": "Download this run's six platform artifacts",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 4,
+        "started_at": "2026-12-12T14:38:03Z",
+        "completed_at": "2026-12-12T14:38:10Z"
+      },
+      {
+        "name": "Validate the complete 24-package matrix",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 5,
+        "started_at": "2026-12-12T14:38:10Z",
+        "completed_at": "2026-12-12T14:38:11Z"
+      },
+      {
+        "name": "Reinspect canonical Windows downloads and exact archived executable payloads",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 6,
+        "started_at": "2026-12-12T14:38:11Z",
+        "completed_at": "2026-12-12T14:38:12Z"
+      },
+      {
+        "name": "Attest exact release bytes with GitHub build provenance",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 7,
+        "started_at": "2026-12-12T14:38:12Z",
+        "completed_at": "2026-12-12T14:38:15Z"
+      },
+      {
+        "name": "Preserve and verify the signed provenance",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 8,
+        "started_at": "2026-12-12T14:38:15Z",
+        "completed_at": "2026-12-12T14:39:31Z"
+      },
+      {
+        "name": "Upload draft, download and verify, then publish immutable release",
+        "status": "completed",
+        "conclusion": "failure",
+        "number": 9,
+        "started_at": "2026-12-12T14:39:31Z",
+        "completed_at": "2026-12-12T14:39:36Z"
+      },
+      {
+        "name": "Post Run actions/setup-python@v7",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 17,
+        "started_at": "2026-12-12T14:39:36Z",
+        "completed_at": "2026-12-12T14:39:36Z"
+      },
+      {
+        "name": "Post Run actions/checkout@v7",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 18,
+        "started_at": "2026-12-12T14:39:36Z",
+        "completed_at": "2026-12-12T14:39:37Z"
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 19,
+        "started_at": "2026-12-12T14:39:37Z",
+        "completed_at": "2026-12-12T14:39:37Z"
+      }
+    ]
+  },
+  "independentRemoteReadback": {
+    "checkedAt": "2026-12-12T14:40:27Z",
+    "releaseId": 479548815,
+    "tag": "v0.11.3-preview.20",
+    "targetCommitish": "2db9e5f910581e9790f75897575d02e7c11f4609",
+    "draft": true,
+    "prerelease": true,
+    "publishedAt": null,
+    "assetCount": 0,
+    "tagCommit": "2db9e5f910581e9790f75897575d02e7c11f4609"
+  },
+  "nativeJobs": [
+    {
+      "id": 150664856663,
+      "name": "macos / build (macos-15, arm64, aarch64-apple-darwin)",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-12T14:17:34Z",
+      "completedAt": "2026-12-12T14:24:12Z",
+      "url": "https://github.com/flyfish-dev/opsdeck/actions/runs/48984536203/job/150664856663"
+    },
+    {
+      "id": 150664856875,
+      "name": "windows / build (arm64)",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-12T14:17:34Z",
+      "completedAt": "2026-12-12T14:28:32Z",
+      "url": "https://github.com/flyfish-dev/opsdeck/actions/runs/48984536203/job/150664856875"
+    },
+    {
+      "id": 150664856899,
+      "name": "linux / build (ubuntu-24.04, x64, x86_64-unknown-linux-gnu)",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-12T14:17:33Z",
+      "completedAt": "2026-12-12T14:25:28Z",
+      "url": "https://github.com/flyfish-dev/opsdeck/actions/runs/48984536203/job/150664856899"
+    },
+    {
+      "id": 150664856940,
+      "name": "macos / build (macos-15-intel, x64, x86_64-apple-darwin)",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-12T14:17:35Z",
+      "completedAt": "2026-12-12T14:37:56Z",
+      "url": "https://github.com/flyfish-dev/opsdeck/actions/runs/48984536203/job/150664856940"
+    },
+    {
+      "id": 150664856957,
+      "name": "windows / build (x64)",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-12T14:17:37Z",
+      "completedAt": "2026-12-12T14:26:54Z",
+      "url": "https://github.com/flyfish-dev/opsdeck/actions/runs/48984536203/job/150664856957"
+    },
+    {
+      "id": 150664856985,
+      "name": "linux / build (ubuntu-24.04-arm, arm64, aarch64-unknown-linux-gnu)",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-12T14:17:36Z",
+      "completedAt": "2026-12-12T14:25:54Z",
+      "url": "https://github.com/flyfish-dev/opsdeck/actions/runs/48984536203/job/150664856985"
+    },
+    {
+      "id": 150668281983,
+      "name": "windows / x64 packages on Windows 11 ARM64 emulation",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-12T14:28:36Z",
+      "completedAt": "2026-12-12T14:30:15Z",
+      "url": "https://github.com/flyfish-dev/opsdeck/actions/runs/48984536203/job/150668281983"
+    }
+  ],
+  "nativeTests": [
+    {
+      "jobId": 150664856663,
+      "jobUrl": "https://github.com/flyfish-dev/opsdeck/actions/runs/48984536203/job/150664856663",
+      "nativeRustTests": 10,
+      "nodeTests": 293,
+      "pythonReleaseTests": 84,
+      "logExcerpts": [
+        "2026-12-12T14:17:54.9038270Z ℹ tests 293",
+        "2026-12-12T14:17:56.6152930Z Ran 84 tests in 1.304s",
+        "2026-12-12T14:23:56.9790310Z test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s"
+      ],
+      "logSha256Scope": "Excerpts retrieved through the completed-job logs API; no whole-log digest claim."
+    },
+    {
+      "jobId": 150664856875,
+      "jobUrl": "https://github.com/flyfish-dev/opsdeck/actions/runs/48984536203/job/150664856875",
+      "nativeRustTests": 10,
+      "nodeTests": 293,
+      "pythonReleaseTests": 84,
+      "logExcerpts": [
+        "2026-12-12T14:18:53.7530233Z ℹ tests 293",
+        "2026-12-12T14:19:21.7552147Z Ran 84 tests in 21.331s",
+        "2026-12-12T14:27:40.7085638Z test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s"
+      ],
+      "logSha256Scope": "Excerpts retrieved through the completed-job logs API; no whole-log digest claim."
+    },
+    {
+      "jobId": 150664856899,
+      "jobUrl": "https://github.com/flyfish-dev/opsdeck/actions/runs/48984536203/job/150664856899",
+      "nativeRustTests": 10,
+      "nodeTests": 293,
+      "pythonReleaseTests": 84,
+      "logExcerpts": [
+        "2026-12-12T14:18:27.1800924Z ℹ tests 293",
+        "2026-12-12T14:18:28.3939674Z Ran 84 tests in 0.867s",
+        "2026-12-12T14:25:04.4691052Z test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+      ],
+      "logSha256Scope": "Excerpts retrieved through the completed-job logs API; no whole-log digest claim."
+    },
+    {
+      "jobId": 150664856940,
+      "jobUrl": "https://github.com/flyfish-dev/opsdeck/actions/runs/48984536203/job/150664856940",
+      "nativeRustTests": 10,
+      "nodeTests": 293,
+      "pythonReleaseTests": 84,
+      "logExcerpts": [
+        "2026-12-12T14:18:47.7935420Z ℹ tests 293",
+        "2026-12-12T14:18:55.6830000Z Ran 84 tests in 6.427s",
+        "2026-12-12T14:37:36.9818050Z test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s"
+      ],
+      "logSha256Scope": "Excerpts retrieved through the completed-job logs API; no whole-log digest claim."
+    },
+    {
+      "jobId": 150664856957,
+      "jobUrl": "https://github.com/flyfish-dev/opsdeck/actions/runs/48984536203/job/150664856957",
+      "nativeRustTests": 10,
+      "nodeTests": 293,
+      "pythonReleaseTests": 84,
+      "logExcerpts": [
+        "2026-12-12T14:18:31.0221310Z ℹ tests 293",
+        "2026-12-12T14:18:39.2916683Z Ran 84 tests in 6.227s",
+        "2026-12-12T14:26:11.2279947Z test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s"
+      ],
+      "logSha256Scope": "Excerpts retrieved through the completed-job logs API; no whole-log digest claim."
+    },
+    {
+      "jobId": 150664856985,
+      "jobUrl": "https://github.com/flyfish-dev/opsdeck/actions/runs/48984536203/job/150664856985",
+      "nativeRustTests": 10,
+      "nodeTests": 293,
+      "pythonReleaseTests": 84,
+      "logExcerpts": [
+        "2026-12-12T14:18:51.1894527Z ℹ tests 293",
+        "2026-12-12T14:18:53.1493144Z Ran 84 tests in 1.065s",
+        "2026-12-12T14:25:29.1155009Z test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+      ],
+      "logSha256Scope": "Excerpts retrieved through the completed-job logs API; no whole-log digest claim."
+    }
+  ],
+  "analysis": {
+    "observed": "A correctly targeted empty draft is visible after the workflow stopped. The script performed one post-create lookup and stopped before uploading any asset.",
+    "inference": "Transient draft discoverability is a possible explanation, not established as the root cause because the raw failed lookup responses were not retained.",
+    "mutationScope": "This audit only read remote state. It did not rerun, cancel, delete, upload or publish."
+  }
+}

@@ -1,8 +1,8 @@
 {
   "schema": "opsdeck.user-guide.screenshot-plan.v1",
-  "updated": "2026-12-11",
+  "updated": "2026-12-12",
   "manual": "docs/USER_GUIDE.md",
-  "status": "complete_and_visually_reviewed",
+  "status": "all_required_screenshots_verified",
   "image_directory": "docs/user-guide/screenshots",
   "markdown_image_prefix": "user-guide/screenshots/",
   "capture": {
@@ -23,10 +23,11 @@
   "api_rule": "公共演示不可连接网关。API只能截图实际不可用、演示限制与接入条件，不伪造申报成功、实缴、生产联调、完税PDF。",
   "notes": [
     "优先使用同一示例账套、期间和一致的4,000元销售链。示例金额3,960.40+39.60=4,000，仅用于讲解，不代表推荐税率。",
-    "编辑器中以 <!-- SCREENSHOT: UGxx --> 标记插入点。采集后用对应相对路径图片与准确图注替换标记。",
-    "UG15/UG16/UG17需最终新功能可运行后拍摄；不以静态设计稿代替。",
-    "全文发布前核对实际版本号、下载可用性、新按钮、真实截图及验证结果。",
-    "共30张独立截图，通过复用UG18、UG11、UG25、UG02、UG33覆盖所有20章；不单独截图不存在的API成功/完税状态或破坏数据制造恢复页。"
+    "只使用实际运行界面原始截图；图注明确表单、待执行与已完成状态，不把按钮可见当作操作完成。",
+    "全文发布前核对实际版本号、下载可用性、新按钮、真实截图及验证结果。UG03已在新版本公开及边缘目录切换后重拍，并实际下载完整Windows x64安装包核对大小与SHA-256。",
+    "共35张独立截图，通过复用UG18、UG11、UG25、UG02、UG33覆盖所有20章；不单独截图不存在的API成功或完税状态，不破坏数据制造恢复页。",
+    "2026-12-12新增UG36–UG40五张生产演示实拍，均逐张查看并以原始JPEG字节保存。冲销后重补关联、批量核对、批量审核与过账、恢复检查点均另经真实操作验证；截图为提交前的，实际后续结果保存在每图post_capture_verification中。",
+    "原30图保留既有来源，不追记未经证实的捕获提交；UG03旧发布编号只说明旧截图，不代表0.11.3的最终发布已完成。"
   ],
   "screenshots": [
     {
@@ -66,12 +67,16 @@
       "chapters": [
         2
       ],
-      "actual_caption": "官网下载页显示v0.11.2-preview.19预发布，Windows x64安装包通过Cloudflare边缘下载。按系统和架构选择文件，签名与公证状态以页面说明为准。",
-      "sha256": "b47c4a03cc04a962e68b21745a13f72c2cfc348c12b32c11b47d092b79e9d5bd",
+      "actual_caption": "官网下载页显示v0.11.3-preview.20预发布，Windows x64安装包通过Cloudflare边缘下载。按系统和架构选择文件，签名与公证状态以页面说明为准。",
+      "sha256": "657036e7a36d080a4c051e10de79625a723a9b67b1ecf4bac491c50a5126f697",
       "width": 1348,
       "height": 926,
-      "capture_source_commit": "5ba5ec4bd6015133ab96292bc607e9d98dacfc45",
-      "release_tag": "v0.11.2-preview.19"
+      "capture_source_commit": "2db9e5f910581e9790f75897575d02e7c11f4609",
+      "release_tag": "v0.11.3-preview.20",
+      "bytes": 79905,
+      "capture_url": "https://opsdeck.flyfish.group/download?platform=windows&arch=x64",
+      "capture_date": "2026-12-12",
+      "capture_timezone": "Asia/Tokyo"
     },
     {
       "id": "UG04",
@@ -641,9 +646,154 @@
       "sha256": "0d00a9bb11264bb2976af3588fc96adaa0baad1cc4efe3c132592f69c37eabb1",
       "width": 1363,
       "height": 936
+    },
+    {
+      "id": "UG36",
+      "file": "36-settlement-reversal-guard.jpg",
+      "chapter": 10,
+      "caption": "关联更正冲销后，查看禁止再次冲销的提示",
+      "page": "accounting",
+      "steps": "在生产演示账套中，将已过账的补关联更正记-202612-0003创建冲销草稿，审核并过账为记-202612-0004。再次打开0004的创建冲销表单，填写同月日期和练习原因后点击生成冲销草稿，拍下系统实际拒绝提示。",
+      "assertion": "0004已过账，关联更正的第二层冲销被拒绝，未生成新凭证；应从原流水重新补关联。",
+      "path": "docs/user-guide/screenshots/36-settlement-reversal-guard.jpg",
+      "markdown_path": "user-guide/screenshots/36-settlement-reversal-guard.jpg",
+      "chapters": [
+        10
+      ],
+      "required": true,
+      "status": "captured_and_visually_checked",
+      "sha256": "12d4cdafdf9b4b1b6ff707418a0be529a0b457c049a816e1efff635ea77ae283",
+      "bytes": 127379,
+      "width": 1363,
+      "height": 936,
+      "capture_source_commit": "2db9e5f910581e9790f75897575d02e7c11f4609",
+      "capture_url": "https://opsdeck.flyfish.group/demo/",
+      "capture_application_version": "0.11.3",
+      "capture_date": "2026-12-12",
+      "capture_timezone": "Asia/Tokyo",
+      "capture_state": "second_reversal_rejected",
+      "capture_note": "实际点击生成冲销草稿后显示拒绝错误；不是预先填写的错误文案，也未创建第二层冲销。",
+      "post_capture_verification": "随后回到原4,000元流水完成重新补关联、审核并过账为0005，见UG37的后续验证。",
+      "actual_caption": "补关联更正的冲销凭证记-202612-0004：系统拒绝再次冲销，并提示回原收付款流水重新核对发票、生成补关联更正。"
+    },
+    {
+      "id": "UG37",
+      "file": "37-relink-after-reversal.jpg",
+      "chapter": 10,
+      "caption": "冲销更正后回到原流水，重新选择对应发票",
+      "page": "transactions",
+      "steps": "承接UG36，打开GUIDE-BANK-4000原流水。0004过账后其发票关联已恢复为空，从补关联入口选择GUIDE-INVOICE-4000，填写2026-12-12更正日期和重新核对说明，在点击生成更正凭证前截图。",
+      "assertion": "截图为重新补关联表单，不代表已生成或过账；使用同一原流水，没有再新增一笔收付款。",
+      "path": "docs/user-guide/screenshots/37-relink-after-reversal.jpg",
+      "markdown_path": "user-guide/screenshots/37-relink-after-reversal.jpg",
+      "chapters": [
+        10
+      ],
+      "required": true,
+      "status": "captured_and_visually_checked",
+      "sha256": "4cd8132d542d798e7130cface39c1a6dd6156f0d71768c5a67827ef1e34a821d",
+      "bytes": 112409,
+      "width": 1363,
+      "height": 936,
+      "capture_source_commit": "2db9e5f910581e9790f75897575d02e7c11f4609",
+      "capture_url": "https://opsdeck.flyfish.group/demo/",
+      "capture_application_version": "0.11.3",
+      "capture_date": "2026-12-12",
+      "capture_timezone": "Asia/Tokyo",
+      "capture_state": "relink_form_before_generation",
+      "capture_note": "画面停在生成更正凭证按钮前；关联凭证列表中的0002和0003是既有记录，不能视作本次重新补关联已经完成。",
+      "post_capture_verification": "截图后实际生成记-202612-0005并审核、过账。收入恢复3,960.40元，银行存款61,060.00元，应收账款37,788.00元。",
+      "actual_caption": "原4,000元流水重新补关联：已选择GUIDE-INVOICE-4000并填写核对说明，画面停在“生成更正凭证”前；新关联仍须生成、审核和过账后生效。"
+    },
+    {
+      "id": "UG38",
+      "file": "38-transaction-bulk-reconcile.jpg",
+      "chapter": 8,
+      "caption": "流水多选核对：先核对银行事实，再批量标记",
+      "page": "transactions",
+      "steps": "在生产演示账套2026年12月新增两笔虚构业主投入，分别为1元和2元。切换待核对筛选，勾选这两行，在点击标记已核对前截图。",
+      "assertion": "两笔均为待核对并已勾选；截图只证明选中范围与待执行按钮。业主投入不计营业收入。",
+      "path": "docs/user-guide/screenshots/38-transaction-bulk-reconcile.jpg",
+      "markdown_path": "user-guide/screenshots/38-transaction-bulk-reconcile.jpg",
+      "chapters": [
+        8
+      ],
+      "required": true,
+      "status": "captured_and_visually_checked",
+      "sha256": "c3df811d54db732f25897c9f31edb8f8e2e9d4085450f604af86dcf2df4c0263",
+      "bytes": 92916,
+      "width": 1363,
+      "height": 936,
+      "capture_source_commit": "2db9e5f910581e9790f75897575d02e7c11f4609",
+      "capture_url": "https://opsdeck.flyfish.group/demo/",
+      "capture_application_version": "0.11.3",
+      "capture_date": "2026-12-12",
+      "capture_timezone": "Asia/Tokyo",
+      "capture_state": "two_pending_transactions_selected",
+      "capture_note": "两笔记录分别为1元和2元业主投入，画面尚未执行批量核对。",
+      "post_capture_verification": "截图后点击标记已核对，实际批量核对成功；练习结束通过基线备份恢复演示账套。",
+      "actual_caption": "收支流水筛选“待核对”，已勾选1元和2元两笔虚构业主投入，上方显示“已选择2笔”和“标记已核对”；此图尚未执行批量核对。"
+    },
+    {
+      "id": "UG39",
+      "file": "39-voucher-bulk-post.jpg",
+      "chapter": 11,
+      "caption": "批量审核完成后重新选择，再过账已审核凭证",
+      "page": "accounting",
+      "steps": "为两笔虚构业主投入生成草稿，逐张核对后勾选两张并执行审核草稿。审核成功后选择自动清空，再搜索批量练习并重新勾选这两张已审核凭证，在点击过账已审核凭证前截图。",
+      "assertion": "两张凭证已经审核，但尚未过账；审核与过账分两次执行，两步之间重新选择。",
+      "path": "docs/user-guide/screenshots/39-voucher-bulk-post.jpg",
+      "markdown_path": "user-guide/screenshots/39-voucher-bulk-post.jpg",
+      "chapters": [
+        11
+      ],
+      "required": true,
+      "status": "captured_and_visually_checked",
+      "sha256": "b76cad68d2b4bfaa63a01edaeea48a997398c40ef1a222f112c698d6efd302c2",
+      "bytes": 105866,
+      "width": 1363,
+      "height": 936,
+      "capture_source_commit": "2db9e5f910581e9790f75897575d02e7c11f4609",
+      "capture_url": "https://opsdeck.flyfish.group/demo/",
+      "capture_application_version": "0.11.3",
+      "capture_date": "2026-12-12",
+      "capture_timezone": "Asia/Tokyo",
+      "capture_state": "two_reviewed_vouchers_selected_before_posting",
+      "capture_note": "已审核的两张练习凭证金额为1元和2元，尚未执行批量过账；本期收入合计3,960.40元。",
+      "post_capture_verification": "截图后批量过账成功，银行存款从61,060.00元变为61,063.00元，收入仍为3,960.40元。练习结束通过基线备份恢复演示账套。",
+      "actual_caption": "1元、2元两张业主投入凭证已完成批量审核，重新勾选后均显示“已审核”；下一步点击“过账已审核凭证”。图中尚未过账，本期收入仍为3,960.40元。"
+    },
+    {
+      "id": "UG40",
+      "file": "40-restore-checkpoint.jpg",
+      "chapter": 19,
+      "caption": "恢复到上次还原前：先保留当前备份，再确认检查点",
+      "page": "settings",
+      "steps": "先导出基线和练习后的两份完整备份。将有8笔流水、17张凭证的练习账套导入基线备份，恢复为6笔流水、13张凭证并产生还原前检查点。进入账套设置→备份与恢复→恢复到上次还原前，在确认恢复检查点前截图。",
+      "assertion": "截图是确认前状态，不代表检查点已恢复；后台当前可见6笔流水、13张凭证。",
+      "path": "docs/user-guide/screenshots/40-restore-checkpoint.jpg",
+      "markdown_path": "user-guide/screenshots/40-restore-checkpoint.jpg",
+      "chapters": [
+        19
+      ],
+      "required": true,
+      "status": "captured_and_visually_checked",
+      "sha256": "2ca08e53308c83367ed238e8704a89760cb2a91ab4147f36b89d350ab4f7fde2",
+      "bytes": 70821,
+      "width": 1363,
+      "height": 936,
+      "capture_source_commit": "2db9e5f910581e9790f75897575d02e7c11f4609",
+      "capture_url": "https://opsdeck.flyfish.group/demo/",
+      "capture_application_version": "0.11.3",
+      "capture_date": "2026-12-12",
+      "capture_timezone": "Asia/Tokyo",
+      "capture_state": "checkpoint_confirmation_before_restore",
+      "capture_note": "使用真实备份导入产生的检查点，未损坏数据库或伪造恢复画面。",
+      "post_capture_verification": "截图后确认恢复检查点，账套从6笔流水/13张凭证回到8笔/17张；最后再次导入基线恢复6笔/13张。基线与测试后完整备份均已真实导出。",
+      "actual_caption": "“恢复到上次还原前”确认抽屉：提示当前账套将被检查点替换，并建议先导出备份。此图停在确认前，背景账套显示6笔流水、13张凭证。"
     }
   ],
-  "unique_screenshot_count": 30,
+  "unique_screenshot_count": 35,
   "chapter_coverage": [
     {
       "chapter": 1,
@@ -702,7 +852,8 @@
       "title": "收支流水、分次收付款与银行核对",
       "screenshots": [
         "UG11",
-        "UG12"
+        "UG12",
+        "UG38"
       ]
     },
     {
@@ -719,7 +870,9 @@
       "screenshots": [
         "UG15",
         "UG16",
-        "UG17"
+        "UG17",
+        "UG36",
+        "UG37"
       ]
     },
     {
@@ -727,7 +880,8 @@
       "title": "生成凭证、审核与过账",
       "screenshots": [
         "UG18",
-        "UG19"
+        "UG19",
+        "UG39"
       ]
     },
     {
@@ -790,7 +944,8 @@
       "screenshots": [
         "UG32",
         "UG33",
-        "UG33"
+        "UG33",
+        "UG40"
       ]
     },
     {
@@ -802,7 +957,11 @@
     }
   ],
   "pending_final_recapture_ids": [],
-  "final_application_source_commit": "5ba5ec4bd6015133ab96292bc607e9d98dacfc45",
-  "release_tag": "v0.11.2-preview.19",
-  "capture_provenance_note": "The seven application recaptures (UG02, UG06, UG18, UG19, UG20, UG21, UG31) were taken from deployed d484a94. Their capture_source_commit values are retained; the final application source is 5ba5ec4 and these UI screens were unchanged."
+  "final_application_source_commit": "2db9e5f910581e9790f75897575d02e7c11f4609",
+  "release_tag": "v0.11.3-preview.20",
+  "capture_provenance_note": "The original 30 screenshots retain their original bytes and recorded capture provenance. Seven existing application recaptures (UG02, UG06, UG18, UG19, UG20, UG21, UG31) were captured from d484a94c19121340eea988b77ce0f27afdd4d51f. UG03 remains the previous download-page capture from 5ba5ec4bd6015133ab96292bc607e9d98dacfc45 / v0.11.2-preview.19 and awaits final-release recapture. UG36–UG40 were captured on 2026-12-12 Asia/Tokyo from the production /demo/ application v0.11.3 at 2db9e5f910581e9790f75897575d02e7c11f4609. The final application commit does not imply that retained screenshots were recaptured at that commit.",
+  "pending_additional_capture_ids": [],
+  "planned_unique_screenshot_count": 35,
+  "previous_release_tag": "v0.11.2-preview.19",
+  "release_status": "published_verified"
 }

@@ -4,9 +4,9 @@
 
 ## 1. 当前基线与本轮工作
 
-已经公开的基线是 OpsDeck 0.11.2。该版本的应用源码、六平台包、官网、下载校验和手册证据分别记录在 [发布交接](RELEASE_HANDOFF.md)，不能用其中的旧结果代替后来修改的验收。
+当前源码基线为 OpsDeck 0.11.3。应用源码、六平台包、官网、下载校验和手册的实际发布身份记录在 [发布交接](RELEASE_HANDOFF.md)；上一批结果保留在 [0.11.2 历史交接](RELEASE_HANDOFF_0.11.2.md)，不替代本轮验证。
 
-本轮继续核对客户邮件需求，检查本地纠错与账务、税务的一致性，并更新实际操作截图和说明。关联更正被冲销后再次冲销的处理已列入本轮重点：必须同时核对发票关联、原凭证、应收应付、银行余额和税务底稿，不能仅以凭证借贷平衡判断正确。是否完成修复及发布，以本轮代码、回归结果和发布交接为准。
+本轮已核对客户邮件需求，修复关联更正被冲销后再次冲销的问题，增加旧账异常保护与进项录入默认值，并补齐真实操作截图。293 项业务回归和生产演示中的完整纠错、批量处理、备份恢复流程通过；详细金额与未执行范围见 [本轮客户验收](CUSTOMER_FEEDBACK_ACCEPTANCE_2026-12-12.md)。
 
 下表中的“基线已实现”表示该能力已经在上述版本提供，并有相应测试或操作记录；不表示任意规模、任意设备、任意税种均已经验收。
 
@@ -17,7 +17,7 @@
 | 本地账套与演示隔离 | Tauri 桌面端使用本机持久化，浏览器使用本地存储；正式与演示账套分别保存，公开演示限制为虚构账套 | [存储实现](../src/platform/storage.ts)、[桌面存储回归](../tests/desktop-storage.test.ts)、[公共演示隔离回归](../tests/public-demo.test.ts) |
 | 合同、发票和收付款 | 合同履约与回款、进销项资料确认、分次收付款、补票及退款关联；资金发生与收入费用确认分别记账 | [业务贯通验收](BUSINESS_FLOW_ACCEPTANCE.md)、[操作手册第 5～9 章](USER_GUIDE.md) |
 | 发票查重与本地纠错 | 跨进销项方向查重；误录发票可填写原因移入回收站、恢复为草稿；既有重复账套可以加载后核查 | [客户反馈验收](CUSTOMER_FEEDBACK_ACCEPTANCE_2026-12-11.md)、[客户纠错回归](../tests/invoice-customer-corrections.test.ts) |
-| 凭证、审核与过账 | 生成草稿、审核、撤回未过账审核、过账、冲销；已经过账的历史不直接改写 | [会计工作台](../src/workspace/Accounting.tsx)、[业务引擎](../src/core/engine.ts)；关联更正及再次冲销仍按本轮专项回归核验 |
+| 凭证、审核与过账 | 生成草稿、审核、撤回未过账审核、过账、冲销；已经过账的历史不直接改写 | [会计工作台](../src/workspace/Accounting.tsx)、[业务引擎](../src/core/engine.ts)、[本轮纠错验收](CUSTOMER_FEEDBACK_ACCEPTANCE_2026-12-12.md)；关联更正重复冲销已被阻止，旧账异常明确提示并保护申报 |
 | 账簿、报表与结账 | 科目余额与试算、利润及资产负债报表、月末检查和结账；营业收入与营业外收入分列，报表支持 CSV 与打印 | [报表实现](../src/core/reports.ts)、[报表展示与结账回归](../tests/core.test.ts)、[操作手册第 11～13、17 章](USER_GUIDE.md) |
 | 税务底稿与人工办理记录 | 在支持范围内测算税费、生成按期与年度经营所得资料、导出申报核对资料；登记实际官方回执、缴款证明和后续事项 | [税务计算](../src/core/tax.ts)、[税务流程矩阵](TAX_WORKFLOW_MATRIX.md)；导出底稿不等于税局已受理 |
 | 工商年报资料 | 生成年度草稿、核对实际信息、打开官方入口、登记官方报送证明并归档 | [年报流程](../src/workspace/AnnualReportFlow.tsx)、[操作手册第 17 章](USER_GUIDE.md)；不自动向公示系统报送 |
@@ -25,7 +25,7 @@
 | 备份、校验与恢复 | 包含附件的完整备份、可选加密、结构与附件校验、恢复前检查点；载入异常时提供显式恢复路径 | [备份实现](../src/platform/backup.ts)、[恢复实现](../src/platform/recovery.ts)、[恢复回归](../tests/workspace-recovery.test.ts)；不能据此宣称任意损坏数据库可自动修复 |
 | 表格查找与导航 | 当前列表支持文本搜索、页面筛选、指定列排序和分页；功能入口搜索及快捷键导航 | [通用表格](../src/workspace/ui.tsx)、[工作台导航](../src/workspace/Workspace.tsx)；当前是分页，不是虚拟列表或全账套全文检索 |
 | 审计与待办检查 | 保留保存、确认、删除恢复、审核过账及底稿办理轨迹；经营总览与月末检查提示待处理资料和异常 | [客户反馈验收](CUSTOMER_FEEDBACK_ACCEPTANCE_2026-12-11.md)、[设置与操作日志](../src/workspace/Settings.tsx) |
-| 官网与使用说明 | 主站、六平台下载入口、独立在线练习、在线及离线图文手册均已提供 | [官网](https://opsdeck.flyfish.group/)、[手册](https://opsdeck.flyfish.group/manual/)、[既有分发验收](release-verification/website-final-2026-12-11/final-distribution-acceptance.json)；本轮更新仍需重新验证 |
+| 官网与使用说明 | 主站、六平台下载入口、独立在线练习、在线及离线图文手册均已提供 | [官网](https://opsdeck.flyfish.group/)、[手册](https://opsdeck.flyfish.group/manual/)、[当前发布与分发验收](RELEASE_HANDOFF.md)；应用包、网站与手册分别记录来源和实际验证范围 |
 
 ## 3. 已有实现，但尚需生产接入或平台验收
 

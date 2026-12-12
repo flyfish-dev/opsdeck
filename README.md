@@ -11,7 +11,7 @@ OpsDeck 是面向中国大陆个体工商户的本地经营与财税工作台。
 - [官网](https://opsdeck.flyfish.group/)与[桌面版下载](https://opsdeck.flyfish.group/download)：按操作系统和处理器架构选择经过验证的安装包。
 - [在线演示](https://opsdeck.flyfish.group/demo/)：在独立的虚构账套中练习，不录入真实经营资料。
 - [完整图文操作手册](https://opsdeck.flyfish.group/manual/)：按实际截图完成建账、发票、收付款、凭证、结账、申报资料和备份流程；[仓库版本](docs/USER_GUIDE.md)同步维护。
-- [客户纠错流程验收](docs/CUSTOMER_FEEDBACK_ACCEPTANCE_2026-12-11.md)与[本版发布交接](docs/RELEASE_HANDOFF.md)：查看更正前后金额、测试范围及平台分发状态。
+- [本轮客户纠错流程验收](docs/CUSTOMER_FEEDBACK_ACCEPTANCE_2026-12-12.md)与[本版发布交接](docs/RELEASE_HANDOFF.md)：查看更正前后金额、测试范围及平台分发状态。
 
 ## 快速启动
 

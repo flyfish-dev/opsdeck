@@ -1,0 +1,54 @@
+{
+  "schema": "opsdeck.local-acceptance.v1",
+  "version": "0.11.3",
+  "sourceCommit": "2db9e5f910581e9790f75897575d02e7c11f4609",
+  "checkedAt": "2026-12-12T14:19:33.254780+00:00",
+  "scope": "Fictional local fixtures and public practice build; no real tax submission or payment.",
+  "checks": {
+    "typecheck": "passed",
+    "businessTests": {
+      "passed": 293,
+      "failed": 0
+    },
+    "customerCorrectionTests": {
+      "passed": 18,
+      "failed": 0
+    },
+    "pythonReleaseTests": {
+      "passed": 84,
+      "failed": 0
+    },
+    "websitePythonTests": {
+      "passed": 81,
+      "failed": 0
+    },
+    "websiteNodeTests": {
+      "passed": 54,
+      "failed": 0
+    },
+    "frontendBuild": "passed",
+    "gatewayBuild": "passed",
+    "portableBuild": "passed",
+    "publicDemoBuild": "passed",
+    "localGatewayStartup": "passed"
+  },
+  "files": {
+    "src/core/accounting-links.ts": "86267c7d728604f2e21db77f7f8206433a6b8b0295330856f974b2d6d0977bfe",
+    "src/core/engine.ts": "91d1a5a14fedf82bc93c3b379524865f0795e559ac5c2855834dd9b4ac34bb70",
+    "src/core/reports.ts": "7a05617e009b738135a7a8d6c3ec00aedd054d43e0e9eaaea3664a2487098244",
+    "src/core/tax.ts": "a2a999b3ebf4b683272a8bffbb1639894c2caa16169ddc9dc7a96982e0d40170",
+    "src/platform/exports.ts": "d922fef106dfdf16fa75d348bc6b89cf220cf8ffdda9f191afb9a43b90da508d",
+    "src/workspace/Invoices.tsx": "2d35be2cee161d80451bf92b4938bcf2571d3c2edf36dd2088dfe9563d6309fd",
+    "tests/invoice-customer-corrections.test.ts": "f531f67df00351ce960b8bb558de0fdefb4b1f520e44f69feb126ad7a3f1f1f6"
+  },
+  "portable": {
+    "file": "OpsDeck-v0.11.3.html",
+    "size": 816947,
+    "sha256": "7a95216dfb31b0122bd7ccdfbcf06db595516b782e6fcc8afe0b117520a87588"
+  },
+  "notCovered": [
+    "Production provider credentials and official tax filing",
+    "New native package installation; measured separately by the complete release workflow",
+    "Browser screenshots and public download of the new version; recorded after live verification"
+  ]
+}

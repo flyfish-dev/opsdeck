@@ -1,0 +1,79 @@
+{
+  "schema": "opsdeck.manual-public-verification.v1",
+  "status": "final_artifacts_verified",
+  "checked_at_utc": "2026-12-12T14:54:55.575232+00:00",
+  "applicationSourceCommit": "2db9e5f910581e9790f75897575d02e7c11f4609",
+  "releaseTag": "v0.11.3-preview.20",
+  "guideSourceSha256": "e6c7cfcf496e5f01d014bcad0b0feeb1db840c188e4033e7e7033751162eb4f9",
+  "guideSourceCommitBinding": "This verification is committed with the guide sources. The delivery QA records the resulting documentation commit and final public deployment after push.",
+  "chapters": 20,
+  "allPlannedScreenshotsComplete": true,
+  "outstandingRecaptures": {
+    "plan.pending_final_recapture_ids": [],
+    "plan.pending_additional_capture_ids": [],
+    "captions.pending_final_recapture_ids": [],
+    "captions.pending_additional_capture_ids": []
+  },
+  "pdf": {
+    "pages": 80,
+    "outline_entries": 22,
+    "image_placements": 40,
+    "unique_original_images": 35,
+    "unique_embedded_images": 35,
+    "all_embedded_jpegs_byte_identical_to_sources": true,
+    "all_images_content_identical_to_sources": true,
+    "caption_failures": [],
+    "blank_pages": [],
+    "out_of_bounds_items": [],
+    "footer_overlap_items": [],
+    "text_image_overlap_items": [],
+    "all_pages_rendered": true,
+    "visual_review_completed": true,
+    "chinese_glyphs_visually_checked": true
+  },
+  "html": {
+    "self_contained": true,
+    "external_content_resources": [],
+    "chapter_count": 20,
+    "image_placements": 40,
+    "figure_count": 40
+  },
+  "visualReview": {
+    "pageCount": 80,
+    "reviewedPageCount": 80,
+    "method": "Rendered all 80 pages of the final saved PDF with Poppler at 110 DPI and verified each PNG hash. Compared every final render to the previously visually reviewed preview. 78 pages are pixel-identical and inherit that exact page review. The only changed pages, 1 and 5, were directly inspected at full render size after comparison.",
+    "unchangedPagesComparedWithReviewedPreview": 78,
+    "changedPagesDirectlyReviewed": [
+      1,
+      5
+    ],
+    "remainingDefects": []
+  },
+  "savedPdfContentPreservation": {
+    "pages": 80,
+    "pageTextAndDrawingStreamsUnchanged": true,
+    "embeddedImageBytesUnchanged": true,
+    "bookmarksUnchanged": true,
+    "note": "The saved PDF includes content credentials. Its file digest differs from the presave PDF; QA binds the saved bytes listed below."
+  },
+  "artifacts": [
+    {
+      "file": "OpsDeck-0.11.3-Illustrated-User-Guide.pdf",
+      "bytes": 4688054,
+      "sha256": "cea98bf99741ec3f3b7afbeef1d75ede6ba3e571471f6b8e3149af569925bcb4"
+    },
+    {
+      "file": "OpsDeck-0.11.3-Illustrated-User-Guide.html",
+      "bytes": 11099322,
+      "sha256": "7ac94d7e843e81bfc7df211db2df9d4e2a3f57eec0e3eafcb54d2c227e872241"
+    }
+  ],
+  "failures": [],
+  "provenanceLimitations": {
+    "retainedScreenshotsWithoutExactOriginalCaptureCommit": 22,
+    "retainedScreenshotBytesMatchVerifiedBaseline": true,
+    "newWorkflowScreenshotsAndDownloadPageHaveExactCaptureSource": true
+  },
+  "deploymentScope": "The previous website deployment had 30 original screenshots. This commit adds the final 35-image guide; final live deployment and source checks are recorded in the delivery QA after deployment.",
+  "privacy": "All manual screenshots use fictional isolated demo data; customer email attachments are excluded."
+}

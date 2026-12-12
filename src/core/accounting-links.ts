@@ -1,7 +1,34 @@
-import type { Invoice, PlatformState, Transaction, Voucher } from './types';
+import type { CheckItem, Invoice, PlatformState, Transaction, Voucher } from './types';
 
 export function invoiceIdentityKey(invoice: Pick<Invoice, 'code' | 'number'>): string {
   return `${invoice.code.trim()}|${invoice.number.trim()}`;
+}
+
+function repeatedSettlementReversalRoot(voucher: Voucher, vouchers: ReadonlyMap<string, Voucher>): Voucher | undefined {
+  let current: Voucher | undefined = voucher, depth = 0;
+  const visited = new Set<string>();
+  while (current?.sourceType === 'reversal' && !visited.has(current.id)) {
+    visited.add(current.id); depth += 1; current = vouchers.get(current.reversalOf);
+  }
+  return depth > 1 && current?.sourceType === 'settlement_adjustment' ? current : undefined;
+}
+
+export function isSettlementReversalChain(state: PlatformState, voucher: Voucher): boolean {
+  return !!repeatedSettlementReversalRoot(voucher, new Map(state.vouchers.map(item => [item.id, item])));
+}
+
+/** Old posted journals stay readable. Diagnose unsupported history without guessing a repair. */
+export function settlementReversalHistoryChecks(state: PlatformState, startDate: string, endDate: string): CheckItem[] {
+  const vouchers = new Map(state.vouchers.map(item => [item.id, item]));
+  return state.vouchers.flatMap(voucher => {
+    if (voucher.status !== 'posted' || voucher.date < startDate || voucher.date > endDate) return [];
+    const root = repeatedSettlementReversalRoot(voucher, vouchers);
+    if (!root) return [];
+    return [{ code: 'LEGACY_SETTLEMENT_REVERSAL_CHAIN', severity: 'error' as const,
+      title: '历史关联更正冲销链需要人工核对', entityId: voucher.id, module: 'accounting',
+      detail: `${voucher.number}（${voucher.date}）再次冲销了关联更正 ${root.number} 的冲销记录，凭证金额与发票关联可能不一致。请先导出包含附件的完整备份和原流水、整组凭证，交由会计人工核对，再按核对结果办理账务及必要的官方更正。软件未自动改写旧账，此类历史不能直接使用自动申报底稿。`,
+    }];
+  });
 }
 
 /** Suggestions are never applied automatically: matching party/amount is not proof of one business. */

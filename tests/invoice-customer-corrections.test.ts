@@ -1,7 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { applyAction, calculateTax, createEmptyState, deriveReport, invoiceRemovalBlockReason, matchingUnlinkedInvoices, validateState, voucherBusinessPurpose } from '../src/core';
+import { mockIPC, clearMocks } from '@tauri-apps/api/mocks';
+import { applyAction, calculateAnnualPit, calculateTax, checkPeriod, createEmptyState, deriveReport, invoiceRemovalBlockReason, matchingUnlinkedInvoices, validateState, voucherBusinessPurpose } from '../src/core';
 import type { Invoice, PlatformAction, PlatformState } from '../src/core/types';
+import { exportFilingBundle } from '../src/platform/exports';
 
 const AT = '2026-12-11T10:00:00.000Z';
 const act = (state: PlatformState, action: PlatformAction) => applyAction(state, action, { at: AT, actor: '合成场景验证' });
@@ -187,6 +189,127 @@ test('same-period reversal retains history and restores the former link atomical
   assert.equal(state.transactions[0].invoiceId, ''); assert.equal(deriveReport(state, '2026-12').revenueMinor, 1287030); assert.equal(deriveReport(state, '2026-12').cashBalanceMinor, 899900);
   state = correction(state, { date: '2026-12-05' }); assert.equal(state.vouchers.at(-1)!.sourceType, 'settlement_adjustment');
   assert.doesNotThrow(() => validateState(state));
+});
+
+test('a settlement reversal cannot be reversed again; linking again uses a fresh correction', () => {
+  let state = correction(duplicateRevenueFixture()); const correctionId = state.vouchers.at(-1)!.id;
+  state = act(state, { type: 'review_voucher', id: correctionId });
+  state = act(state, { type: 'post_voucher', id: correctionId });
+  state = act(state, { type: 'reverse_voucher', id: correctionId, date: '2026-12-04', reason: '重新核对原收款关联' });
+  const reversalId = state.vouchers.at(-1)!.id;
+  state = act(state, { type: 'review_voucher', id: reversalId });
+  state = act(state, { type: 'post_voucher', id: reversalId });
+  const reversed = structuredClone(state);
+  assert.equal(state.transactions[0].invoiceId, '');
+  assert.equal(deriveReport(state, '2026-12').revenueMinor, 1287030);
+  assert.equal(calculateTax(state, '2026-12').salesMinor, 1287030);
+  assert.throws(() => act(state, { type: 'reverse_voucher', id: reversalId, date: '2026-12-05', reason: '尝试再次冲销原冲销' }), {
+    code: 'SETTLEMENT_REVERSAL_CHAIN',
+    message: /原收付款流水.*重新生成补关联更正/,
+  });
+  assert.deepEqual(state, reversed, 'a refused second reversal leaves all balances, links and audit entries unchanged');
+  state = correction(state, { date: '2026-12-05' }); const newCorrectionId = state.vouchers.at(-1)!.id;
+  state = act(state, { type: 'review_voucher', id: newCorrectionId });
+  state = act(state, { type: 'post_voucher', id: newCorrectionId });
+  assert.equal(deriveReport(state, '2026-12').revenueMinor, 890990);
+  assert.equal(calculateTax(state, '2026-12').salesMinor, 890990);
+  assert.equal(deriveReport(state, '2026-12').cashBalanceMinor, 899900);
+  assert.equal(state.transactions[0].invoiceId, state.invoices[0].id);
+  assert.deepEqual(state.vouchers.slice(0, reversed.vouchers.length), reversed.vouchers);
+});
+
+test('old draft and reviewed reversals of settlement reversals remain recoverable but cannot advance', () => {
+  let state = correction(duplicateRevenueFixture()); const correctionId = state.vouchers.at(-1)!.id;
+  state = act(state, { type: 'review_voucher', id: correctionId }); state = act(state, { type: 'post_voucher', id: correctionId });
+  state = act(state, { type: 'reverse_voucher', id: correctionId, date: '2026-12-04', reason: '重新核对原收款关联' });
+  const reversalId = state.vouchers.at(-1)!.id;
+  state = act(state, { type: 'review_voucher', id: reversalId }); state = act(state, { type: 'post_voucher', id: reversalId });
+  const reversal = state.vouchers.at(-1)!;
+  for (const status of ['draft', 'reviewed'] as const) {
+    const oldState = structuredClone(state), id = `legacy-reversal-chain-${status}`;
+    oldState.vouchers.push({ ...reversal, id, number: `草稿-${id}`, date: '2026-12-05', status,
+      sourceId: reversalId, reversalOf: reversalId, summary: '旧版误建的冲销再冲销',
+      lines: reversal.lines.map(line => ({ ...line, debitMinor: line.creditMinor, creditMinor: line.debitMinor })),
+      reviewedAt: status === 'reviewed' ? AT : '', postedAt: '',
+    });
+    assert.doesNotThrow(() => validateState(JSON.parse(JSON.stringify(oldState))), 'old books stay readable for recovery');
+    const before = structuredClone(oldState);
+    assert.throws(() => act(oldState, { type: status === 'draft' ? 'review_voucher' : 'post_voucher', id }), { code: 'SETTLEMENT_REVERSAL_CHAIN' });
+    assert.deepEqual(oldState, before);
+    let recovered = oldState;
+    if (status === 'reviewed') recovered = act(recovered, { type: 'unreview_voucher', id, reason: '撤回错误的冲销再冲销' });
+    recovered = act(recovered, { type: 'delete_voucher', id });
+    assert.deepEqual(recovered.vouchers, state.vouchers);
+    assert.deepEqual(recovered.transactions, state.transactions);
+    assert.deepEqual(deriveReport(recovered, '2026-12'), deriveReport(state, '2026-12'));
+  }
+});
+
+test('already-posted legacy reversal chains stay readable while closing and current or cached filings require manual review', async () => {
+  let state = correction(duplicateRevenueFixture()); const correctionId = state.vouchers.at(-1)!.id;
+  state = act(state, { type: 'review_voucher', id: correctionId }); state = act(state, { type: 'post_voucher', id: correctionId });
+  state = act(state, { type: 'reverse_voucher', id: correctionId, date: '2026-12-04', reason: '重新核对原收款关联' });
+  const reversalId = state.vouchers.at(-1)!.id;
+  state = act(state, { type: 'review_voucher', id: reversalId }); state = act(state, { type: 'post_voucher', id: reversalId });
+  const validReversalState = structuredClone(state), reversal = state.vouchers.at(-1)!;
+  state.vouchers.push({ ...reversal, id: 'legacy-posted-rereversal', number: '记-202612-0007', date: '2026-12-05',
+    sourceId: reversalId, reversalOf: reversalId, summary: '旧版已经过账的冲销再冲销',
+    lines: reversal.lines.map(line => ({ ...line, debitMinor: line.creditMinor, creditMinor: line.debitMinor })),
+  });
+  // Represent an October backup so the November/December cumulative checks are exercised too.
+  state = JSON.parse(JSON.stringify(state).replaceAll('2026-12', '2026-10'));
+  const before = structuredClone(state), code = 'LEGACY_SETTLEMENT_REVERSAL_CHAIN';
+  assert.doesNotThrow(() => validateState(state), 'diagnosis must not make the old book or its backup unreadable');
+  assert.equal(deriveReport(state, '2026-10').revenueMinor, 890990);
+  assert.equal(calculateTax(state, '2026-10').salesMinor, 1287030, 'unresolved history is diagnosed, never silently rewritten');
+  const diagnostic = checkPeriod(state, '2026-10').find(item => item.code === code);
+  assert.equal(diagnostic?.severity, 'error'); assert.equal(diagnostic?.entityId, 'legacy-posted-rereversal');
+  assert.match(diagnostic?.detail ?? '', /完整备份.*凭证.*人工核对/);
+  assert.throws(() => act(state, { type: 'close_period', period: '2026-10' }), { code: 'CLOSE_BLOCKED' });
+  for (const period of ['2026-10', '2026-11', '2026-12', '2026-Q4']) {
+    const tax = calculateTax(state, period); assert(tax.blockers.some(item => item.code === code), period); assert.equal(tax.eligible, false);
+  }
+  assert(calculateAnnualPit(state, '2026').blockers.some(item => item.code === code));
+  for (const period of ['2026-09', '2027-01']) assert(!calculateTax(state, period).blockers.some(item => item.code === code), 'do not block an unaffected earlier period or another tax year');
+  assert(!calculateAnnualPit(state, '2027').blockers.some(item => item.code === code));
+  assert(!checkPeriod(validReversalState, '2026-12').some(item => item.code === code), 'a single valid reversal remains supported');
+  assert.deepEqual(state, before, 'loading and all calculations leave posted vouchers, associations and audit history intact');
+  for (const status of ['draft', 'reviewed', 'exported'] as const) {
+    const cached = act(state, { type: 'generate_filing', period: '2026-11' }); const filing = cached.filings.at(-1)!;
+    // An old saved snapshot may have passed its old policy without changing the financial revision.
+    filing.status = status; filing.calculation.eligible = true; filing.calculation.blockers = [];
+    const cachedBefore = structuredClone(cached);
+    const action: PlatformAction = status === 'draft' ? { type: 'review_filing', id: filing.id }
+      : status === 'reviewed' ? { type: 'export_filing', id: filing.id }
+      : { type: 'submit_filing', id: filing.id, externalReference: 'TEST-NOT-SUBMITTED', receiptAttachmentIds: [] };
+    assert.throws(() => act(cached, action), { code }); assert.deepEqual(cached, cachedBefore);
+  }
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'window');
+  Object.defineProperty(globalThis, 'window', { configurable: true, value: { crypto: globalThis.crypto } });
+  const calls: { command: string; payload: unknown }[] = [];
+  mockIPC((command, payload) => {
+    calls.push({ command, payload });
+    if (command === 'plugin:dialog|save') return 'C:\\Test\\manual-review.json';
+    if (command === 'platform_write_export') return;
+    throw new Error(`Unexpected native command: ${command}`);
+  });
+  try {
+    const cached = act(state, { type: 'generate_filing', period: '2026-11' }), filing = cached.filings.at(-1)!;
+    filing.status = 'reviewed'; filing.calculation.eligible = true; filing.calculation.blockers = [];
+    const cachedBefore = structuredClone(cached);
+    await assert.rejects(() => exportFilingBundle(cached, filing), { code });
+    assert.deepEqual(calls, [], 'reject before a save dialog, file write or browser download can begin');
+    assert.deepEqual(cached, cachedBefore);
+    const normal = act(validReversalState, { type: 'generate_filing', period: '2026-12' }), normalFiling = normal.filings.at(-1)!;
+    normalFiling.status = 'reviewed';
+    await exportFilingBundle(normal, normalFiling);
+    assert.deepEqual(calls.map(call => call.command), ['plugin:dialog|save', 'platform_write_export']);
+    const exported = JSON.parse(new TextDecoder().decode(new Uint8Array((calls[1].payload as { bytes: number[] }).bytes)));
+    assert.equal(exported.filing.id, normalFiling.id); assert.deepEqual(exported.sourceVouchers, normal.vouchers);
+  } finally {
+    clearMocks();
+    if (descriptor) Object.defineProperty(globalThis, 'window', descriptor); else Reflect.deleteProperty(globalThis, 'window');
+  }
 });
 
 test('correction fails safely for closed/cross-period/filed/changed allocation or tampered voucher', () => {

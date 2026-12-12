@@ -1,7 +1,7 @@
 import type {PlatformState, FinancialReport, TrialBalanceLine, CheckItem, DashboardData, Contract} from './types';
 import {ACCOUNTS,transactionDirection} from './policy';
 import {periodRange, inPeriod} from './money';
-import {invoiceIdentityKey,matchingUnlinkedInvoices} from './accounting-links';
+import {invoiceIdentityKey,matchingUnlinkedInvoices,settlementReversalHistoryChecks} from './accounting-links';
 export function isClosing(state: PlatformState, voucher: PlatformState['vouchers'][number]):boolean {
  return voucher.sourceType==='closing'||(voucher.sourceType==='reversal'&&state.vouchers.find(x=>x.id===voucher.reversalOf)?.sourceType==='closing');
 }
@@ -50,6 +50,7 @@ export function contractReceived(state:PlatformState,contract:Contract|string):n
 }
 export function checkPeriod(state:PlatformState,period:string):CheckItem[]{
  const checks:CheckItem[]=[];const vouchers=state.vouchers.filter(v=>inPeriod(v.date,period));
+ const {startDate,endDate}=periodRange(period);checks.push(...settlementReversalHistoryChecks(state,startDate,endDate));
  for(const v of vouchers.filter(v=>v.status!=='posted'))checks.push({code:'UNPOSTED_VOUCHER',severity:'error',title:'凭证待审核或过账',detail:`${v.number} · ${v.summary}`,entityId:v.id,module:'accounting'});
  for(const t of state.transactions.filter(t=>inPeriod(t.date,period))){
   if(t.kind==='unclassified')checks.push({code:'UNCLASSIFIED_TRANSACTION',severity:'error',title:'往来流水尚未分类',detail:`${t.date} ${t.counterparty}，请确认性质后生成凭证。`,entityId:t.id,module:'ledger'});

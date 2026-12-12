@@ -2,6 +2,7 @@ import type {PlatformState,TaxCalculation,CheckItem,Minor,TaxTreatment,BusinessP
 import {rateMinor,periodRange,requireValue,inPeriod} from './money';
 import {POLICY_SOURCES,DEADLINES_2026} from './policy';
 import {deriveReport} from './reports';
+import {settlementReversalHistoryChecks} from './accounting-links';
 export function operatingIncomeTax(taxableMinor:Minor):Minor {
  if(taxableMinor<=0)return 0;
  const bands=[{max:3_000_000,rate:500,ded:0},{max:9_000_000,rate:1000,ded:150_000},{max:30_000_000,rate:2000,ded:1_050_000},{max:50_000_000,rate:3000,ded:4_050_000},{max:Infinity,rate:3500,ded:6_550_000}];
@@ -55,6 +56,7 @@ export function calculateTax(state:PlatformState,period:string,checkPrevious=tru
  else if(startDate>='2026-01-01')warnings.push({code:'VAT_FORM_2026_6',severity:'info',title:'2026年增值税申报栏次要求',detail:'国家税务总局公告2026年第6号自2026年2月1日起调整原申报表部分栏次填报要求。2026年所属期在2027年办理申报仍需按其适用表版处理，不能仅因提交日期进入2027年就改套新表。金额底稿不替代完整申报表。',module:'tax'});
  if(profile.ownerDeductionElection==='unconfirmed'||!profile.deductionsConfirmed)issue('PIT_DEDUCTIONS_UNCONFIRMED','经营所得扣除尚未确认','确认业主费用扣除归属及纳税调整；综合所得与经营所得不得重复扣除。');
  const ytdStart=`${endDate.slice(0,4)}-01-01`;
+ blockers.push(...settlementReversalHistoryChecks(state,ytdStart,endDate));
  if(state.legacyMigration&&!state.legacyMigration.reviewedAt)issue('MIGRATION_NOT_REVIEWED','旧版迁移资料尚未复核','请核对迁移提示和历史资料后，在设置中确认迁移审查。');
  const unposted=state.vouchers.filter(v=>v.date>=ytdStart&&v.date<=endDate&&v.status!=='posted');
  if(unposted.length)issue('TAX_UNPOSTED','仍有未过账凭证',`${unposted.length} 张未过账凭证未计入底稿。`);
@@ -152,6 +154,7 @@ export function calculateAnnualPit(state:PlatformState,yearInput:string|number):
  const year=String(yearInput);requireValue(/^20\d{2}$/.test(year),'INVALID_YEAR','请选择有效的汇算年度。');
  const period=year,{startDate,endDate}=periodRange(period),p=profileForTaxYear(state.profile,year);
  const blockers:CheckItem[]=[],warnings:CheckItem[]=[];const issue=(code:string,title:string,detail:string)=>blockers.push({code,title,detail,severity:'error',module:'tax'});
+ blockers.push(...settlementReversalHistoryChecks(state,startDate,endDate));
  if(state.profile.taxAdjustmentYear!==Number(year))issue('TAX_ADJUSTMENT_YEAR_MISMATCH','年度扣除、调整与预缴设置不对应','请在设置中核实本纳税年度的数据；系统不会复用其他年度金额。');
  if(p.entityType!=='individual_business')issue('ANNUAL_ENTITY_UNSUPPORTED','当前年度底稿仅适用于个体经营所得','公司使用企业所得税汇算，自然人经营须单独核实身份。');
  if(p.collectionMethod!=='accounting')issue('COLLECTION_METHOD_UNSUPPORTED','年度自动汇算仅适用于查账征收','核定征收、定期定额和未确认征收方式需按主管机关要求办理。');

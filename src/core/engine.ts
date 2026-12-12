@@ -3,7 +3,7 @@ import {assertMinor,dateRequired,validDate,uid,requireValue,periodRange,rateMino
 import {ACCOUNTS,TRANSACTION_KINDS,transactionDirection} from './policy';
 import {calculateTax,calculateAnnualPit} from './tax';
 import {checkPeriod,deriveReport,contractReceived} from './reports';
-import {invoiceIdentityKey} from './accounting-links';
+import {invoiceIdentityKey,isSettlementReversalChain,settlementReversalHistoryChecks} from './accounting-links';
 
 function byId<T extends {id:string}>(items:T[],id:string,label:string):T {const item=items.find(x=>x.id===id);requireValue(item,'NOT_FOUND',`${label}不存在或已移除。`);return item;}
 function openDate(state:PlatformState,date:string):void {
@@ -101,7 +101,9 @@ function validatePendingSettlement(state:PlatformState,voucher:Voucher):{transac
 }
 function settlementReversalTarget(state:PlatformState,voucher:Voucher):{transaction:Transaction;invoiceId:string}|undefined{
  if(voucher.sourceType!=='reversal')return;
- const original=state.vouchers.find(v=>v.id===voucher.reversalOf);if(original?.sourceType!=='settlement_adjustment')return;
+ const original=state.vouchers.find(v=>v.id===voucher.reversalOf);
+ requireValue(!isSettlementReversalChain(state,voucher),'SETTLEMENT_REVERSAL_CHAIN','关联更正的冲销凭证不能再次冲销。请到原收付款流水核对发票，重新生成补关联更正，再审核过账；原冲销记录会保留。');
+ if(original?.sourceType!=='settlement_adjustment')return;
  const t=byId(state.transactions,original.sourceId,'原更正流水');openDate(state,t.date);openDate(state,voucher.date);assertUnfiledDates(state,[t.date,voucher.date]);
  requireValue(voucher.date.slice(0,7)===original.period&&voucher.date>=original.date,'SETTLEMENT_PERIOD','关联更正的冲销须在同一开放月份办理；跨期请人工核对。');
  requireValue(t.invoiceId===original.settlementInvoiceId,'SETTLEMENT_STALE','当前发票关联与原更正不一致，请先核对关联历史。');
@@ -151,7 +153,11 @@ function validateInvoice(state:PlatformState,i:Invoice):void {
  }
  validateInvoiceLinks(state,i);attachmentsExist(state,i.attachmentIds);
 }
-function filingFresh(state:PlatformState,id:string):Filing {const f=byId(state.filings,id,'申报底稿');requireValue(f.sourceRevision===state.financialRevision,'STALE_FILING','账务或主体数据已变更，此底稿已过期，请重新生成并复核。');return f;}
+function filingFresh(state:PlatformState,id:string):Filing {
+ const f=byId(state.filings,id,'申报底稿');requireValue(f.sourceRevision===state.financialRevision,'STALE_FILING','账务或主体数据已变更，此底稿已过期，请重新生成并复核。');
+ const history=settlementReversalHistoryChecks(state,`${f.period.slice(0,4)}-01-01`,f.calculation.endDate)[0];
+ requireValue(!history,'LEGACY_SETTLEMENT_REVERSAL_CHAIN',history?.detail??'历史关联更正冲销链需要人工核对。');return f;
+}
 function dateText(date:string,allowBlank=true):void{if(date||!allowBlank)dateRequired(date);}
 
 function validateApiTaxRecord(state:PlatformState,r:ApiTaxRecord):void {

@@ -15,7 +15,7 @@ export function Invoices({ state, services, onAction, busy, notify, beginTransac
  const removalBlock=selected&&!selected.deletedAt?invoiceRemovalBlockReason(state,selected):'';
  const valid=state.invoices.filter(i=>i.status!=='void');
  const sum=(direction:string)=>valid.filter(i=>i.direction===direction&&i.status==='confirmed').reduce((n,i)=>n+(i.redOf?-i.grossMinor:i.grossMinor),0);
- const edit=(i?:Invoice)=>{setInvoiceDirection(i?.direction??'sales');setEditing(i??true);setAttachments(i?.attachmentIds??[]);setSelectedId('');};
+ const edit=(i?:Invoice)=>{setInvoiceDirection(i?.direction??(filter==='purchase'?'purchase':'sales'));setEditing(i??true);setAttachments(i?.attachmentIds??[]);setSelectedId('');};
  const run=async(fn:()=>Promise<void>,message:string)=>{try{await fn();notify(message);}catch(e){notify(e instanceof Error?e.message:String(e),true);}};
  return <><SectionHead title="发票管理" subtitle="进销项归集、核验和红字关联，保持票账可追溯。"><a className="ws-button" href="https://inv-veri.chinatax.gov.cn/" target="_blank" rel="noreferrer"><ExternalLink size={14}/>官方查验</a><button className="ws-button" onClick={()=>services.exportData?.('invoices').catch(e=>notify(String(e),true))}><Download size={14}/>导出台账</button><button className="ws-button primary" onClick={()=>edit()}><Plus size={15}/>录入发票</button></SectionHead>
  <div className="ws-stat-grid"><Stat label="已确认销项发票" value={money(sum('sales'))} detail="含税金额 · 已扣除关联红字" accent/><Stat label="已确认进项发票" value={money(sum('purchase'))} detail="小规模纳税人不作进项抵扣"/><Stat label="待确认草稿" value={`${state.invoices.filter(i=>i.status==='draft').length} 张`} detail="确认金额、税额与业务归属"/><Stat label="待核验发票" value={`${valid.filter(i=>i.verification!=='verified').length} 张`} detail="保存官方查验结果及说明"/></div>

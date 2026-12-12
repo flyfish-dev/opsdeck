@@ -2,6 +2,8 @@ import { invoke } from '@tauri-apps/api/core';
 import { save } from '@tauri-apps/plugin-dialog';
 import type { PlatformState, Filing } from '../core/types';
 import { deriveReport } from '../core/reports';
+import { settlementReversalHistoryChecks } from '../core/accounting-links';
+import { requireValue } from '../core/money';
 import { isDesktop } from './storage';
 import { profitReportRows } from './report-presentation';
 
@@ -62,6 +64,8 @@ export async function exportRecords(state:PlatformState,kind:'contracts'|'invoic
   await downloadText(csv(rows),`个体管家-${kind}-${period||'全部'}.csv`,'text/csv;charset=utf-8');
 }
 export async function exportFilingBundle(state:PlatformState,filing:Filing):Promise<void> {
+  const history=settlementReversalHistoryChecks(state,`${filing.period.slice(0,4)}-01-01`,filing.calculation.endDate)[0];
+  requireValue(!history,'LEGACY_SETTLEMENT_REVERSAL_CHAIN',history?.detail??'历史关联更正冲销链需要人工核对。');
   const bundle={schema:'indiebiz.tax-package.v9',notice:'本文件是申报底稿和核对资料，不是税局申报成功回执。请在官方系统核对提交，并归档实际回执。',generatedAt:new Date().toISOString(),workspaceRevision:state.revision,profile:state.profile,filing,sourceInvoices:state.invoices.filter(i=>i.date>=filing.calculation.startDate&&i.date<=filing.calculation.endDate),sourceVouchers:state.vouchers.filter(v=>v.status==='posted'&&v.date>=`${filing.period.slice(0,4)}-01-01`&&v.date<=filing.calculation.endDate)};
   await downloadText(JSON.stringify(bundle,null,2),`申报底稿-${filing.period}-${filing.id.slice(0,8)}.json`,'application/json');
 }

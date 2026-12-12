@@ -4,6 +4,29 @@ This evidence records the deployed website and the verified release available
 at the time of each check. It does not promote a later native release whose
 build or platform verification has not passed.
 
+## Later acceptance records
+
+The sections below preserve the earlier `v0.11.1-preview.16` deployment and
+bootstrap history. The final 2026-12-11 website and `v0.11.2-preview.19`
+distribution are recorded separately in
+[final-distribution-acceptance.json](../../../docs/release-verification/website-final-2026-12-11/final-distribution-acceptance.json).
+That record binds website source `bea9f9031f8dfa9386dbc8205b49b6b5eb86a6d3`
+to [deployment run 48791568673](https://github.com/flyfish-dev/opsdeck/actions/runs/48791568673)
+and [mirror run 48792038537](https://github.com/flyfish-dev/opsdeck/actions/runs/48792038537),
+including all 28 public file hashes and an independent cold-cache transfer.
+
+A subsequent scheduled
+[mirror run 48900234349](https://github.com/flyfish-dev/opsdeck/actions/runs/48900234349)
+completed successfully on 2026-12-11 at 23:46 UTC. Its mirror job
+`150389365240` again recorded all 28 public files verified for the same
+preview.19 source, with an actual cache HIT and no advancement of the latest
+pointer. The retained artifact is `opsdeck-release-mirror-48900234349-1`, ID
+`16582766834`, SHA-256
+`e60f6baede6a75b08905fb87057d2457c1bc7dddbacefeea64b7fd527f30b34c`.
+This is a separate later check; none of the historical receipts below has
+been rewritten. Evidence for subsequent application or website changes must
+be recorded separately in the [current release handoff](../../../docs/RELEASE_HANDOFF.md).
+
 ## Verified production state
 
 - Website and isolated public practice app: `a5ae1948ca345fc79b4fac301624daad9a5fd5b2`.

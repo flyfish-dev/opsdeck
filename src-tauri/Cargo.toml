@@ -1,6 +1,6 @@
 [package]
 name = "indiebiz-manager"
-version = "0.11.2"
+version = "0.11.3"
 description = "Local business manager for Chinese sole proprietors"
 authors = ["Wong Yu"]
 edition = "2021"

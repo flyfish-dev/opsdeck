@@ -1,0 +1,381 @@
+{
+  "schemaVersion": 1,
+  "sourceCapture": {
+    "sourceIndexUrl": "https://s.apifox.cn/apidoc/docs-site/2393904/llms.txt",
+    "readStartedAtUtc": "2026-12-13T09:21:58.462Z",
+    "readCompletedAtUtc": "2026-12-13T09:22:00.416Z",
+    "sha256": "6d9f95009589f8e8a46a27e5dc765d9251cff311d12912846544e68fe5656a38",
+    "bytes": 223825,
+    "captureMethod": "Complete public browser-visible index text encoded as UTF-8; original HTTP byte identity is not asserted.",
+    "fullCapturedTextPublished": false
+  },
+  "baseline": {
+    "repositoryUrl": "https://github.com/flyfish-dev/opsdeck",
+    "commit": "36dfa2361ca95eb62ba71c433bc81ff1f9afed21",
+    "tree": "6995db7358fabca6e2ab70b482006c2355d127ed",
+    "scope": "Fixed committed implementation baseline; later or uncommitted changes are excluded.",
+    "sourceFiles": [
+      {
+        "path": "server/qixiangyun.mjs",
+        "sha256": "797f257ac8851c4b566dc4980e0903c7f3ac0a3fe6d97cce17d0a272069fd15c",
+        "url": "https://github.com/flyfish-dev/opsdeck/blob/36dfa2361ca95eb62ba71c433bc81ff1f9afed21/server/qixiangyun.mjs"
+      },
+      {
+        "path": "server/gateway.mjs",
+        "sha256": "32fc0b4f3d45c4f0e07bba8ffe7aeba1e0e4ebb9d36ac929b0d0066ec92a0228",
+        "url": "https://github.com/flyfish-dev/opsdeck/blob/36dfa2361ca95eb62ba71c433bc81ff1f9afed21/server/gateway.mjs"
+      },
+      {
+        "path": "server/config.mjs",
+        "sha256": "360379d84708b669eff4a890447372c13bad883b11863d1bd190b47af927f9e7",
+        "url": "https://github.com/flyfish-dev/opsdeck/blob/36dfa2361ca95eb62ba71c433bc81ff1f9afed21/server/config.mjs"
+      },
+      {
+        "path": "server/vat-version.mjs",
+        "sha256": "9c706631792fdf61d0b00697839b22b637fa9837d5b21017e9a737bc387c42f3",
+        "url": "https://github.com/flyfish-dev/opsdeck/blob/36dfa2361ca95eb62ba71c433bc81ff1f9afed21/server/vat-version.mjs"
+      }
+    ]
+  },
+  "counts": {
+    "declaredBusinessOperations": 19,
+    "businessOperationsWithGatewayCallsites": 16,
+    "declaredOnly": 3,
+    "wiredButGuardBlocked": 3,
+    "conditionallyCodeReachableBusinessOperations": 13,
+    "conditionallyCodeReachableSubmissionOperations": 1,
+    "separateOAuthAuthentication": 1
+  },
+  "qualification": "代码可达不等于真实凭据、企业订购、办税授权、山西合同或生产验收已经完成。",
+  "operations": [
+    {
+      "apiId": "66678749",
+      "name": "发起采集企业税务信息",
+      "group": "国内申报业务 > 企业税申报 > 企业信息 > 企业信息查询",
+      "sourceUrl": "https://openapi.qixiangyun.com/apidoc/docs-site/2393904/api-66678749.md",
+      "indexLine": 668,
+      "opsdeckOperation": "orgLoad",
+      "implementationStatus": "declared_only",
+      "method": "POST",
+      "requestPath": "/v2/public/org/loadOrgTaxInfo",
+      "providerDeclarationLine": 5,
+      "gatewayCallLines": [],
+      "availability": "not_verified",
+      "shanxiContractStatus": "current_contract_not_obtained"
+    },
+    {
+      "apiId": "66706506",
+      "name": "查询企业信息",
+      "group": "国内申报业务 > 企业税申报 > 企业信息 > 企业信息查询",
+      "sourceUrl": "https://openapi.qixiangyun.com/apidoc/docs-site/2393904/api-66706506.md",
+      "indexLine": 669,
+      "opsdeckOperation": "orgQuery",
+      "implementationStatus": "query_wired",
+      "method": "POST",
+      "requestPath": "/v2/public/org/queryOrgInfo",
+      "providerDeclarationLine": 6,
+      "gatewayCallLines": [
+        57
+      ],
+      "availability": "not_verified",
+      "shanxiContractStatus": "current_contract_not_obtained"
+    },
+    {
+      "apiId": "518018734",
+      "name": "发起增值税版本升级查询",
+      "group": "国内申报业务 > 企业税申报 > 企业信息 > 新版增值税版本升级查询",
+      "sourceUrl": "https://openapi.qixiangyun.com/apidoc/docs-site/2393904/api-518018734.md",
+      "indexLine": 670,
+      "opsdeckOperation": "vatVersionStart",
+      "implementationStatus": "query_wired",
+      "method": "POST",
+      "requestPath": "/v2/tax/qys/loadVatVersionUpgrade",
+      "providerDeclarationLine": 7,
+      "gatewayCallLines": [
+        69
+      ],
+      "availability": "not_verified",
+      "shanxiContractStatus": "current_contract_not_obtained"
+    },
+    {
+      "apiId": "518020369",
+      "name": "增值税版本升级查询结果",
+      "group": "国内申报业务 > 企业税申报 > 企业信息 > 新版增值税版本升级查询",
+      "sourceUrl": "https://openapi.qixiangyun.com/apidoc/docs-site/2393904/api-518020369.md",
+      "indexLine": 671,
+      "opsdeckOperation": "vatVersionGet",
+      "implementationStatus": "query_wired",
+      "method": "POST",
+      "requestPath": "/v2/tax/qys/vatVersionUpgradeResult",
+      "providerDeclarationLine": 8,
+      "gatewayCallLines": [
+        74
+      ],
+      "availability": "not_verified",
+      "shanxiContractStatus": "current_contract_not_obtained"
+    },
+    {
+      "apiId": "66960663",
+      "name": "发起获取申报条目任务",
+      "group": "国内申报业务 > 企业税申报 > 应申报清册条目 > 获取清册条目",
+      "sourceUrl": "https://openapi.qixiangyun.com/apidoc/docs-site/2393904/api-66960663.md",
+      "indexLine": 675,
+      "opsdeckOperation": "obligationStart",
+      "implementationStatus": "query_wired",
+      "method": "POST",
+      "requestPath": "/v2/tax/qys/loadTaxItemTask",
+      "providerDeclarationLine": 9,
+      "gatewayCallLines": [
+        166
+      ],
+      "availability": "not_verified",
+      "shanxiContractStatus": "current_contract_not_obtained"
+    },
+    {
+      "apiId": "67007395",
+      "name": "查询申报条目任务",
+      "group": "国内申报业务 > 企业税申报 > 应申报清册条目 > 获取清册条目",
+      "sourceUrl": "https://openapi.qixiangyun.com/apidoc/docs-site/2393904/api-67007395.md",
+      "indexLine": 676,
+      "opsdeckOperation": "taskQuery",
+      "implementationStatus": "query_wired",
+      "method": "POST",
+      "requestPath": "/v2/tax/qys/queryTaskTaxInfo",
+      "providerDeclarationLine": 10,
+      "gatewayCallLines": [
+        169
+      ],
+      "availability": "not_verified",
+      "shanxiContractStatus": "current_contract_not_obtained"
+    },
+    {
+      "apiId": "67919304",
+      "name": "查询上传并申报各税种申报表数据任务结果",
+      "group": "国内申报业务 > 企业税申报 > 上传税报报表数据及申报",
+      "sourceUrl": "https://openapi.qixiangyun.com/apidoc/docs-site/2393904/api-67919304.md",
+      "indexLine": 679,
+      "opsdeckOperation": "declarationTaskQuery",
+      "implementationStatus": "query_wired",
+      "method": "POST",
+      "requestPath": "/v2/tax/qys/queryTaskInfo",
+      "providerDeclarationLine": 11,
+      "gatewayCallLines": [
+        335
+      ],
+      "availability": "not_verified",
+      "shanxiContractStatus": "current_contract_not_obtained"
+    },
+    {
+      "apiId": "69420373",
+      "name": "发起获取初始化数据任务",
+      "group": "国内申报业务 > 企业税申报 > 申报初始化 > 税种初始化请求",
+      "sourceUrl": "https://openapi.qixiangyun.com/apidoc/docs-site/2393904/api-69420373.md",
+      "indexLine": 687,
+      "opsdeckOperation": "vatInitStart",
+      "implementationStatus": "wired_but_guard_blocked",
+      "method": "POST",
+      "requestPath": "/v2/tax/qys/loadInitDataTask",
+      "providerDeclarationLine": 12,
+      "gatewayCallLines": [
+        189
+      ],
+      "availability": "not_verified",
+      "shanxiContractStatus": "current_contract_not_obtained"
+    },
+    {
+      "apiId": "69497719",
+      "name": "公共-初始化数据查询",
+      "group": "国内申报业务 > 企业税申报 > 申报初始化",
+      "sourceUrl": "https://openapi.qixiangyun.com/apidoc/docs-site/2393904/api-69497719.md",
+      "indexLine": 692,
+      "opsdeckOperation": "vatInitGet",
+      "implementationStatus": "wired_but_guard_blocked",
+      "method": "POST",
+      "requestPath": "/v2/tax/qys/getInitData",
+      "providerDeclarationLine": 13,
+      "gatewayCallLines": [
+        193
+      ],
+      "availability": "not_verified",
+      "shanxiContractStatus": "current_contract_not_obtained"
+    },
+    {
+      "apiId": "67298736",
+      "name": "上传各税种申报表数据",
+      "group": "国内申报业务 > 企业税申报 > 上传税报报表数据及申报",
+      "sourceUrl": "https://openapi.qixiangyun.com/apidoc/docs-site/2393904/api-67298736.md",
+      "indexLine": 677,
+      "opsdeckOperation": "vatSubmit",
+      "implementationStatus": "wired_but_guard_blocked",
+      "method": "POST",
+      "requestPath": "/v2/tax/qys/writeTaxData",
+      "providerDeclarationLine": 14,
+      "gatewayCallLines": [
+        366
+      ],
+      "availability": "not_verified",
+      "shanxiContractStatus": "current_contract_not_obtained"
+    },
+    {
+      "apiId": "286566702",
+      "name": "申报数据报送",
+      "group": "国内申报业务 > 个税申报 > 个税生产经营 > 个税辅助申报服务",
+      "sourceUrl": "https://openapi.qixiangyun.com/apidoc/docs-site/2393904/api-286566702.md",
+      "indexLine": 856,
+      "opsdeckOperation": "pitSubmit",
+      "implementationStatus": "submission_wired_restricted",
+      "method": "POST",
+      "requestPath": "/v2/scjy/report/send",
+      "providerDeclarationLine": 15,
+      "gatewayCallLines": [
+        366
+      ],
+      "availability": "not_verified",
+      "shanxiContractStatus": "current_contract_not_obtained"
+    },
+    {
+      "apiId": "286566703",
+      "name": "申报数据报送反馈结果",
+      "group": "国内申报业务 > 个税申报 > 个税生产经营 > 个税辅助申报服务",
+      "sourceUrl": "https://openapi.qixiangyun.com/apidoc/docs-site/2393904/api-286566703.md",
+      "indexLine": 857,
+      "opsdeckOperation": "pitFeedback",
+      "implementationStatus": "query_wired",
+      "method": "POST",
+      "requestPath": "/v2/scjy/report/getFeedback",
+      "providerDeclarationLine": 16,
+      "gatewayCallLines": [
+        325
+      ],
+      "availability": "not_verified",
+      "shanxiContractStatus": "current_contract_not_obtained"
+    },
+    {
+      "apiId": "280664069",
+      "name": "获取企业及投资者信息（生产经营）",
+      "group": "国内申报业务 > 个税申报 > 个税生产经营 > 投资者信息报送服务",
+      "sourceUrl": "https://openapi.qixiangyun.com/apidoc/docs-site/2393904/api-280664069.md",
+      "indexLine": 852,
+      "opsdeckOperation": "pitIdentity",
+      "implementationStatus": "query_wired",
+      "method": "POST",
+      "requestPath": "/v2/scjy/basic/getEnterpriseAndInvestorInfo",
+      "providerDeclarationLine": 17,
+      "gatewayCallLines": [
+        80
+      ],
+      "availability": "not_verified",
+      "shanxiContractStatus": "current_contract_not_obtained"
+    },
+    {
+      "apiId": "286566700",
+      "name": "异步算税服务",
+      "group": "国内申报业务 > 个税申报 > 个税生产经营 > 个税精准算税服务",
+      "sourceUrl": "https://openapi.qixiangyun.com/apidoc/docs-site/2393904/api-286566700.md",
+      "indexLine": 854,
+      "opsdeckOperation": "pitCalculate",
+      "implementationStatus": "declared_only",
+      "method": "POST",
+      "requestPath": "/v2/scjy/calculateTax/calculateASynIndividualIncomeTax",
+      "providerDeclarationLine": 18,
+      "gatewayCallLines": [],
+      "availability": "not_verified",
+      "shanxiContractStatus": "current_contract_not_obtained"
+    },
+    {
+      "apiId": "286566701",
+      "name": "查询算税反馈结果",
+      "group": "国内申报业务 > 个税申报 > 个税生产经营 > 个税精准算税服务",
+      "sourceUrl": "https://openapi.qixiangyun.com/apidoc/docs-site/2393904/api-286566701.md",
+      "indexLine": 855,
+      "opsdeckOperation": "pitCalculationFeedback",
+      "implementationStatus": "declared_only",
+      "method": "POST",
+      "requestPath": "/v2/scjy/calculateTax/getASynIndividualIncomeTaxFeedback",
+      "providerDeclarationLine": 19,
+      "gatewayCallLines": [],
+      "availability": "not_verified",
+      "shanxiContractStatus": "current_contract_not_obtained"
+    },
+    {
+      "apiId": "278152245",
+      "name": "获取收入费用测算情况及预缴信息",
+      "group": "国内申报业务 > 个税申报 > 个税生产经营 > 个税精准算税服务",
+      "sourceUrl": "https://openapi.qixiangyun.com/apidoc/docs-site/2393904/api-278152245.md",
+      "indexLine": 853,
+      "opsdeckOperation": "pitPrepayment",
+      "implementationStatus": "query_wired",
+      "method": "POST",
+      "requestPath": "/v2/scjy/calculateTax/getRevenueExpenseAndPrepaymentInfo",
+      "providerDeclarationLine": 20,
+      "gatewayCallLines": [
+        82
+      ],
+      "availability": "not_verified",
+      "shanxiContractStatus": "current_contract_not_obtained"
+    },
+    {
+      "apiId": "285032081",
+      "name": "缴款状态查询",
+      "group": "国内申报业务 > 个税申报 > 个税生产经营 > 个税辅助缴款服务",
+      "sourceUrl": "https://openapi.qixiangyun.com/apidoc/docs-site/2393904/api-285032081.md",
+      "indexLine": 870,
+      "opsdeckOperation": "pitPaymentStatus",
+      "implementationStatus": "query_wired",
+      "method": "POST",
+      "requestPath": "/v2/scjy/payment/checkStatus",
+      "providerDeclarationLine": 21,
+      "gatewayCallLines": [
+        328
+      ],
+      "availability": "not_verified",
+      "shanxiContractStatus": "current_contract_not_obtained"
+    },
+    {
+      "apiId": "286566705",
+      "name": "生产经营-申报记录查询",
+      "group": "国内申报业务 > 个税申报 > 个税生产经营 > 查询统计",
+      "sourceUrl": "https://openapi.qixiangyun.com/apidoc/docs-site/2393904/api-286566705.md",
+      "indexLine": 880,
+      "opsdeckOperation": "pitDeclarationStatus",
+      "implementationStatus": "query_wired",
+      "method": "POST",
+      "requestPath": "/v2/scjy/report/checkStatus",
+      "providerDeclarationLine": 22,
+      "gatewayCallLines": [
+        97
+      ],
+      "availability": "not_verified",
+      "shanxiContractStatus": "current_contract_not_obtained"
+    },
+    {
+      "apiId": "280656266",
+      "name": "完税证明开具（生产经营）",
+      "group": "国内申报业务 > 个税申报 > 个税生产经营 > 个税辅助缴款服务",
+      "sourceUrl": "https://openapi.qixiangyun.com/apidoc/docs-site/2393904/api-280656266.md",
+      "indexLine": 875,
+      "opsdeckOperation": "pitTaxCertificate",
+      "implementationStatus": "query_wired",
+      "method": "POST",
+      "requestPath": "/v2/scjy/payment/getWithheldVoucher",
+      "providerDeclarationLine": 23,
+      "gatewayCallLines": [
+        385
+      ],
+      "availability": "not_verified",
+      "shanxiContractStatus": "current_contract_not_obtained"
+    }
+  ],
+  "authentication": {
+    "apiId": "66569900",
+    "name": "获取access_token",
+    "sourceUrl": "https://openapi.qixiangyun.com/apidoc/docs-site/2393904/api-66569900.md",
+    "indexLine": 425,
+    "opsdeckAuth": "application_oauth",
+    "implementationStatus": "authentication_implemented",
+    "method": "",
+    "requestPath": "",
+    "availability": "not_verified",
+    "shanxiContractStatus": "current_contract_not_obtained"
+  }
+}

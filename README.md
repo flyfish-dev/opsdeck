@@ -184,6 +184,7 @@ npm run tauri build
 ### 建议阅读
 
 - [一键报税接入与操作指南](docs/ONE_CLICK_TAX_SETUP.md)
+- [山西官方直连调查、692 项 API 文档目录与当前实现范围](docs/tax-api/2026-12-13/README.md)
 - [税务业务流程与能力矩阵](docs/TAX_WORKFLOW_MATRIX.md)
 - [2026-12-09 税务 API 核验记录与原始来源](docs/tax-api-research-2026-12-09.md)
 - [财税规则核对记录](docs/REGULATIONS_2026-12-09.md)

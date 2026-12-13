@@ -33,6 +33,14 @@ test('tax workflow binds idempotency to form, revision, taxpayer, period and env
   assert.equal(job.idempotencyKey, computeIdempotencyKey(job));
 });
 
+test('v1 task hashes remain byte-for-byte compatible with the released workflow', () => {
+  const job = draft();
+  assert.equal(job.schemaVersion, 1);
+  assert.equal(job.formHash, 'cc5ba4f1445f42725c0fcc67be30658c5ce331cc2c82386e69b9d732836dcb9c');
+  assert.equal(job.idempotencyKey, 'fb8a168198ab72213d2d10507b95109940644ec4ed2ab971511ec918602821cc');
+  assert.equal(job.submissionScopeKey, '660b45ef4a78fe094c54c72e8df1189ac790b71b364cd8ee5ca74f41dcb8de96');
+});
+
 test('tax workflow rejects non-JSON forms and enterprise tax in PIT-only sandbox', () => {
   for (const payload of [{ value: NaN }, { value: undefined }, { value: new Date() }, { value: [1, , 2] }]) assert.throws(() => draft({ payload }));
   assert.throws(() => draft({ taxKind: 'vat_small', environment: 'sandbox' }), /个税/);
@@ -59,6 +67,132 @@ test('changed payload or another ledger cannot bypass the same taxpayer and peri
   assert.throws(() => assertNoDuplicateSubmission([pending], replacement), /已有申报任务/);
   assert.doesNotThrow(() => assertNoDuplicateSubmission([pending], pending));
   assert.doesNotThrow(() => assertNoDuplicateSubmission([pending], draft({ environment: 'sandbox' })));
+});
+
+test('changing production provider accounts cannot bypass pending, unknown or completed filings', () => {
+  const replacement = draft({ tenantId: 'TEST-SECOND-ACCOUNT', sourceBookId: 'SECOND-BOOK', financialRevision: 99, payload: { changed: true } });
+  const paid = feedback(accepted(), { outcome: 'paid', noPaymentRequired: false, dueMinor: 1000, paidMinor: 1000, paymentReference: 'TEST-PAYMENT' });
+  const blockers = [submitting(), accepted(), transitionJob(submitting(), { type: 'transport_unknown', message: '测试超时' }),
+    feedback(), feedback(accepted(), { outcome: 'payment_due', noPaymentRequired: false, dueMinor: 1000 }), paid,
+    transitionJob(paid, { type: 'archive' })];
+  for (const original of blockers) {
+    assert.notEqual(original.submissionScopeKey, replacement.submissionScopeKey);
+    assert.throws(() => assertNoDuplicateSubmission([original], replacement), { code: 'DUPLICATE_SUBMISSION' }, original.status);
+    assert.doesNotThrow(() => validateJob(original));
+  }
+});
+
+test('production business guard is independent of channel identity without enabling another provider', () => {
+  const original = accepted();
+  // This in-memory comparison fixture is not a registered or persisted adapter.
+  const alternate = { ...original, provider: 'test-alternate-channel', submissionScopeKey: 'test-alternate-channel-scope' };
+  const replacement = draft({ tenantId: 'TEST-SECOND-ACCOUNT', taxpayerId: ' test-taxpayer-only ' });
+  assert.throws(() => assertNoDuplicateSubmission([alternate], replacement), { code: 'DUPLICATE_SUBMISSION' });
+  assert.throws(() => validateJob(alternate), { code: 'INVALID_STORE' });
+  assert.equal(original.provider, 'qixiangyun');
+});
+
+test('business guard isolates other taxpayers, tax kinds, periods and sandbox accounts', () => {
+  const original = accepted();
+  for (const overrides of [{ taxpayerId: 'TEST-OTHER-TAXPAYER' }, { taxKind: 'stamp' }, { period: '2027-10' }, { environment: 'sandbox' }]) {
+    assert.doesNotThrow(() => assertNoDuplicateSubmission([original], draft({ tenantId: 'TEST-SECOND-ACCOUNT', ...overrides })));
+  }
+  const sandboxOriginal = accepted(submitting(reviewed(draft({ environment: 'sandbox' }))));
+  assert.doesNotThrow(() => assertNoDuplicateSubmission([sandboxOriginal], draft({ environment: 'sandbox', tenantId: 'TEST-SECOND-ACCOUNT' })));
+  assert.throws(() => assertNoDuplicateSubmission([sandboxOriginal], draft({ environment: 'sandbox' })), { code: 'DUPLICATE_SUBMISSION' });
+});
+
+test('PIT cumulative filing periods cannot be duplicated by switching between monthly and quarterly labels', () => {
+  for (const [quarter, month] of [['2026-Q1', '2026-03'], ['2026-Q2', '2026-06'], ['2026-Q3', '2026-09'], ['2026-Q4', '2026-12'], ['2026', '2026-12']]) {
+    const original = accepted(submitting(reviewed(draft({ period: quarter }))));
+    for (const tenantId of ['TEST-ORG', 'TEST-SECOND-ACCOUNT']) {
+      const replacement = draft({ period: month, tenantId });
+      assert.notEqual(original.submissionScopeKey, replacement.submissionScopeKey);
+      assert.throws(() => assertNoDuplicateSubmission([original], replacement), { code: 'DUPLICATE_SUBMISSION' });
+    }
+    const monthOriginal = accepted(submitting(reviewed(draft({ period: month }))));
+    assert.throws(() => assertNoDuplicateSubmission([monthOriginal], draft({ period: quarter })), { code: 'DUPLICATE_SUBMISSION' });
+  }
+});
+
+test('PIT period normalization distinguishes subsequent periods and other years from VAT reporting ranges', () => {
+  const pit = feedback(accepted(submitting(reviewed(draft({ period: '2026-Q3' })))));
+  for (const period of ['2026-10', '2025-09', '2027-Q3']) {
+    assert.doesNotThrow(() => assertNoDuplicateSubmission([pit], draft({ period, tenantId: 'TEST-SECOND-ACCOUNT' })));
+  }
+  assert.throws(() => assertNoDuplicateSubmission([pit], draft({ period: '2026-08' })), { code: 'PIT_LATER_PERIOD_ALREADY_FILED' });
+  const vat = accepted(submitting(reviewed(draft({ taxKind: 'vat_small', period: '2026-Q3' }))));
+  assert.doesNotThrow(() => assertNoDuplicateSubmission([vat], draft({ taxKind: 'vat_small', period: '2026-09' })));
+});
+
+test('unresolved cumulative PIT sends block both earlier and later periods across accounts', () => {
+  for (const [priorPeriod, nextPeriod] of [['2026-03', '2026-Q2'], ['2026-Q2', '2026-03']]) {
+    const sent = submitting(reviewed(draft({ period: priorPeriod })));
+    for (const original of [sent, accepted(sent), transitionJob(sent, { type: 'transport_unknown', message: '测试待核验' })]) {
+      assert.throws(() => assertNoDuplicateSubmission([original], draft({ period: nextPeriod, tenantId: 'TEST-SECOND-ACCOUNT' })), { code: 'PIT_YEAR_UNRESOLVED' });
+    }
+  }
+});
+
+test('later PIT periods wait for confirmed prior payment while settled consecutive returns remain possible', () => {
+  const prior = accepted(submitting(reviewed(draft({ period: '2026-Q3' }))));
+  const candidate = draft({ period: '2026-10', tenantId: 'TEST-SECOND-ACCOUNT' });
+  for (const original of [feedback(prior, { noPaymentRequired: false }), feedback(prior, { outcome: 'payment_due', dueMinor: 0, noPaymentRequired: false }),
+    feedback(prior, { outcome: 'payment_due', dueMinor: 1000, noPaymentRequired: false })]) {
+    assert.throws(() => assertNoDuplicateSubmission([original], candidate), { code: 'PIT_PRIOR_PAYMENT_UNRESOLVED' });
+  }
+  const paid = feedback(prior, { outcome: 'paid', noPaymentRequired: false, dueMinor: 1000, paidMinor: 1000, paymentReference: 'TEST-PAID' });
+  for (const original of [feedback(prior), paid, transitionJob(paid, { type: 'archive' })]) {
+    assert.doesNotThrow(() => assertNoDuplicateSubmission([original], candidate));
+    assert.throws(() => assertNoDuplicateSubmission([original], draft({ period: '2026-08' })), { code: 'PIT_LATER_PERIOD_ALREADY_FILED' });
+  }
+  const cancelled = manual(prior, { outcome: 'cancelled', declarationEvidence: officialEvidence('TEST-CANCEL-PERIOD'), dueMinor: 0 });
+  assert.doesNotThrow(() => assertNoDuplicateSubmission([cancelled], draft({ period: '2026-09' })));
+});
+
+test('serialized store intents prevent two cumulative periods from being sent concurrently', async t => {
+  const directory = await temporary(t), store = await openTaxStore({ directory }); t.after(() => store.close());
+  const jobs = [reviewed(draft({ period: '2026-03' })), reviewed(draft({ period: '2026-06', tenantId: 'TEST-SECOND-ACCOUNT' }))];
+  await store.transact(state => { state.jobs.push(...jobs); });
+  const results = await Promise.allSettled(jobs.map(job => store.transact(state => {
+    const index = state.jobs.findIndex(candidate => candidate.id === job.id);
+    assertNoDuplicateSubmission(state.jobs, state.jobs[index]);
+    state.jobs[index] = submitting(state.jobs[index]);
+  })));
+  assert.equal(results.filter(result => result.status === 'fulfilled').length, 1);
+  const rejected = results.find(result => result.status === 'rejected');
+  assert.ok(rejected && rejected.status === 'rejected'); assert.equal(rejected.reason.code, 'PIT_YEAR_UNRESOLVED');
+  const state = await store.read(); assert.equal(state.jobs.filter(job => job.status === 'submitting').length, 1);
+  assert.equal(state.jobs.filter(job => job.status === 'reviewed').length, 1);
+});
+
+test('cross-account filing scope is released only by a nonblocking original outcome', () => {
+  const replacement = draft({ tenantId: 'TEST-SECOND-ACCOUNT' });
+  const rejected = transitionJob(submitting(), { type: 'provider_rejected', message: '测试：明确未受理' });
+  const cancelled = manual(accepted(), { outcome: 'cancelled', declarationEvidence: officialEvidence('TEST-CANCELLATION'), dueMinor: 0 });
+  for (const original of [draft(), reviewed(), rejected, cancelled, transitionJob(cancelled, { type: 'archive' })]) {
+    assert.doesNotThrow(() => assertNoDuplicateSubmission([original], replacement));
+  }
+});
+
+test('legacy cross-account conflicts remain readable for resolution while every new filing stays blocked', async t => {
+  const directory = await temporary(t);
+  const original = accepted();
+  const other = accepted(submitting(reviewed(draft({ tenantId: 'TEST-SECOND-ACCOUNT' }))));
+  let store = await openTaxStore({ directory });
+  // A v1 store could legally contain this conflict before the business guard.
+  await store.transact(state => { state.jobs.push(original, other); });
+  await store.close();
+  store = await openTaxStore({ directory }); t.after(() => store.close());
+  const state = await store.read();
+  assert.deepEqual(state.jobs, [original, other]);
+  assert.throws(() => assertNoDuplicateSubmission(state.jobs, draft({ tenantId: 'TEST-THIRD-ACCOUNT' })), { code: 'DUPLICATE_SUBMISSION' });
+  await store.transact(next => { next.jobs[0] = manual(next.jobs[0], { outcome: 'cancelled', declarationEvidence: officialEvidence('TEST-CANCEL-ONE'), dueMinor: 0 }); });
+  const persisted = await store.read();
+  assert.throws(() => assertNoDuplicateSubmission(persisted.jobs, draft({ tenantId: 'TEST-THIRD-ACCOUNT' })), { code: 'DUPLICATE_SUBMISSION' });
+  assert.equal(persisted.jobs[0].status, 'cancelled'); assert.equal(persisted.jobs[1].status, 'processing');
+  assert.equal(persisted.jobs[0].idempotencyKey, original.idempotencyKey);
+  assert.equal(persisted.jobs[1].submissionScopeKey, other.submissionScopeKey);
 });
 
 test('transport uncertainty cannot become retryable; known task stays available for polling', () => {

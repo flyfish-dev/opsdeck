@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { createTaxGateway } from '../server/gateway.mjs';
 import { openTaxStore } from '../server/store.mjs';
+import { createJob, transitionJob } from '../server/workflow.mjs';
 import { ProviderError } from '../server/qixiangyun.mjs';
 import { createEmptyState, applyAction, calculateTax, validateState } from '../src/core/index';
 import type { PlatformState, PlatformAction } from '../src/core/types';
@@ -77,7 +78,7 @@ function mockProvider() {
     versionData: { businessStatus: 3, code: '2000', serviceCode: 'vat-version-upgrade', aggOrgId: CONFIG.tenantId, taskId: 'TEST-VERSION-TASK', result: { isNewVat: 'Y', upgradeDate: '2026-09' } } as any,
     certificateData: { yjns: [{ ...PERSON, jkzt: '0', jksbyy: '成功', wszmlb: [Buffer.from('%PDF-1.7\n% SYNTHETIC INTEGRATION FIXTURE\n%%EOF\n').toString('base64')] }], ndhj: [] } as any,
     declarationData: { yjnslb: [], ndhjlb: [] } as any,
-    submitted: null as any, onSubmit: null as (() => Promise<void>) | null };
+    submitted: null as any, submissionResponse: undefined as any, onSubmit: null as (() => Promise<void>) | null };
   const accepted = (data: unknown) => ({ code: '2000', success: true, reqId: 'TEST-PROVIDER-REQ', data });
   return { calls, control, count: (operation: string) => calls.filter(call => call.operation === operation).length,
     provider: { async authenticate() {
@@ -104,7 +105,7 @@ function mockProvider() {
         if (control.onSubmit) await control.onSubmit();
         if (control.submitError) throw control.submitError;
         control.submitted = structuredClone(payload);
-        return accepted({ taskId: TASK_ID });
+        return control.submissionResponse === undefined ? accepted({ taskId: TASK_ID }) : control.submissionResponse;
       }
       if (operation === 'pitFeedback') {
         if (control.queryError) throw control.queryError;
@@ -184,6 +185,18 @@ async function http(h: { port: number }, route: string, options: { method?: stri
     req.end();
   });
 }
+
+test('an unimplemented provider is rejected before opening the store, reading credentials or invoking transport', async () => {
+  const accesses: string[] = [];
+  const untouched = (label: string) => new Proxy({}, { get(_target, key) {
+    accesses.push(`${label}.${String(key)}`); throw new Error('unsupported providers must stop before using configuration or transport');
+  } });
+  for (const providerId of ['shanxi_official', 'unknown', '__proto__', 'constructor', '', null]) {
+    await assert.rejects(createTaxGateway({ providerId, config: untouched('config'), provider: untouched('transport') }),
+      { code: 'UNSUPPORTED_PROVIDER', statusCode: 409 });
+  }
+  assert.deepEqual(accesses, []);
+});
 
 test('gateway prepares a reviewed real-core ledger with cumulative period and fresh live identity/prepayment evidence', async t => {
   const h = await harness(t);
@@ -390,6 +403,22 @@ test('acceptance persistence failure retains unknown outcome and cannot reissue 
   const refreshed = await h.service.refresh(job.id);
   assert.equal(refreshed.status, 'unknown'); assert.equal(h.count('pitSubmit'), 1);
   assert.equal((await h.durable.read()).jobs[0].status, 'unknown');
+});
+
+test('an unrecognized acceptance retains the original response and one send intent without retrying the declaration', async t => {
+  const h = await harness(t), job = await ready(h);
+  const raw = { code: '2000', success: true, reqId: 'TEST-UNRECOGNIZED-ACCEPTANCE', data: { acknowledgement: 'TEST-UNSUPPORTED-SHAPE' } };
+  h.control.submissionResponse = raw;
+  const result = await h.service.submit(job.id, confirmation(job, h.book));
+  assert.equal(result.status, 'unknown'); assert.equal(result.attempts, 1); assert.equal(result.providerTaskId, '');
+  assert.equal(result.snapshot.lastProviderError.code, 'ACCEPTANCE_SCHEMA_UNKNOWN');
+  assert.deepEqual(result.snapshot.submissionResponse, raw);
+  assert.equal(result.receipts.length, 0);
+  await h.service.submit(job.id, confirmation(job, h.book));
+  const refreshed = await h.service.refresh(job.id);
+  assert.equal(refreshed.status, 'unknown'); assert.deepEqual(refreshed.snapshot.submissionResponse, raw);
+  assert.equal(h.count('pitSubmit'), 1); assert.equal(h.count('pitFeedback'), 0);
+  assert.deepEqual((await h.durable.read()).jobs[0].snapshot.submissionResponse, raw);
 });
 
 test('provider timeout preserves one durable intent and refresh cannot invent an acceptance ID', async t => {
@@ -682,4 +711,54 @@ test('loopback writes require the current CSRF token and valid JSON before touch
   const unsupported = await http(h, '/api/tax/status', { method: 'PUT' });
   assert.equal(unsupported.status, 405); assert.equal(unsupported.body.error.code, 'METHOD_NOT_ALLOWED');
   assert.equal((await h.durable.read()).jobs.length, 0); assert.equal(h.calls.length, 0);
+});
+
+function previousAccountPitTask() {
+  let job = createJob({ environment: 'production', tenantId: 'TEST-OLD-ACCOUNT', taxpayerId: TAXPAYER_ID, taxpayerName: NAME,
+    taxKind: 'pit_business_a', period: '2026-10', sourceBookId: 'TEST-OLD-BOOK', sourceFilingId: 'TEST-OLD-FILING', financialRevision: 1,
+    snapshot: { calculation: { endDate: '2026-10-31' } }, payload: { fixture: 'previous-account-return' }, expectedTaxMinor: 1000 }, { now: AT });
+  job = transitionJob(job, { type: 'review', financialRevision: job.financialRevision, formHash: job.formHash, acknowledged: true }, { now: AT });
+  job = transitionJob(job, { type: 'begin_submit', financialRevision: job.financialRevision, formHash: job.formHash, confirmation: TAXPAYER_ID }, { now: AT });
+  return transitionJob(job, { type: 'accepted', taskId: 'TEST-OLD-TASK' }, { now: AT });
+}
+function previousAccountPaid(job: any) {
+  return transitionJob(job, { type: 'feedback', feedback: { source: 'provider', taskId: job.providerTaskId, outcome: 'paid',
+    reference: 'TEST-OLD-DECLARATION', paymentReference: 'TEST-OLD-PAYMENT', dueMinor: 1000, paidMinor: 1000,
+    message: '纯测试夹具：前期独立缴款已核实', raw: { fixture: 'verified-prior-payment' }, receivedAt: AT } }, { now: AT });
+}
+
+test('preparation retains verified PIT payments from another account before any provider request', async t => {
+  const h = await harness(t);
+  await h.durable.transact(state => { state.jobs.push(previousAccountPaid(previousAccountPitTask())); });
+  await assert.rejects(h.service.prepare(preparation(h.book)), { code: 'PREPAYMENT_BELOW_KNOWN_API' });
+  assert.equal(h.calls.length, 0); assert.equal((await h.durable.read()).jobs.length, 1);
+});
+
+test('transaction rejects a new cumulative PIT send while another account still has an unresolved period', async t => {
+  const h = await harness(t), job = await ready(h);
+  await h.durable.transact(state => { state.jobs.push(previousAccountPitTask()); });
+  await assert.rejects(h.service.submit(job.id, confirmation(job, h.book)), { code: 'PIT_YEAR_UNRESOLVED' });
+  assert.equal(h.count('pitSubmit'), 0);
+  assert.equal((await h.durable.read()).jobs.find(item => item.id === job.id).status, 'reviewed');
+});
+
+test('transaction rechecks a prior payment that becomes verified during asynchronous submit preflight', async t => {
+  const h = await harness(t), job = await ready(h), prior = previousAccountPitTask();
+  await h.durable.transact(state => { state.jobs.push(prior); });
+  const originalRequest = h.provider.request;
+  h.provider.request = async (operation: string, payload: any) => {
+    const raw = await originalRequest(operation, payload);
+    if (operation === 'pitDeclarationStatus') {
+      await h.durable.transact(state => {
+        const index = state.jobs.findIndex(item => item.id === prior.id);
+        state.jobs[index] = previousAccountPaid(state.jobs[index]);
+      });
+    }
+    return raw;
+  };
+  await assert.rejects(h.service.submit(job.id, confirmation(job, h.book)), { code: 'PREPAYMENT_BELOW_KNOWN_API' });
+  assert.equal(h.count('pitDeclarationStatus'), 1); assert.equal(h.count('pitSubmit'), 0);
+  const state = await h.durable.read();
+  assert.equal(state.jobs.find(item => item.id === prior.id).status, 'paid');
+  assert.equal(state.jobs.find(item => item.id === job.id).status, 'reviewed');
 });

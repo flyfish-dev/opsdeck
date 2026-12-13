@@ -174,12 +174,58 @@ export function createJob(input, options = {}) {
   return job;
 }
 
-/** Called inside the durable store transaction before recording begin_submit. */
-export function assertNoDuplicateSubmission(jobs, candidate) {
+function assertNoDuplicateChannelSubmission(jobs, candidate) {
   for (const other of jobs) {
     if (other.id === candidate.id) continue;
     if (other.submissionScopeKey === candidate.submissionScopeKey && blocksSubmission(other)) {
       fail('DUPLICATE_SUBMISSION', `该主体、税种和所属期已有申报任务（${other.id}）。请查询原任务；更正或作废应走对应办理流程。`);
+    }
+  }
+}
+
+/**
+ * A production filing belongs to the taxpayer, not to a provider account.
+ * Compare business fields without changing persisted v1 hashes or bindings.
+ * Sandbox accounts retain their separate test scopes.
+ */
+function businessPeriod(job) {
+  if (job.taxKind !== 'pit_business_a') return job.period;
+  const match = /^(\d{4})(?:-(0[1-9]|1[0-2]|Q[1-4]))?$/.exec(job.period);
+  if (!match) return job.period;
+  // PIT A is cumulative (from the verified opening date in its first year).
+  // September and Q3 have the same cut-off despite different ledger labels.
+  const month = !match[2] ? 12 : match[2].startsWith('Q') ? Number(match[2].slice(1)) * 3 : Number(match[2]);
+  return `${match[1]}-${String(month).padStart(2, '0')}`;
+}
+
+function sameProductionFiling(left, right) {
+  return left.environment === 'production' && right.environment === 'production'
+    && left.taxpayerId.trim().toUpperCase() === right.taxpayerId.trim().toUpperCase()
+    && left.taxKind === right.taxKind && businessPeriod(left) === businessPeriod(right);
+}
+
+/** Called inside the durable store transaction before recording begin_submit. */
+export function assertNoDuplicateSubmission(jobs, candidate) {
+  assertNoDuplicateChannelSubmission(jobs, candidate);
+  for (const other of jobs) {
+    if (other.id !== candidate.id && blocksSubmission(other) && sameProductionFiling(other, candidate)) {
+      fail('DUPLICATE_SUBMISSION', `该纳税主体、税种和所属期已有申报任务（${other.id}）。更换服务商账户或接入通道不能重复申报，请恢复原任务的绑定查询原任务，或登记经核验的正式办理结果。`);
+    }
+    if (other.id === candidate.id || other.environment !== 'production' || candidate.environment !== 'production'
+      || other.taxpayerId.trim().toUpperCase() !== candidate.taxpayerId.trim().toUpperCase()
+      || other.taxKind !== 'pit_business_a' || candidate.taxKind !== 'pit_business_a'
+      || other.period.slice(0, 4) !== candidate.period.slice(0, 4) || !blocksSubmission(other)) continue;
+    // All A returns for this single-operator model are cumulative. A successful
+    // remote list can lag a local send, so another period must not race an
+    // unresolved request or drop a prior payment that has not been verified.
+    if (['submitting', 'processing', 'unknown'].includes(other.status)) {
+      fail('PIT_YEAR_UNRESOLVED', `本年度经营所得仍有已发送但结果未核实的任务（${other.id}）。请先核验原申报，再准备或提交其他期间，避免累计申报与预缴金额重叠。`);
+    }
+    if (businessPeriod(other) > businessPeriod(candidate)) {
+      fail('PIT_LATER_PERIOD_ALREADY_FILED', `本年度后续期间已有经营所得申报任务（${other.id}）。请核实原申报及正式更正顺序，不能直接补报此前 A 表。`);
+    }
+    if (businessPeriod(other) < businessPeriod(candidate) && !['paid', 'not_required'].includes(other.payment.status)) {
+      fail('PIT_PRIOR_PAYMENT_UNRESOLVED', `前期经营所得申报（${other.id}）的缴款仍未结清或核实。请先核对缴款及累计预缴，再自动报送后续期间。`);
     }
   }
 }
@@ -395,6 +441,10 @@ export function validateTaxStoreState(state) {
   const ids = new Set();
   for (const job of state.jobs) { validateJob(job); requireThat(!ids.has(job.id), 'INVALID_STORE', '申报任务编号重复。'); ids.add(job.id); }
   const active = state.jobs.filter(blocksSubmission);
-  for (const job of active) assertNoDuplicateSubmission(active, job);
+  // Keep the v1 persisted-store invariant. Older stores may already contain
+  // conflicting filings under different accounts; they must remain readable
+  // so each original request can be queried and independently resolved. The
+  // stronger business-scope guard above blocks every new prepare/send intent.
+  for (const job of active) assertNoDuplicateChannelSubmission(active, job);
   return state;
 }

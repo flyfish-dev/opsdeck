@@ -1,0 +1,141 @@
+{
+  "schemaVersion": 1,
+  "checkedAtUtc": "2026-12-13T09:42:59.267543+00:00",
+  "userTimeZone": "Asia/Tokyo",
+  "version": "0.11.3",
+  "baselineCommit": "36dfa2361ca95eb62ba71c433bc81ff1f9afed21",
+  "sourceCommit": "Commit containing this verification file; bound additionally by the SHA-256 map below.",
+  "nodeVersion": "v24.24.0",
+  "sourceReleaseGate": {
+    "schemaVersion": 1,
+    "version": "0.11.3",
+    "sourceCommit": null,
+    "runId": null,
+    "checks": {
+      "typecheck": {
+        "status": "passed",
+        "detail": "Passed on Node v24.24.0"
+      },
+      "business-tests": {
+        "status": "passed",
+        "detail": "324 tests passed on Node v24.24.0"
+      },
+      "release-tests": {
+        "status": "passed",
+        "detail": "Passed on Node v24.24.0"
+      },
+      "build": {
+        "status": "passed",
+        "detail": "Passed on Node v24.24.0"
+      },
+      "frontend-build": {
+        "status": "passed",
+        "detail": "Passed on Node v24.24.0"
+      },
+      "gateway-build": {
+        "status": "passed",
+        "detail": "Passed on Node v24.24.0"
+      },
+      "local-server-startup": {
+        "status": "passed",
+        "detail": "Passed on Node v24.24.0"
+      }
+    }
+  },
+  "tests": {
+    "business": {
+      "command": "npm test",
+      "passed": 324,
+      "failed": 0,
+      "skipped": 0,
+      "exitCode": 0
+    },
+    "releaseTools": {
+      "command": "npm run test:release",
+      "passed": 84,
+      "failed": 0,
+      "exitCode": 0
+    }
+  },
+  "commands": {
+    "npm run check": 0,
+    "npm run build": 0,
+    "npm run check:release": 0,
+    "git diff --check": 0
+  },
+  "runtimeSmoke": {
+    "checkedAt": "2026-12-13T09:42:14.773258+00:00",
+    "command": "node scripts/serve.mjs",
+    "compiledGateway": true,
+    "loopbackOnly": true,
+    "staticRootStatus": 200,
+    "contentSecurityPolicyVerified": true,
+    "provider": "qixiangyun",
+    "credentialsConfigured": false,
+    "submissionEnabled": false,
+    "jobsInitiallyEmpty": true,
+    "configurationDiagnosticsReadOnly": true,
+    "configurationDiagnosticsReady": false,
+    "realTaxRequestsSent": false,
+    "dataDirectory": "isolated temporary directory",
+    "exitCode": 0
+  },
+  "catalog": {
+    "apiDocumentEntries": 692,
+    "explanatoryDocumentEntries": 417,
+    "existingBusinessOperationsMapped": 19,
+    "authenticationOperationsMappedSeparately": 1,
+    "allCurrentAvailability": "not_verified",
+    "sourceVisibleTextSha256": "6d9f95009589f8e8a46a27e5dc765d9251cff311d12912846544e68fe5656a38",
+    "factExportByteForByteReproduced": true,
+    "factsContainFullCommercialDocumentText": false
+  },
+  "compatibility": {
+    "releasedV1HashFixturesPassed": true,
+    "existingCrossAccountHistoryReadable": true,
+    "wireProtocolRegressionPassed": true,
+    "registeredProviders": [
+      "qixiangyun"
+    ]
+  },
+  "focusedReview": {
+    "crossAccountBusinessDuplicates": true,
+    "monthlyQuarterlyCutoffAliases": true,
+    "sameYearCumulativeOrdering": true,
+    "latestPaymentCheckedInsidePrepareAndSubmitTransactions": true,
+    "samePeriodCancelledPaidRefundGate": true,
+    "independentFinalReview": "No remaining delivery-blocking finding after the same-period refund fix."
+  },
+  "externalValidation": {
+    "shanxiCurrentProtocolObtained": false,
+    "shanxiAdapterEnabled": false,
+    "shanxiLiveIntegrationCompleted": false,
+    "allQxyBusinessCapabilitiesImplemented": false,
+    "productionTaxFilingSent": false,
+    "productionPaymentSent": false,
+    "productionCancellationOrRefundSent": false
+  },
+  "knownNonblockingBuildWarnings": [
+    "Existing mixed static/dynamic Tauri API import does not split into a separate chunk.",
+    "Existing frontend main bundle exceeds the Vite 500 kB advisory threshold."
+  ],
+  "sourceFileSha256": {
+    "README.md": "fe2911a6c47717db5c660d03dd8b56f310585892b1c3c3857cbafe553bf6e882",
+    "docs/ONE_CLICK_TAX_SETUP.md": "6b5bc955e64832ffc665918185e72a9eae3e347be258b3b8e6e874b8772540c4",
+    "docs/tax-api/2026-12-13/QIXIANGYUN_CAPABILITY_AUDIT.md": "f6153084ce46d5e67b2c836a16feae272da0dc9900d0edc29214ce3e3b2424fc",
+    "docs/tax-api/2026-12-13/README.md": "0a456c0a6f2630493022036175db773d3b879f7e2bb66f1bf8b58c9a33414600",
+    "docs/tax-api/2026-12-13/qxy-api-catalog.csv": "cafd42be8e85361b1f4e02da3e108376d4c56631cd1e81fbae070cd8fb67a6d5",
+    "docs/tax-api/2026-12-13/qxy-api-catalog.json": "0553aafb26aedcd4993a3f1aed59dd1cdd924878ac876544422b883f08e96202",
+    "docs/tax-api/2026-12-13/qxy-operation-map.json": "b7cd2b12a20cb4a8b531651f4c3895c50aec415477a3944cbcf43e44812b79d6",
+    "scripts/export-qxy-catalog-facts.py": "1d6885c76a235d3bd0e1c3c1f522cd0c8680034451fbbe22651414b132b13576",
+    "server/gateway.mjs": "432a333f64b7427dc7856d52f8eff5602b11a264d56c0aa971a932739a738426",
+    "server/prepayments.mjs": "24ff6ce93aa5c37152327a9c75cd79f7e4a698ac5620fca769bffba7748f6129",
+    "server/providers/index.mjs": "496bc33c56d5d37bdf12f3ef97f37987d5e648b6c70201a6f83960e0f9255193",
+    "server/providers/qixiangyun.mjs": "5b8661b03006fc7d89c38dc44123465278d56ec9bf4608551d53c76908ec7c27",
+    "server/workflow.mjs": "e1f2201e839bb71a2a9245f898be8c84711431da9abf8dba0646e39fd6b4bf51",
+    "tests/tax-gateway.test.ts": "b839f7e5b411362b1ef96bfa78f9fd60b87a362cae21e2671ccf4af6036c4d49",
+    "tests/tax-prepayments.test.ts": "0efa8408a8fccb519227d8df90b3f66597060acd9293ed983bec7d1e7aececf4",
+    "tests/tax-provider.test.ts": "d0abe94d50b6aaf88a1b021aa125a474f33cf25ee769ff183c5f64df8606d213",
+    "tests/tax-workflow.test.ts": "783e3c5084e179d10dc2693ab6228f03dcce1ac70c321ab0740618428eb108b7"
+  }
+}

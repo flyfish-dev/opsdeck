@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { createQixiangyunClient, md5, signRequest } from '../server/qixiangyun.mjs';
 import { parsePitFeedback, parsePitPayment, parseVatFeedback, taskIdFromAcceptance } from '../server/feedback.mjs';
 import { parseVatVersion } from '../server/vat-version.mjs';
+import { createTaxProvider, SUPPORTED_TAX_PROVIDERS } from '../server/providers/index.mjs';
 
 // These are deterministic protocol fixtures. No live credentials, tax submission,
 // provider sandbox, banking endpoint or network fetch is used by this test suite.
@@ -75,6 +76,53 @@ function paymentRaw(overrides: Record<string, unknown> = {}) {
   return { code: '2000', success: true, reqId: 'TEST-PAYMENT-QUERY', data: [{ ...PERSON, jkzt: 0, sbzt: '7',
     kkfhlb: [{ kkfhDm: '000', kkfhmc: '缴款成功', sjse: '123.45' }], ...overrides }] };
 }
+
+test('only the implemented QXY business protocol can be constructed and unavailable authentication sends nothing', async () => {
+  assert.deepEqual(SUPPORTED_TAX_PROVIDERS, ['qixiangyun']);
+  const requests: string[] = [];
+  const transport = { async request(operation: string) { requests.push(operation); assert.fail('no business request expected'); } };
+  for (const providerId of ['shanxi_official', '__proto__', 'constructor', '', null]) {
+    assert.throws(() => createTaxProvider(CONFIG, { providerId, transport }), { code: 'UNSUPPORTED_PROVIDER' });
+  }
+  const provider = createTaxProvider(CONFIG, { transport, now: () => AT });
+  assert.equal(provider.id, 'qixiangyun');
+  await assert.rejects(provider.authenticate(), { code: 'AUTH_DIAGNOSTIC_UNAVAILABLE' });
+  assert.deepEqual(requests, []);
+});
+
+test('the business adapter preserves the exact submission bytes and independently verifies declaration and payment replies', async () => {
+  const target = job(), declaration = pitRaw(), payment = paymentRaw();
+  const wire = clientWith([
+    login(),
+    call => {
+      assert.equal(call.url, API + '/v2/scjy/report/send');
+      assert.equal(call.init.body, JSON.stringify(target.payload));
+      return ok({ taskId: TASK_ID });
+    },
+    call => {
+      assert.equal(call.url, API + '/v2/scjy/report/getFeedback');
+      assert.deepEqual(call.json, { aggOrgId: 'TEST-ORG', accountId: 'TEST-ACCOUNT', taskId: TASK_ID });
+      return response(declaration);
+    },
+    call => {
+      assert.equal(call.url, API + '/v2/scjy/payment/checkStatus');
+      assert.deepEqual(call.json, { aggOrgId: 'TEST-ORG', accountId: 'TEST-ACCOUNT', skssqq: '20260101', skssqz: '20260930', bbmc: '1' });
+      return response(payment);
+    },
+  ]);
+  const provider = createTaxProvider({ ...CONFIG, tenantId: 'TEST-ORG', accountId: 'TEST-ACCOUNT' }, { transport: wire.client, now: () => AT });
+  const accepted = await provider.submitDeclaration(target);
+  assert.deepEqual(provider.parseAcceptance(accepted), { taskId: TASK_ID, requestId: 'TEST-REQ' });
+  assert.equal(accepted.data.taskId, TASK_ID);
+  const feedback = await provider.declarationFeedback(target);
+  assert.equal(feedback.outcome, 'payment_due'); assert.equal(feedback.dueMinor, 12345);
+  assert.deepEqual(feedback.raw, declaration);
+  const queried = await provider.paymentFeedback({ ...target, externalReference: feedback.reference });
+  assert.equal(queried.feedback.outcome, 'paid'); assert.equal(queried.feedback.paidMinor, 12345);
+  assert.deepEqual(queried.raw, payment); assert.deepEqual(queried.feedback.raw, payment);
+  assert.equal(wire.calls.filter(call => call.url.endsWith('/report/send')).length, 1);
+  wire.assertConsumed();
+});
 
 test('QXY signature matches the published hexadecimal-MD5-to-Base64 vector exactly', () => {
   // Published verification vector, not account credentials:

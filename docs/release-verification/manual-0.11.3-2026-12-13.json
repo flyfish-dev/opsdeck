@@ -1,0 +1,797 @@
+{
+  "schema": "opsdeck.manual-artifact-verification.v2",
+  "status": "final_artifacts_verified",
+  "checkedAtUtc": "2026-12-13T09:58:54.758257+00:00",
+  "applicationBaseCommit": "ba525e7d8a6c93f8eaa652ceef4a3ceca994a276",
+  "applicationSourceCommit": null,
+  "applicationSourceCommitBinding": "This verification is committed together with the listed source file hashes. The saved delivery QA records the resulting unified commit after publication.",
+  "applicableVersions": "0.11.3 preview series",
+  "screenshotBaselineReleaseTag": "v0.11.3-preview.20",
+  "guideSourceSha256": "9ba2b46da1b901c92e5ea4856a629251db044814e300959a4042ba19422f6b0e",
+  "guideSourceCommitBinding": "The guide and this verification are committed together; guideSourceSha256 binds the exact document. The saved delivery QA records the resulting commit.",
+  "sourceBindings": [
+    {
+      "path": "docs/USER_GUIDE.md",
+      "sha256": "9ba2b46da1b901c92e5ea4856a629251db044814e300959a4042ba19422f6b0e",
+      "bytes": 67361
+    },
+    {
+      "path": "docs/USER_GUIDE_SCREENSHOT_PLAN.json",
+      "sha256": "49865e84a411adc071edc762d56a9f38101613974a2a87ddf1e1c3dd57bb614d",
+      "bytes": 45319
+    },
+    {
+      "path": "docs/user-guide/screenshot-captions.json",
+      "sha256": "085642241bf96fc44d34d33d33448c5f0529a9b2feddd5fc5eab24ba0f21b2c1",
+      "bytes": 23591
+    },
+    {
+      "path": "website/scripts/build-user-guide.py",
+      "sha256": "e2c65006d716d8e305a06cab2cbb2bea9b101292939db0c57dd297aa1c251f0b",
+      "bytes": 17288
+    },
+    {
+      "path": "server/workflow.mjs",
+      "sha256": "e1f2201e839bb71a2a9245f898be8c84711431da9abf8dba0646e39fd6b4bf51",
+      "bytes": 36580
+    },
+    {
+      "path": "server/prepayments.mjs",
+      "sha256": "24ff6ce93aa5c37152327a9c75cd79f7e4a698ac5620fca769bffba7748f6129",
+      "bytes": 4964
+    },
+    {
+      "path": "server/providers/qixiangyun.mjs",
+      "sha256": "5b8661b03006fc7d89c38dc44123465278d56ec9bf4608551d53c76908ec7c27",
+      "bytes": 20291
+    },
+    {
+      "path": "src/workspace/TaxApi.tsx",
+      "sha256": "9acf116e4bf8ba1e4c219c0a632a7b47ffc7af5c28369a34e4e8e6d234e4ee6b",
+      "bytes": 83970
+    },
+    {
+      "path": "src/tax/manual-resolution.ts",
+      "sha256": "3e06145d1ec843158430af5960c66cc11fa4dfbced2c523a9a8d99c226e5b3c6",
+      "bytes": 547
+    },
+    {
+      "path": "tests/tax-manual-resolution.test.ts",
+      "sha256": "6be04c65d1780c9e9b0dd5c9b992459c90441f62cdffebbdcfd1fcd815cc3015",
+      "bytes": 6255
+    }
+  ],
+  "chapters": 20,
+  "uniqueRealScreenshots": 35,
+  "imagePlacements": 40,
+  "newScreenshotCount": 0,
+  "allBaselineScreenshotBytesPreserved": true,
+  "pdf": {
+    "pages": 81,
+    "outlineEntries": 22,
+    "imagePlacements": 40,
+    "uniqueEmbeddedImages": 35,
+    "allEmbeddedImagesByteIdenticalToOriginals": true,
+    "allCaptionsOnImagePage": true,
+    "researchLinkPresent": true
+  },
+  "html": {
+    "selfContained": true,
+    "externalContentResources": [],
+    "chapterCount": 20,
+    "imagePlacements": 40,
+    "figures": 40,
+    "allImageBytesAndOrderMatchSource": true,
+    "researchLinkPresent": true
+  },
+  "structuralChecks": {
+    "blankPages": 0,
+    "outOfBoundsTextOrImages": 0,
+    "bodyFooterOverlaps": 0,
+    "textImageOverlaps": 0,
+    "captionsOnDifferentPages": 0,
+    "replacementCharacters": 0,
+    "screenshotPlaceholders": 0,
+    "allExpectedSourceImagesPresent": true
+  },
+  "visualReview": {
+    "status": "passed",
+    "allPagesRendered": true,
+    "allContactSheetsReviewed": true,
+    "changedContentPagesReviewedAtFullSize": [
+      1,
+      55,
+      56,
+      58,
+      59,
+      60
+    ],
+    "identicalBaselineContentPages": 75,
+    "comparisonExcludes": "Only the bottom 38 pt footer band; all page footers checked in the contact sheets.",
+    "baselinePdfSha256": "cea98bf99741ec3f3b7afbeef1d75ede6ba3e571471f6b8e3149af569925bcb4",
+    "baselineReview": "docs/release-verification/manual-0.11.3-2026-12-12.json",
+    "chineseTextVerifiedWith": [
+      "Poppler",
+      "MuPDF"
+    ],
+    "layoutIssues": [],
+    "receipt": {
+      "file": "OpsDeck-0.11.3-User-Guide-Visual-Receipt.json",
+      "sha256": "b91652a1b9647ca712097e88e9915e9ac123c72b00dcfbcdcaffff43dc8faabb"
+    }
+  },
+  "applicationValidation": {
+    "reportedBy": "release owner",
+    "nodeTestsPassed": 328,
+    "pythonTestsPassed": 84,
+    "frontendBuildPassed": true,
+    "gatewayBuildPassed": true,
+    "compiledServerStartupPassed": true,
+    "scope": "Actual paid-cancellation React form and workflow regression are included. This manual task did not rerun those application gates."
+  },
+  "artifacts": [
+    {
+      "file": "OpsDeck-0.11.3-Illustrated-User-Guide.pdf",
+      "bytes": 4692997,
+      "sha256": "0cdb54f38caabc318260473166fdc4513d2a0b2061e667be06f93ec21bb6523a"
+    },
+    {
+      "file": "OpsDeck-0.11.3-Illustrated-User-Guide.html",
+      "bytes": 11104965,
+      "sha256": "52481584702627884e676f77c06c361c9f41e6901e00130f32f949278f5cfc66"
+    }
+  ],
+  "qaReport": {
+    "file": "OpsDeck-0.11.3-User-Guide-QA.json",
+    "binding": "Final delivery QA is updated after this source commit; source and artifact hashes are independently recorded in this repository verification."
+  },
+  "retainedScreenshotProvenance": [
+    {
+      "file": "18-voucher-review.jpg",
+      "markdownPath": "user-guide/screenshots/18-voucher-review.jpg",
+      "bytes": 122326,
+      "sha256": "68911a1f4edccfb1b8c82da25c4e9177cf30c8a70ae24e840f6e1104b1ecfe08",
+      "width": 1363,
+      "height": 936,
+      "captionMetadataMatches": true,
+      "planMetadataMatches": true,
+      "captureProvenance": {
+        "review_status": "final_recapture_visually_checked",
+        "capture_source_commit": "d484a94c19121340eea988b77ce0f27afdd4d51f",
+        "capture_url": "https://opsdeck.flyfish.group/demo/"
+      }
+    },
+    {
+      "file": "02-profit-report.jpg",
+      "markdownPath": "user-guide/screenshots/02-profit-report.jpg",
+      "bytes": 80876,
+      "sha256": "35fb2c6bb6de87f3f0d07f5b4f40fcdcf00ce82b1cff7a9b2cf24dc506f2a177",
+      "width": 1363,
+      "height": 936,
+      "captionMetadataMatches": true,
+      "planMetadataMatches": true,
+      "captureProvenance": {
+        "review_status": "final_recapture_visually_checked",
+        "capture_source_commit": "d484a94c19121340eea988b77ce0f27afdd4d51f",
+        "capture_url": "https://opsdeck.flyfish.group/demo/"
+      }
+    },
+    {
+      "file": "03-download-page.jpg",
+      "markdownPath": "user-guide/screenshots/03-download-page.jpg",
+      "bytes": 79905,
+      "sha256": "657036e7a36d080a4c051e10de79625a723a9b67b1ecf4bac491c50a5126f697",
+      "width": 1348,
+      "height": 926,
+      "captionMetadataMatches": true,
+      "planMetadataMatches": true,
+      "captureProvenance": {
+        "review_status": "final_recapture_visually_checked",
+        "capture_source_commit": "2db9e5f910581e9790f75897575d02e7c11f4609",
+        "capture_url": "https://opsdeck.flyfish.group/download?platform=windows&arch=x64",
+        "release_tag": "v0.11.3-preview.20",
+        "capture_date": "2026-12-12",
+        "capture_timezone": "Asia/Tokyo"
+      }
+    },
+    {
+      "file": "04-profile-settings.jpg",
+      "markdownPath": "user-guide/screenshots/04-profile-settings.jpg",
+      "bytes": 110961,
+      "sha256": "9489303a4394736e8bb2550a4d2172a18a8eb9ac69dc4aca08a7b75e12e0e481",
+      "width": 1363,
+      "height": 936,
+      "captionMetadataMatches": true,
+      "planMetadataMatches": true,
+      "captureProvenance": {
+        "review_status": "visually_checked"
+      }
+    },
+    {
+      "file": "05-demo-workspace.jpg",
+      "markdownPath": "user-guide/screenshots/05-demo-workspace.jpg",
+      "bytes": 95038,
+      "sha256": "e32816a06c74529472cdd389f0c4b0bef7235c92d484e12d6a1ff57a910e7c63",
+      "width": 1363,
+      "height": 936,
+      "captionMetadataMatches": true,
+      "planMetadataMatches": true,
+      "captureProvenance": {
+        "review_status": "visually_checked"
+      }
+    },
+    {
+      "file": "06-dashboard.jpg",
+      "markdownPath": "user-guide/screenshots/06-dashboard.jpg",
+      "bytes": 106111,
+      "sha256": "61abb0a2fc88fe47dae0ffd70b987ae192454f3256d8eabfa8b7a8c83d856a75",
+      "width": 1363,
+      "height": 936,
+      "captionMetadataMatches": true,
+      "planMetadataMatches": true,
+      "captureProvenance": {
+        "review_status": "final_recapture_visually_checked",
+        "capture_source_commit": "d484a94c19121340eea988b77ce0f27afdd4d51f",
+        "capture_url": "https://opsdeck.flyfish.group/demo/"
+      }
+    },
+    {
+      "file": "07-contract-detail.jpg",
+      "markdownPath": "user-guide/screenshots/07-contract-detail.jpg",
+      "bytes": 92102,
+      "sha256": "1a74d15c0846f5cbc4cf3ec619268208b799c6495e32655b8a79b27621889446",
+      "width": 1363,
+      "height": 936,
+      "captionMetadataMatches": true,
+      "planMetadataMatches": true,
+      "captureProvenance": {
+        "review_status": "visually_checked"
+      }
+    },
+    {
+      "file": "08-sales-invoice-form.jpg",
+      "markdownPath": "user-guide/screenshots/08-sales-invoice-form.jpg",
+      "bytes": 118561,
+      "sha256": "ea319f1d4608fee5cce5161fa6f4af393179c03fe275d2c0795357ca0c435b88",
+      "width": 1363,
+      "height": 936,
+      "captionMetadataMatches": true,
+      "planMetadataMatches": true,
+      "captureProvenance": {
+        "review_status": "visually_checked"
+      }
+    },
+    {
+      "file": "11-linked-transaction.jpg",
+      "markdownPath": "user-guide/screenshots/11-linked-transaction.jpg",
+      "bytes": 102874,
+      "sha256": "458c215aea76b5c8b9df30a0a9484c692f10b53f2c3eba145985eb1625563d7a",
+      "width": 1363,
+      "height": 936,
+      "captionMetadataMatches": true,
+      "planMetadataMatches": true,
+      "captureProvenance": {
+        "review_status": "visually_checked"
+      }
+    },
+    {
+      "file": "10-purchase-invoice.jpg",
+      "markdownPath": "user-guide/screenshots/10-purchase-invoice.jpg",
+      "bytes": 119400,
+      "sha256": "9915a87d7c9807639cc73893ff5eac51de721ccf069fe8f2284b46ed451808eb",
+      "width": 1363,
+      "height": 936,
+      "captionMetadataMatches": true,
+      "planMetadataMatches": true,
+      "captureProvenance": {
+        "review_status": "visually_checked"
+      }
+    },
+    {
+      "file": "12-partial-payment.jpg",
+      "markdownPath": "user-guide/screenshots/12-partial-payment.jpg",
+      "bytes": 103978,
+      "sha256": "ef190fd35d3d5c851384d1b57089effbb09f193b32fe424cde8b110028882cdb",
+      "width": 1363,
+      "height": 936,
+      "captionMetadataMatches": true,
+      "planMetadataMatches": true,
+      "captureProvenance": {
+        "review_status": "visually_checked"
+      }
+    },
+    {
+      "file": "38-transaction-bulk-reconcile.jpg",
+      "markdownPath": "user-guide/screenshots/38-transaction-bulk-reconcile.jpg",
+      "bytes": 92916,
+      "sha256": "c3df811d54db732f25897c9f31edb8f8e2e9d4085450f604af86dcf2df4c0263",
+      "width": 1363,
+      "height": 936,
+      "captionMetadataMatches": true,
+      "planMetadataMatches": true,
+      "captureProvenance": {
+        "review_status": "visually_checked",
+        "capture_note": "两笔记录分别为1元和2元业主投入，画面尚未执行批量核对。",
+        "capture_source_commit": "2db9e5f910581e9790f75897575d02e7c11f4609",
+        "capture_url": "https://opsdeck.flyfish.group/demo/",
+        "capture_application_version": "0.11.3",
+        "capture_date": "2026-12-12",
+        "capture_timezone": "Asia/Tokyo",
+        "capture_state": "two_pending_transactions_selected"
+      }
+    },
+    {
+      "file": "13-late-invoice.jpg",
+      "markdownPath": "user-guide/screenshots/13-late-invoice.jpg",
+      "bytes": 114089,
+      "sha256": "9d2e1af92024ba613a7df1253cd309e203ec59c22c59fff29c0d29b4c92c0ca2",
+      "width": 1363,
+      "height": 936,
+      "captionMetadataMatches": true,
+      "planMetadataMatches": true,
+      "captureProvenance": {
+        "review_status": "visually_checked"
+      }
+    },
+    {
+      "file": "14-red-invoice.jpg",
+      "markdownPath": "user-guide/screenshots/14-red-invoice.jpg",
+      "bytes": 119987,
+      "sha256": "b5e83705074493ee8a562b10e7f0439e18d589b4e11ecfa7fabb026c1265e427",
+      "width": 1363,
+      "height": 936,
+      "captionMetadataMatches": true,
+      "planMetadataMatches": true,
+      "captureProvenance": {
+        "review_status": "visually_checked"
+      }
+    },
+    {
+      "file": "15-invoice-recycle-action.jpg",
+      "markdownPath": "user-guide/screenshots/15-invoice-recycle-action.jpg",
+      "bytes": 120645,
+      "sha256": "7ab5aba9eada514de9144a977f7b8537cbd7008f8ca9dbfb9ce6f39418442c54",
+      "width": 1363,
+      "height": 936,
+      "captionMetadataMatches": true,
+      "planMetadataMatches": true,
+      "captureProvenance": {
+        "review_status": "visually_checked"
+      }
+    },
+    {
+      "file": "16-invoice-recycle-restore.jpg",
+      "markdownPath": "user-guide/screenshots/16-invoice-recycle-restore.jpg",
+      "bytes": 97916,
+      "sha256": "2154b647a780554ab5a071d5c26c87f0e9bd8f7f06b08a2587bb9b3bf567c387",
+      "width": 1363,
+      "height": 936,
+      "captionMetadataMatches": true,
+      "planMetadataMatches": true,
+      "captureProvenance": {
+        "review_status": "visually_checked"
+      }
+    },
+    {
+      "file": "17-link-correction.jpg",
+      "markdownPath": "user-guide/screenshots/17-link-correction.jpg",
+      "bytes": 113899,
+      "sha256": "3a9dba120b293d33a839a9ee74d9f0b2c8b2658e029ab2d9ad0ba0dcafde4508",
+      "width": 1363,
+      "height": 936,
+      "captionMetadataMatches": true,
+      "planMetadataMatches": true,
+      "captureProvenance": {
+        "review_status": "visually_checked"
+      }
+    },
+    {
+      "file": "36-settlement-reversal-guard.jpg",
+      "markdownPath": "user-guide/screenshots/36-settlement-reversal-guard.jpg",
+      "bytes": 127379,
+      "sha256": "12d4cdafdf9b4b1b6ff707418a0be529a0b457c049a816e1efff635ea77ae283",
+      "width": 1363,
+      "height": 936,
+      "captionMetadataMatches": true,
+      "planMetadataMatches": true,
+      "captureProvenance": {
+        "review_status": "visually_checked",
+        "capture_note": "实际点击生成冲销草稿后显示拒绝错误；不是预先填写的错误文案，也未创建第二层冲销。",
+        "capture_source_commit": "2db9e5f910581e9790f75897575d02e7c11f4609",
+        "capture_url": "https://opsdeck.flyfish.group/demo/",
+        "capture_application_version": "0.11.3",
+        "capture_date": "2026-12-12",
+        "capture_timezone": "Asia/Tokyo",
+        "capture_state": "second_reversal_rejected"
+      }
+    },
+    {
+      "file": "37-relink-after-reversal.jpg",
+      "markdownPath": "user-guide/screenshots/37-relink-after-reversal.jpg",
+      "bytes": 112409,
+      "sha256": "4cd8132d542d798e7130cface39c1a6dd6156f0d71768c5a67827ef1e34a821d",
+      "width": 1363,
+      "height": 936,
+      "captionMetadataMatches": true,
+      "planMetadataMatches": true,
+      "captureProvenance": {
+        "review_status": "visually_checked",
+        "capture_note": "画面停在生成更正凭证按钮前；关联凭证列表中的0002和0003是既有记录，不能视作本次重新补关联已经完成。",
+        "capture_source_commit": "2db9e5f910581e9790f75897575d02e7c11f4609",
+        "capture_url": "https://opsdeck.flyfish.group/demo/",
+        "capture_application_version": "0.11.3",
+        "capture_date": "2026-12-12",
+        "capture_timezone": "Asia/Tokyo",
+        "capture_state": "relink_form_before_generation"
+      }
+    },
+    {
+      "file": "19-voucher-detail.jpg",
+      "markdownPath": "user-guide/screenshots/19-voucher-detail.jpg",
+      "bytes": 106492,
+      "sha256": "23fa18805b52064ffa814ece897ef159ee2f23a7f4ed3b0dddc7756fa6c463b6",
+      "width": 1363,
+      "height": 936,
+      "captionMetadataMatches": true,
+      "planMetadataMatches": true,
+      "captureProvenance": {
+        "review_status": "final_recapture_visually_checked",
+        "capture_source_commit": "d484a94c19121340eea988b77ce0f27afdd4d51f",
+        "capture_url": "https://opsdeck.flyfish.group/demo/"
+      }
+    },
+    {
+      "file": "39-voucher-bulk-post.jpg",
+      "markdownPath": "user-guide/screenshots/39-voucher-bulk-post.jpg",
+      "bytes": 105866,
+      "sha256": "b76cad68d2b4bfaa63a01edaeea48a997398c40ef1a222f112c698d6efd302c2",
+      "width": 1363,
+      "height": 936,
+      "captionMetadataMatches": true,
+      "planMetadataMatches": true,
+      "captureProvenance": {
+        "review_status": "visually_checked",
+        "capture_note": "已审核的两张练习凭证金额为1元和2元，尚未执行批量过账；本期收入合计3,960.40元。",
+        "capture_source_commit": "2db9e5f910581e9790f75897575d02e7c11f4609",
+        "capture_url": "https://opsdeck.flyfish.group/demo/",
+        "capture_application_version": "0.11.3",
+        "capture_date": "2026-12-12",
+        "capture_timezone": "Asia/Tokyo",
+        "capture_state": "two_reviewed_vouchers_selected_before_posting"
+      }
+    },
+    {
+      "file": "20-trial-balance.jpg",
+      "markdownPath": "user-guide/screenshots/20-trial-balance.jpg",
+      "bytes": 104766,
+      "sha256": "e61a449a0d95acafba72978bd0ce4dd23e33306a8693d9284dda129b17cb6a73",
+      "width": 1363,
+      "height": 936,
+      "captionMetadataMatches": true,
+      "planMetadataMatches": true,
+      "captureProvenance": {
+        "review_status": "final_recapture_visually_checked",
+        "capture_source_commit": "d484a94c19121340eea988b77ce0f27afdd4d51f",
+        "capture_url": "https://opsdeck.flyfish.group/demo/"
+      }
+    },
+    {
+      "file": "21-month-closing.jpg",
+      "markdownPath": "user-guide/screenshots/21-month-closing.jpg",
+      "bytes": 91780,
+      "sha256": "032c3238e60ea9afd54604566df94a4fc7d5b262cfafb1adfed2621cb4c1b3f3",
+      "width": 1363,
+      "height": 936,
+      "captionMetadataMatches": true,
+      "planMetadataMatches": true,
+      "captureProvenance": {
+        "review_status": "final_recapture_visually_checked",
+        "capture_source_commit": "d484a94c19121340eea988b77ce0f27afdd4d51f",
+        "capture_url": "https://opsdeck.flyfish.group/demo/"
+      }
+    },
+    {
+      "file": "22-tax-adjustment.jpg",
+      "markdownPath": "user-guide/screenshots/22-tax-adjustment.jpg",
+      "bytes": 120984,
+      "sha256": "069ced58ec8035c382d6339aaadbb4e76bbdde0f7e7658852abc74d9efc7018d",
+      "width": 1363,
+      "height": 936,
+      "captionMetadataMatches": true,
+      "planMetadataMatches": true,
+      "captureProvenance": {
+        "review_status": "visually_checked"
+      }
+    },
+    {
+      "file": "23-tax-workpaper.jpg",
+      "markdownPath": "user-guide/screenshots/23-tax-workpaper.jpg",
+      "bytes": 134257,
+      "sha256": "1e959d6fce13ae1507e9fc60aa5d8156c4392899e4a5a754a76d3bf022add3ab",
+      "width": 1363,
+      "height": 936,
+      "captionMetadataMatches": true,
+      "planMetadataMatches": true,
+      "captureProvenance": {
+        "review_status": "visually_checked"
+      }
+    },
+    {
+      "file": "24-manual-receipt.jpg",
+      "markdownPath": "user-guide/screenshots/24-manual-receipt.jpg",
+      "bytes": 109141,
+      "sha256": "702836019db203a8450f7f43ab1f6c4009d0e6d307435d404bfcb4c3b45cfa51",
+      "width": 1363,
+      "height": 936,
+      "captionMetadataMatches": true,
+      "planMetadataMatches": true,
+      "captureProvenance": {
+        "review_status": "visually_checked"
+      }
+    },
+    {
+      "file": "25-api-unavailable.jpg",
+      "markdownPath": "user-guide/screenshots/25-api-unavailable.jpg",
+      "bytes": 97949,
+      "sha256": "d1d2513dc658a495ab0d5ff1c38926f88f152155a8f2abb9dd514be26d7c9d63",
+      "width": 1363,
+      "height": 936,
+      "captionMetadataMatches": true,
+      "planMetadataMatches": true,
+      "captureProvenance": {
+        "review_status": "visually_checked"
+      }
+    },
+    {
+      "file": "26-api-setup.jpg",
+      "markdownPath": "user-guide/screenshots/26-api-setup.jpg",
+      "bytes": 137276,
+      "sha256": "55031b0f975e93a0bb8404a6da035ddc0d1dd67a54e8fcf05addbb2c06e003cc",
+      "width": 1363,
+      "height": 936,
+      "captionMetadataMatches": true,
+      "planMetadataMatches": true,
+      "captureProvenance": {
+        "review_status": "visually_checked"
+      }
+    },
+    {
+      "file": "29-annual-report.jpg",
+      "markdownPath": "user-guide/screenshots/29-annual-report.jpg",
+      "bytes": 86603,
+      "sha256": "94e4a5f44ed8260263f243f788221a30f36b00124f45781975a33a43f47145c6",
+      "width": 1363,
+      "height": 936,
+      "captionMetadataMatches": true,
+      "planMetadataMatches": true,
+      "captureProvenance": {
+        "review_status": "visually_checked"
+      }
+    },
+    {
+      "file": "30-documents.jpg",
+      "markdownPath": "user-guide/screenshots/30-documents.jpg",
+      "bytes": 72173,
+      "sha256": "501f4385ef28b06fe172c5d1c30239a0fa95e45bfd1dc7f5b1897ca6ed1f3f32",
+      "width": 1363,
+      "height": 936,
+      "captionMetadataMatches": true,
+      "planMetadataMatches": true,
+      "captureProvenance": {
+        "review_status": "visually_checked"
+      }
+    },
+    {
+      "file": "31-import-preview.jpg",
+      "markdownPath": "user-guide/screenshots/31-import-preview.jpg",
+      "bytes": 93327,
+      "sha256": "b21528135b12cf193bcccfd8ab6059950c923cfb5ee4fc414f0b232943272e40",
+      "width": 1363,
+      "height": 936,
+      "captionMetadataMatches": true,
+      "planMetadataMatches": true,
+      "captureProvenance": {
+        "review_status": "final_recapture_visually_checked",
+        "capture_source_commit": "d484a94c19121340eea988b77ce0f27afdd4d51f",
+        "capture_url": "https://opsdeck.flyfish.group/demo/"
+      }
+    },
+    {
+      "file": "32-backup-export.jpg",
+      "markdownPath": "user-guide/screenshots/32-backup-export.jpg",
+      "bytes": 72669,
+      "sha256": "461dd8e59d7322e7ba8924705772268d58335a0c40b2c34fee7d07ab32e4f43b",
+      "width": 1363,
+      "height": 936,
+      "captionMetadataMatches": true,
+      "planMetadataMatches": true,
+      "captureProvenance": {
+        "review_status": "visually_checked"
+      }
+    },
+    {
+      "file": "33-backup-restore.jpg",
+      "markdownPath": "user-guide/screenshots/33-backup-restore.jpg",
+      "bytes": 75620,
+      "sha256": "198a1e380c7fe1b3af134f72ddb8b4b62463c90b20296098f131163622630cd9",
+      "width": 1363,
+      "height": 936,
+      "captionMetadataMatches": true,
+      "planMetadataMatches": true,
+      "captureProvenance": {
+        "review_status": "visually_checked"
+      }
+    },
+    {
+      "file": "40-restore-checkpoint.jpg",
+      "markdownPath": "user-guide/screenshots/40-restore-checkpoint.jpg",
+      "bytes": 70821,
+      "sha256": "2ca08e53308c83367ed238e8704a89760cb2a91ab4147f36b89d350ab4f7fde2",
+      "width": 1363,
+      "height": 936,
+      "captionMetadataMatches": true,
+      "planMetadataMatches": true,
+      "captureProvenance": {
+        "review_status": "visually_checked",
+        "capture_note": "使用真实备份导入产生的检查点，未损坏数据库或伪造恢复画面。",
+        "capture_source_commit": "2db9e5f910581e9790f75897575d02e7c11f4609",
+        "capture_url": "https://opsdeck.flyfish.group/demo/",
+        "capture_application_version": "0.11.3",
+        "capture_date": "2026-12-12",
+        "capture_timezone": "Asia/Tokyo",
+        "capture_state": "checkpoint_confirmation_before_restore"
+      }
+    },
+    {
+      "file": "35-audit-log.jpg",
+      "markdownPath": "user-guide/screenshots/35-audit-log.jpg",
+      "bytes": 140031,
+      "sha256": "0d00a9bb11264bb2976af3588fc96adaa0baad1cc4efe3c132592f69c37eabb1",
+      "width": 1363,
+      "height": 936,
+      "captionMetadataMatches": true,
+      "planMetadataMatches": true,
+      "captureProvenance": {
+        "review_status": "visually_checked"
+      }
+    }
+  ],
+  "provenanceLimitations": [
+    {
+      "kind": "capture_commit_not_recorded",
+      "file": "04-profile-settings.jpg",
+      "otherCaptureProvenancePresent": true
+    },
+    {
+      "kind": "capture_commit_not_recorded",
+      "file": "05-demo-workspace.jpg",
+      "otherCaptureProvenancePresent": true
+    },
+    {
+      "kind": "capture_commit_not_recorded",
+      "file": "07-contract-detail.jpg",
+      "otherCaptureProvenancePresent": true
+    },
+    {
+      "kind": "capture_commit_not_recorded",
+      "file": "08-sales-invoice-form.jpg",
+      "otherCaptureProvenancePresent": true
+    },
+    {
+      "kind": "capture_commit_not_recorded",
+      "file": "11-linked-transaction.jpg",
+      "otherCaptureProvenancePresent": true
+    },
+    {
+      "kind": "capture_commit_not_recorded",
+      "file": "10-purchase-invoice.jpg",
+      "otherCaptureProvenancePresent": true
+    },
+    {
+      "kind": "capture_commit_not_recorded",
+      "file": "12-partial-payment.jpg",
+      "otherCaptureProvenancePresent": true
+    },
+    {
+      "kind": "capture_commit_not_recorded",
+      "file": "13-late-invoice.jpg",
+      "otherCaptureProvenancePresent": true
+    },
+    {
+      "kind": "capture_commit_not_recorded",
+      "file": "14-red-invoice.jpg",
+      "otherCaptureProvenancePresent": true
+    },
+    {
+      "kind": "capture_commit_not_recorded",
+      "file": "15-invoice-recycle-action.jpg",
+      "otherCaptureProvenancePresent": true
+    },
+    {
+      "kind": "capture_commit_not_recorded",
+      "file": "16-invoice-recycle-restore.jpg",
+      "otherCaptureProvenancePresent": true
+    },
+    {
+      "kind": "capture_commit_not_recorded",
+      "file": "17-link-correction.jpg",
+      "otherCaptureProvenancePresent": true
+    },
+    {
+      "kind": "capture_commit_not_recorded",
+      "file": "22-tax-adjustment.jpg",
+      "otherCaptureProvenancePresent": true
+    },
+    {
+      "kind": "capture_commit_not_recorded",
+      "file": "23-tax-workpaper.jpg",
+      "otherCaptureProvenancePresent": true
+    },
+    {
+      "kind": "capture_commit_not_recorded",
+      "file": "24-manual-receipt.jpg",
+      "otherCaptureProvenancePresent": true
+    },
+    {
+      "kind": "capture_commit_not_recorded",
+      "file": "25-api-unavailable.jpg",
+      "otherCaptureProvenancePresent": true
+    },
+    {
+      "kind": "capture_commit_not_recorded",
+      "file": "26-api-setup.jpg",
+      "otherCaptureProvenancePresent": true
+    },
+    {
+      "kind": "capture_commit_not_recorded",
+      "file": "29-annual-report.jpg",
+      "otherCaptureProvenancePresent": true
+    },
+    {
+      "kind": "capture_commit_not_recorded",
+      "file": "30-documents.jpg",
+      "otherCaptureProvenancePresent": true
+    },
+    {
+      "kind": "capture_commit_not_recorded",
+      "file": "32-backup-export.jpg",
+      "otherCaptureProvenancePresent": true
+    },
+    {
+      "kind": "capture_commit_not_recorded",
+      "file": "33-backup-restore.jpg",
+      "otherCaptureProvenancePresent": true
+    },
+    {
+      "kind": "capture_commit_not_recorded",
+      "file": "35-audit-log.jpg",
+      "otherCaptureProvenancePresent": true
+    }
+  ],
+  "scopeLimitations": [
+    "Existing 35 real screenshots and all 40 placements are preserved byte-for-byte; they retain their original capture dates, versions, and provenance.",
+    "The new paid-cancellation entry is documented from the actual UI/source and automated component/workflow validation. No new live browser screenshot or real taxpayer filing proof was obtained.",
+    "Twenty-two retained older screenshots have other capture evidence but no recorded original source commit."
+  ],
+  "failures": [],
+  "deploymentScope": "Manual artifact validation only; this record does not claim a new live release, real taxpayer submission, or Shanxi direct-channel integration.",
+  "privacy": "Illustrations retain the documented fictional demonstration account and data; no email originals or real taxpayer secrets are included.",
+  "savedPdfContentPreservation": {
+    "pages": 81,
+    "bookmarksUnchanged": true,
+    "pageTextAndDrawingStreamsUnchanged": true,
+    "embeddedImageBytesUnchanged": true,
+    "linkTargetsUnchanged": true,
+    "uniqueImages": 35,
+    "presaveSha256": "c6be2233cfb7059e9d84759895ea546134f4e6467d936d59a5357c1330185ef7",
+    "savedSha256": "0cdb54f38caabc318260473166fdc4513d2a0b2061e667be06f93ec21bb6523a",
+    "savedBytes": 4692997,
+    "note": "Saved PDF content credentials changed container bytes; every page content stream, text/image layout, embedded image, link and bookmark is unchanged."
+  },
+  "allBaselinePlannedScreenshotsComplete": true,
+  "newPaidCancellationScreenshot": {
+    "status": "not_captured",
+    "reason": "Cloud browser URL policy denied the local isolated component file. Existing 35 original screenshots retained; new entry verified by actual React rendering and workflow tests.",
+    "testCoverage": "paid/archived-paid cancellation-only selection, new reference, mandatory evidence and identity; original payment retained"
+  }
+}

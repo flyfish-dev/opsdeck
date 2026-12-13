@@ -3,6 +3,7 @@ import { Archive, ArrowRight, BadgeCheck, Check, CircleDot, ClipboardCheck, Cloc
 import type { ApiTaxRecord, Filing } from '../core/types';
 import type { ProviderStatus, TaxDiscovery, TaxFollowUp, TaxGatewayClient, TaxJob, TaxJobStatus, TaxKind, TaxManualResolution, TaxEvidenceFile, TaxDiagnosticInput, TaxDiagnosticReport, TaxCertificateFile } from '../tax/types';
 import type { PageProps } from './types';
+import { manualResolutionMode } from '../tax/manual-resolution';
 import { Badge, DataTable, DetailList, Drawer, Empty, Field, Notice, SectionHead, Select, downloadText, money, minor } from './ui';
 import './tax-api.css';
 
@@ -177,7 +178,8 @@ export function TaxApi({ state, services, busy, navigate, notify }: PageProps) {
   const jobStale = !!selected && selected.financialRevision !== state.financialRevision;
   const jobConnectionMatches = !!selected && !!provider && selected.environment === provider.environment && selected.tenantId === provider.tenantId && selected.taxpayerId === provider.taxpayerId;
   const canSubmit = !!selected && selected.status === 'reviewed' && !uncertainSubmissions.has(selected.id) && !jobStale && !state.demo && enabled && provider?.submissionEnabled === true && !mismatch && jobConnectionMatches && confirmation.trim() === selected.taxpayerId;
-  const manualResolutionAllowed = !!selected && !!gateway?.recordManualResolution && selected.environment === 'production' && jobConnectionMatches && selected.attempts > 0 && ['unknown', 'processing', 'succeeded', 'payment_due'].includes(selected.status);
+  const manualMode = selected ? manualResolutionMode(selected) : null;
+  const manualResolutionAllowed = manualMode !== null && !!gateway?.recordManualResolution && jobConnectionMatches;
   const archiveAllowed = !!selected && (['succeeded', 'paid'].includes(selected.status) || (selected.status === 'cancelled' && selected.feedback?.outcome === 'cancelled')) && ['not_required', 'paid'].includes(selected.payment.status) && selected.receipts.some(receipt => receipt.kind === (selected.feedback?.outcome === 'cancelled' ? 'cancellation' : 'declaration')) && !selected.followUps.some(item => item.status === 'open');
   const providerFailure = selected?.snapshot.lastProviderError as { code?: string; requestId?: string; action?: string; occurredAt?: string } | undefined;
 
@@ -267,7 +269,7 @@ export function TaxApi({ state, services, busy, navigate, notify }: PageProps) {
         <section className="tax-api-drawer-section"><h3>操作轨迹</h3><ol className="tax-api-event-list">{[...selected.events].reverse().map(event => <li key={event.id}><strong>{event.message || event.type}</strong><p>{event.actor} · {event.from ? `${stateNames[event.from]} → ` : ''}{event.to === 'cancelled' && selected.attempts === 0 ? '草稿已关闭' : stateNames[event.to]}{event.requestId ? ` · 请求 ${event.requestId}` : ''}</p><time dateTime={event.at}>{formatTime(event.at)}</time></li>)}</ol></section>
         <details className="tax-api-json"><summary>查看任务版本与数据校验标识</summary><pre>{JSON.stringify({ id: selected.id, sourceBookId: selected.sourceBookId, sourceFilingId: selected.sourceFilingId, financialRevision: selected.financialRevision, formHash: selected.formHash, idempotencyKey: selected.idempotencyKey, attempts: selected.attempts }, null, 2)}</pre></details>
       </>}
-      {drawerTab === 'manual' && manualResolutionAllowed && <ManualResolution key={selected.id} job={selected} gateway={gateway} working={working} run={run} onUpdated={job => { updateJob(job); setDrawerTab('records'); notify('已保存人工核验的官方结果与凭证，未向税局发送操作。'); }}/>}
+      {drawerTab === 'manual' && manualResolutionAllowed && <ManualResolution key={`${selected.id}:${manualMode}`} job={selected} gateway={gateway} working={working} run={run} onUpdated={job => { updateJob(job); setDrawerTab('records'); notify('已保存人工核验的官方结果与凭证，未向税局发送操作。'); }}/>}
       {drawerTab === 'followup' && <FollowUps job={selected} gateway={gateway} working={working} run={run} onUpdated={updateJob} apiRecord={syncedRecord} syncTaxRefundToBook={services.syncTaxRefundToBook}/>}
     </Drawer>}
   </div>;
@@ -369,12 +371,14 @@ async function readOfficialEvidence(file: File): Promise<TaxEvidenceFile> {
   return { name: file.name, mime: file.type || 'application/octet-stream', sha256: Array.from(hash, byte => byte.toString(16).padStart(2, '0')).join(''), base64: btoa(binary) };
 }
 
-function ManualResolution({ job, gateway, working, run, onUpdated }: {
+export function ManualResolution({ job, gateway, working, run, onUpdated }: {
   job: TaxJob; gateway?: TaxGatewayClient; working: boolean;
   run: <T>(label: string, operation: () => Promise<T>) => Promise<T | undefined>; onUpdated: (job: TaxJob) => void;
 }) {
-  const [outcome, setOutcome] = useState<TaxManualResolution['outcome']>(job.expectedTaxMinor > 0 ? 'payment_due' : 'succeeded');
-  const [reference, setReference] = useState(job.externalReference);
+  const cancellationOnly = manualResolutionMode(job) === 'cancellation';
+  const [selectedOutcome, setOutcome] = useState<TaxManualResolution['outcome']>(job.expectedTaxMinor > 0 ? 'payment_due' : 'succeeded');
+  const outcome = cancellationOnly ? 'cancelled' : selectedOutcome;
+  const [reference, setReference] = useState(cancellationOnly ? '' : job.externalReference);
   const [due, setDue] = useState((job.expectedTaxMinor / 100).toFixed(2));
   const [paid, setPaid] = useState('');
   const [paymentReference, setPaymentReference] = useState('');
@@ -415,9 +419,10 @@ function ManualResolution({ job, gateway, working, run, onUpdated }: {
   return <section className="tax-api-drawer-section">
     <h3>登记官方核验结果</h3>
     <Notice><strong>这是人工核验记录。</strong> 请先在税局或服务商核实这一次已发送申报，上传真实官方凭证。本操作只保存已发生的事实，不发送申报、缴款或作废请求。</Notice>
+    {cancellationOnly && <Notice tone="warning">此任务已有实际缴款记录，本页仅登记已取得的正式作废结果。原缴款金额和凭证继续保留，退款须另行核验本金、官方凭证和银行到账。</Notice>}
     {job.taxKind === 'vat_small' && <p className="tax-api-form-help" style={{ marginBottom: 16 }}>当前企业税返回表版尚未完成自动结果判定。取得正式结果后，可在此保留官方证据并完成后续归档；不能仅凭任务受理状态填写成功。</p>}
     <div className="ws-form-grid">
-      <Field label="已在官方系统核实的结果" required className="full"><select value={outcome} disabled={working || reading} onChange={event => { setOutcome(event.target.value as TaxManualResolution['outcome']); setPaid(''); setPaymentReference(''); setPaymentEvidence(undefined); }}><option value="succeeded">申报成功，官方确认无需缴款</option><option value="payment_due">申报成功，尚有税款待缴</option><option value="paid">申报成功，已完成实际缴款</option><option value="cancelled">已经取得正式作废结果</option></select></Field>
+      <Field label="已在官方系统核实的结果" required className="full"><select value={outcome} disabled={working || reading || cancellationOnly} onChange={event => { setOutcome(event.target.value as TaxManualResolution['outcome']); setPaid(''); setPaymentReference(''); setPaymentEvidence(undefined); }}>{!cancellationOnly && <><option value="succeeded">申报成功，官方确认无需缴款</option><option value="payment_due">申报成功，尚有税款待缴</option><option value="paid">申报成功，已完成实际缴款</option></>}<option value="cancelled">已经取得正式作废结果</option></select></Field>
       <Field label={outcome === 'cancelled' ? '官方作废办理编号' : '官方申报流水号'} required className="full"><input value={reference} onChange={event => setReference(event.target.value)} disabled={working} maxLength={500} placeholder="从真实官方回执核对后填写"/></Field>
       <Field label="实际应缴金额（元）" required hint={noDue ? outcome === 'cancelled' ? '记录已作废结果，应缴填零；原申报快照保留。' : '官方明确无需缴款，应缴填零。' : '按本次官方申报结果填写，不推测尚未同步的税额。'}><input type="number" min="0" step="0.01" value={dueValue} readOnly={noDue} disabled={working} onChange={event => setDue(event.target.value)}/></Field>
       {outcome === 'paid' && <Field label="实际已缴金额（元）" required><input type="number" min="0.01" step="0.01" value={paid} onChange={event => setPaid(event.target.value)} disabled={working} placeholder="按缴款凭证填写"/></Field>}

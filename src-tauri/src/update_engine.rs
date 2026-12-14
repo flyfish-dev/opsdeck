@@ -818,7 +818,12 @@ impl Engine {
         Ok(file) // The OS releases this lock on close or process termination.
     }
     fn client(&self) -> Result<Client> {
-        Client::builder()
+        let builder = Client::builder();
+        // Loopback fixture traffic must not depend on a runner's OS/PAC proxy.
+        // Production retains the user's normal system proxy configuration.
+        #[cfg(test)]
+        let builder = builder.no_proxy();
+        builder
             .redirect(reqwest::redirect::Policy::none())
             .connect_timeout(Duration::from_secs(10))
             .read_timeout(Duration::from_secs(20))

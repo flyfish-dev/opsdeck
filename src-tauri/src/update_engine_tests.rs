@@ -167,10 +167,10 @@ fn serve(
     logs: &Mutex<Vec<String>>,
 ) {
     stream
-        .set_read_timeout(Some(Duration::from_secs(2)))
+        .set_read_timeout(Some(Duration::from_secs(15)))
         .unwrap();
     stream
-        .set_write_timeout(Some(Duration::from_secs(2)))
+        .set_write_timeout(Some(Duration::from_secs(15)))
         .unwrap();
     let mut request = Vec::new();
     let mut buf = [0_u8; 2048];
@@ -265,7 +265,9 @@ fn engine(dir: &Directory, server: &Server) -> Arc<Engine> {
     e
 }
 fn wait(e: &Engine, phases: &[&str]) -> UpdateStatus {
-    let until = Instant::now() + Duration::from_secs(6);
+    // Native ARM64 hosted runners can pause a newly spawned fixture thread for
+    // several seconds. Keep the observation budget above the real HTTP timeout.
+    let until = Instant::now() + Duration::from_secs(30);
     loop {
         let status = e.status();
         if phases.contains(&status.phase.as_str()) {

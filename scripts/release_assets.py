@@ -261,7 +261,16 @@ def _markdown(value: str) -> str:
 def _release_notes(manifest: dict[str, Any], repository: str) -> str:
     version, channel = manifest["version"], manifest["channel"]
     title = f"OpsDeck {version}" + (" — preview" if channel == "preview" else " — stable")
-    lines = [f"# {title}", "", f"Source commit: `{manifest['sourceCommit']}`.",
+    lines = [f"# {title}", ""]
+    # Customer-facing changes come from the exact checked-out version, before
+    # engineering evidence. They never replace the current run's verification.
+    if re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version):
+        highlights = Path(__file__).resolve().parents[1] / "docs" / "releases" / f"{version}.md"
+        if highlights.is_file():
+            text = highlights.read_text(encoding="utf-8")
+            _require(len(text.encode("utf-8")) <= 32768, "Version highlights are too large")
+            lines += [text.strip(), ""]
+    lines += [f"Source commit: `{manifest['sourceCommit']}`.",
              f"Build run: https://github.com/{repository}/actions/runs/{manifest['runId']}", "",
              "## Download matrix", "", "| Platform | Architecture | Packages |", "| --- | --- | --- |"]
     for platform in EXPECTED_KINDS:

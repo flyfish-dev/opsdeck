@@ -5,6 +5,12 @@ on:
       mode:
         type: string
         default: preview
+      official:
+        type: boolean
+        default: false
+      channel:
+        type: string
+        default: development
   workflow_dispatch:
     inputs:
       mode:
@@ -41,6 +47,11 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
+      - name: Bind compiled application to its build identity
+        env:
+          OPSDECK_BUILD_OFFICIAL: ${{ inputs.official && 'true' || 'false' }}
+          OPSDECK_REQUESTED_CHANNEL: ${{ inputs.channel || 'development' }}
+        run: python scripts/build-identity.py --github-env
       - name: Verify hosted desktop before compiling application packages
         run: pwsh -NoProfile -File scripts/verify-windows-desktop.ps1
       - name: Install project Rust toolchain
@@ -70,6 +81,13 @@ jobs:
           name: windows-client-evidence-${{ matrix.arch }}
           if-no-files-found: warn
           path: artifacts/verification/windows-client/
+      - name: Retain the real installed MSI update-panel capture
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: windows-updates-evidence-${{ matrix.arch }}
+          if-no-files-found: warn
+          path: artifacts/verification/windows-client/installed-msi-updates*
       - name: Bind packages to this build evidence
         run: python scripts/collect-release-packages.py windows '${{ matrix.arch }}'
       - uses: actions/upload-artifact@v7
@@ -87,6 +105,11 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
+      - name: Bind installed-client acceptance to the original build identity
+        env:
+          OPSDECK_BUILD_OFFICIAL: ${{ inputs.official && 'true' || 'false' }}
+          OPSDECK_REQUESTED_CHANNEL: ${{ inputs.channel || 'development' }}
+        run: python scripts/build-identity.py --github-env
       - name: Verify fresh hosted desktop before installing x64 packages
         run: pwsh -NoProfile -File scripts/verify-windows-desktop.ps1
       - uses: actions/download-artifact@v8
@@ -102,3 +125,10 @@ jobs:
           name: windows-client-evidence-x64-on-windows11-arm
           if-no-files-found: warn
           path: artifacts/verification/windows-client/
+      - name: Retain the emulated x64 installed MSI update-panel capture
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: windows-updates-evidence-x64-on-windows11-arm
+          if-no-files-found: warn
+          path: artifacts/verification/windows-client/installed-msi-updates*

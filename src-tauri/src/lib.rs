@@ -14,6 +14,8 @@ mod tax_integration;
 mod platform;
 mod platform_store;
 mod startup;
+mod update_engine;
+mod updater;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -25,11 +27,20 @@ pub fn run() {
             if let Err(err) = db::init(&app.handle()) {
                 return Err(Box::new(std::io::Error::new(std::io::ErrorKind::Other, err)));
             }
+            updater::initialize(&app.handle());
             startup::record_native_ready(&app.handle());
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
             startup::report_frontend_ready,
+            updater::updater_status,
+            updater::updater_check,
+            updater::updater_configure,
+            updater::updater_download,
+            updater::updater_cancel,
+            updater::updater_skip,
+            updater::updater_install,
+            updater::updater_reveal,
             platform::platform_load,
             platform::platform_load_recovery,
             platform::platform_recovery_revision,

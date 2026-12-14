@@ -47,7 +47,7 @@ def main(source):
     spec = importlib.util.spec_from_file_location('native_acceptance', ROOT / 'scripts/verify-native-packages.py')
     native = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(native)
-    print(native.smoke(release / 'indiebiz-manager.exe', 'windows', 'Standalone x64 on Windows 11 ARM64'))
+    print(native.smoke(release / 'indiebiz-manager.exe', 'windows', 'Standalone x64 on Windows 11 ARM64', 'x64'))
     with temporary_directory(prefix='opsdeck-client-') as temporary:
         with zipfile.ZipFile(packages['portable']) as package:
             for entry in package.infolist():
@@ -57,7 +57,7 @@ def main(source):
         binary = Path(temporary) / 'OpsDeck/indiebiz-manager.exe'
         if sha256(binary) != sha256(packages['standalone']):
             raise ValueError('Portable x64 client payload differs from built standalone')
-        print(native.smoke(binary, 'windows', 'Portable x64 on Windows 11 ARM64'))
+        print(native.smoke(binary, 'windows', 'Portable x64 on Windows 11 ARM64', 'x64'))
     print('Windows 11 ARM64 x64 emulation acceptance passed; native Intel/AMD Windows 10/11 is not certified by this job.')
 
 

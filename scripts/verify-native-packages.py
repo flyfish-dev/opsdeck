@@ -2,6 +2,7 @@
 """Execute native tests and package checks; never import historical acceptance results."""
 import argparse
 import ctypes
+from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
@@ -17,6 +18,8 @@ import time
 import zipfile
 from collect_release_support import ROOT, TARGETS, one, command, sha256, package_paths, package_evidence
 from windows_ci_cleanup import stop_windows_process, temporary_directory
+from verify_native_startup import (StartupPending, current_process, expected_build_identity,
+                                   read_startup_status, validate_startup_status)
 
 
 def visible_windows(process_id):
@@ -39,7 +42,10 @@ def visible_windows(process_id):
     return found
 
 
-def smoke(binary, family, label):
+def smoke(binary, family, label, architecture):
+    version = json.loads((ROOT / 'package.json').read_text(encoding='utf8'))['version']
+    commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True, timeout=10).strip()
+    identity = expected_build_identity(version, os.environ, checkout_commit=commit)
     with tempfile.TemporaryDirectory(prefix='opsdeck-smoke-') as temporary:
         scope = Path(temporary)
         env = os.environ.copy()
@@ -64,48 +70,69 @@ def smoke(binary, family, label):
             args = [str(binary)]
             db_root = Path.home() / 'Library/Application Support/com.wybaby168.indiebiz'
         with (scope / 'startup.log').open('w+') as log:
+            started_at = datetime.now(timezone.utc)
             process = subprocess.Popen(args, env=env, stdout=log, stderr=log, start_new_session=family != 'windows')
             try:
                 deadline = time.monotonic() + (60 if family == 'windows' else 25)
                 found = None
                 ready = None
+                waiting_for = 'Startup evidence has not been written'
                 while time.monotonic() < deadline:
                     if process.poll() is not None:
                         log.seek(0)
                         raise RuntimeError(f'{label} exited during startup ({process.returncode}): {log.read()[-4000:]}')
-                    if family == 'windows':
+                    status_paths = list(db_root.rglob('startup-status.json')) if family == 'linux' and db_root.exists() else [db_root / 'startup-status.json']
+                    for status_path in status_paths:
                         try:
-                            ready = json.loads((db_root / 'startup-status.json').read_text())
-                        except (OSError, ValueError):
-                            ready = None
-                        expected_version = json.loads((ROOT / 'package.json').read_text())['version']
-                        if (not ready or ready.get('processId') != process.pid or ready.get('stage') != 'frontend-ready'
-                                or ready.get('version') != expected_version or ready.get('operatingSystem') != 'windows'
-                                or not visible_windows(process.pid)):
-                            time.sleep(0.25)
+                            candidate = read_startup_status(status_path)
+                        except (OSError, ValueError) as error:
+                            waiting_for = str(error)
                             continue
-                    databases = list(db_root.rglob('app.sqlite3')) if db_root.exists() else []
-                    if databases:
-                        with sqlite3.connect(str(databases[0])) as conn:
+                        try:
+                            ready = validate_startup_status(candidate, expected_identity=identity, family=family,
+                                architecture=architecture, launched_pid=process.pid, started_at=started_at)
+                        except StartupPending as error:
+                            waiting_for = str(error)
+                            continue
+                        except ValueError as error:
+                            raise RuntimeError(f'{label} startup identity verification failed: {error}') from error
+                        if family == 'windows' and not visible_windows(process.pid):
+                            waiting_for = 'Current application has no visible window'
+                            continue
+                        database = status_path.parent / 'app.sqlite3'
+                        if not database.is_file():
+                            waiting_for = 'Current application database has not been created'
+                            continue
+                        with sqlite3.connect(str(database)) as conn:
                             if conn.execute('PRAGMA integrity_check').fetchone()[0] == 'ok':
-                                found = databases[0]
+                                found = database
                                 break
+                    if found is not None:
+                        break
                     time.sleep(0.25)
                 if found is None:
                     log.seek(0)
-                    raise RuntimeError(f'{label} did not reach current-process frontend/window/SQLite readiness: {log.read()[-4000:]}')
+                    raise RuntimeError(f'{label} did not reach current-process frontend/updater/SQLite readiness: {waiting_for}; {log.read()[-4000:]}')
                 time.sleep(3)
-                if process.poll() is not None:
+                if process.poll() is not None or not current_process(ready['processId'], process.pid, family):
                     raise RuntimeError(f'{label} exited after database initialization')
+                evidence = (ROOT / 'artifacts/verification/windows-client' if family == 'windows'
+                            else ROOT / f'artifacts/verification/startup/{family}-{architecture}')
+                evidence.mkdir(parents=True, exist_ok=True)
+                key = re.sub(r'[^a-z0-9]+', '-', label.lower()).strip('-')
+                receipt = {**ready, 'host': host.platform(), 'label': label, 'launcherProcessId': process.pid,
+                    'executableSha256': sha256(binary), 'sqliteIntegrity': 'ok', 'buildIdentityVerified': True}
                 if family == 'windows':
-                    evidence = ROOT / 'artifacts/verification/windows-client'
-                    evidence.mkdir(parents=True, exist_ok=True)
-                    key = re.sub(r'[^a-z0-9]+', '-', label.lower()).strip('-')
-                    (evidence / f'{key}.json').write_text(json.dumps({**ready, 'host': host.platform(), 'label': label,
-                        'executableSha256': sha256(binary), 'visibleWindow': True, 'sqliteIntegrity': 'ok'}, indent=2))
+                    receipt['visibleWindow'] = True
+                (evidence / f'{key}.json').write_text(json.dumps(receipt, indent=2) + '\n', encoding='utf8')
+                if family == 'windows':
                     command(['pwsh', '-NoProfile', '-File', 'scripts/capture-windows-window.ps1',
                              '-ProcessId', str(process.pid), '-OutputPath', str(evidence / f'{key}.png')],
                             output_path=evidence / f'{key}-capture.log')
+                    if label == 'Installed MSI':
+                        command(['pwsh', '-NoProfile', '-File', 'scripts/capture-windows-updates.ps1',
+                                 '-ProcessId', str(process.pid), '-OutputPath', str(evidence / 'installed-msi-updates.png')],
+                                output_path=evidence / 'installed-msi-updates-capture.log')
             finally:
                 if family == 'windows':
                     try:
@@ -113,7 +140,7 @@ def smoke(binary, family, label):
                         evidence.mkdir(parents=True, exist_ok=True)
                         key = re.sub(r'[^a-z0-9]+', '-', label.lower()).strip('-')
                         try:
-                            last_status = json.loads((db_root / 'startup-status.json').read_text())
+                            last_status = read_startup_status(db_root / 'startup-status.json')
                         except (OSError, ValueError):
                             last_status = None
                         cleanup_path = evidence / f'{key}-last-status.json'
@@ -136,8 +163,10 @@ def smoke(binary, family, label):
                     except subprocess.TimeoutExpired:
                         process.kill()
                         process.wait(timeout=8)
-        detail = 'current-process rendered workspace ready, visible window and captured screenshot; ' if family == 'windows' else ''
-        return f'{label}: {detail}process stayed alive with an integrity-checked SQLite database on {host.platform()}'
+        detail = 'visible window and captured screenshot; ' if family == 'windows' else ''
+        build_label = identity['releaseTag'] or identity['channel']
+        return (f'{label}: current-process rendered workspace, compiled build identity ({build_label}) and native updater initialization verified; '
+                f'{detail}process stayed alive with an integrity-checked SQLite database on {host.platform()}')
 
 
 def verify(family, arch):
@@ -177,7 +206,7 @@ def verify(family, arch):
             installed = Path('/usr/bin/indiebiz-manager')
             if not installed.is_file() or sha256(installed) != sha256(payload):
                 raise RuntimeError('Installed DEB binary differs from its package payload')
-        checks['deb-install-startup'] = {'status': 'passed', 'detail': 'DEB payload architecture and installed-payload SHA-256 match. ' + smoke(installed, family, 'Installed DEB')}
+        checks['deb-install-startup'] = {'status': 'passed', 'detail': 'DEB payload architecture and installed-payload SHA-256 match. ' + smoke(installed, family, 'Installed DEB', arch)}
         with tempfile.TemporaryDirectory(prefix='opsdeck-appimage-') as temp:
             extracted = subprocess.run([str(appimage), '--appimage-extract'], cwd=temp, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
             if extracted.returncode:
@@ -194,7 +223,7 @@ def verify(family, arch):
             if sha256(embedded) != sha256(deployed):
                 raise RuntimeError('AppImage payload differs from the final deployed AppDir')
             checks['appimage-payload'] = {'status': 'passed', 'detail': f'Extracted ELF matches the final linuxdeploy AppDir exactly: SHA-256 {sha256(deployed)}'}
-        checks['appimage-startup'] = {'status': 'passed', 'detail': smoke(appimage, family, 'AppImage extract-and-run')}
+        checks['appimage-startup'] = {'status': 'passed', 'detail': smoke(appimage, family, 'AppImage extract-and-run', arch)}
         archive = one(ROOT / f'artifacts/linux/{arch}', '*.tar.gz')
         with tempfile.TemporaryDirectory(prefix='opsdeck-portable-') as temp:
             with tarfile.open(archive) as tar:
@@ -202,7 +231,7 @@ def verify(family, arch):
             portable = Path(temp) / 'OpsDeck/indiebiz-manager'
             if sha256(portable) != sha256(binary):
                 raise RuntimeError('Portable binary differs from the build')
-            checks['portable-startup'] = {'status': 'passed', 'detail': smoke(portable, family, 'Extracted portable binary')}
+            checks['portable-startup'] = {'status': 'passed', 'detail': smoke(portable, family, 'Extracted portable binary', arch)}
         checks['rpm-runtime'] = {'status': 'not-run', 'detail': 'RPM version/architecture inspected on Ubuntu; installation on RPM distributions is not certified by this run'}
         distribution.update(signing='not-applicable', ready=True, notes=[
             'Linux checks run on Ubuntu 24.04 of this architecture. RPM runtime compatibility requires target-distribution acceptance.',
@@ -244,7 +273,7 @@ def verify(family, arch):
             command(['codesign', '--verify', '--deep', '--strict', str(restored)])
             if sha256(restored / 'Contents/MacOS/indiebiz-manager') != sha256(binary):
                 raise RuntimeError('APP ZIP binary differs from the build')
-            checks['app-startup'] = {'status': 'passed', 'detail': smoke(restored / 'Contents/MacOS/indiebiz-manager', family, 'Extracted APP ZIP')}
+            checks['app-startup'] = {'status': 'passed', 'detail': smoke(restored / 'Contents/MacOS/indiebiz-manager', family, 'Extracted APP ZIP', arch)}
         checks['dmg-integrity'] = {'status': 'passed', 'detail': 'hdiutil verify and read-only mount; embedded app version, signature and executable hash match; APP ZIP restored with ditto and codesign --verify --deep --strict'}
         distribution.update(ready=notarized, signing='publisher-signed' if notarized else 'self-signed',
                             notarization='notarized' if notarized else 'not-notarized', notes=[] if notarized else [
@@ -260,7 +289,7 @@ def verify(family, arch):
         installers = json.loads((ROOT / f'artifacts/verification/windows-installers-{arch}.json').read_text(encoding='utf-8-sig'))
         checks.update(installers['checks'])
         binary = release / 'indiebiz-manager.exe'
-        checks['exe-startup'] = {'status': 'passed', 'detail': smoke(binary, family, 'Standalone EXE')}
+        checks['exe-startup'] = {'status': 'passed', 'detail': smoke(binary, family, 'Standalone EXE', arch)}
         archive = one(ROOT / 'artifacts/portable', '*.zip')
         with temporary_directory(prefix='opsdeck-portable-') as temp:
             with zipfile.ZipFile(archive) as bundle:
@@ -268,7 +297,9 @@ def verify(family, arch):
             restored = Path(temp) / 'OpsDeck/indiebiz-manager.exe'
             if sha256(restored) != sha256(binary):
                 raise RuntimeError('Portable ZIP binary differs from the build')
-            checks['portable-startup'] = {'status': 'passed', 'detail': smoke(restored, family, 'Extracted portable EXE')}
+            checks['portable-startup'] = {'status': 'passed', 'detail': smoke(restored, family, 'Extracted portable EXE', arch)}
+    checks['updater-startup'] = {'status': 'passed', 'detail':
+        'Every launched package reported fresh frontend-ready evidence, the exact compiled version/channel/tag/source/run identity and successful native updater initialization. Acceptance scope: startup identity and initialization.'}
     checks['package-structure'] = {'status': 'passed', 'detail': f'Current {version} {family}/{arch} package architecture, version and payload checks passed'}
     after = package_evidence(package_paths(family, arch))
     if before != after:
@@ -293,6 +324,6 @@ if __name__ == '__main__':
             parser.error('--smoke-binary is only supported by Windows installer acceptance')
         from windows_pe import inspect_file
         inspect_file(args.smoke_binary, architecture=args.architecture)
-        print(smoke(args.smoke_binary, args.platform, args.smoke_label))
+        print(smoke(args.smoke_binary, args.platform, args.smoke_label, args.architecture))
     else:
         verify(args.platform, args.architecture)

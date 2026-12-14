@@ -6,6 +6,7 @@ dist/
 *.log
 .DS_Store
 native-store/target/
+native-updater/target/
 .test-build/
 portable/
 .server/

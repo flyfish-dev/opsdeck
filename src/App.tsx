@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Workspace } from './workspace/Workspace';
 import { RecoveryScreen } from './workspace/Recovery';
 import type { WorkspaceServices } from './workspace/types';
 import { assertEditUnchanged, type EditSnapshot } from './workspace/edit-snapshot';
 import { applyAction, createDemoState, createEmptyState, defaultProfile, validateState } from './core';
 import type { Attachment, PlatformAction, PlatformState } from './core/types';
-import { assertWorkspaceUnchanged, captureWorkspace, getBlob, loadState, loadRecovery, putBlob, readLegacy, requestDurableStorage, saveState, storageLabel, type WorkspaceKey, type WorkspaceSnapshot } from './platform/storage';
+import { assertWorkspaceUnchanged, captureWorkspace, getBlob, isDesktop, loadState, loadRecovery, putBlob, readLegacy, requestDurableStorage, saveState, storageLabel, type WorkspaceKey, type WorkspaceSnapshot } from './platform/storage';
 import { migrateLegacy } from './platform/migration';
 import { encodeBackup, fromBase64, sha256, toBase64 } from './platform/backup';
 import { restoreWorkspaceBackup } from './platform/recovery';
@@ -16,6 +16,9 @@ import './platform/platform.css';
 import { createTaxGatewayClient, getTaxJob } from './tax/client';
 import { syncTaxJobToBook } from './tax/book-sync';
 import { publicDemo, ledgerBroadcastName } from './platform/runtime';
+import { UpdateController, assertUpdateInstallRequest, isUpdateShortcut, updateBlocksLedgerWrites, type UpdateInstallRequest } from './platform/updates';
+import { UpdatesDrawer, type WorkspaceUpdates } from './workspace/Updates';
+import { EditingLockContext, FormActivityContext, type FormActivity } from './workspace/ui';
 const rawTaxGateway = createTaxGatewayClient();
 
 // Additive v0.9 development fields have explicit, conservative defaults.
@@ -29,6 +32,14 @@ export default function App() {
   const [busy, setBusy] = useState(false);
   const [loadError, setLoadError] = useState('');
   const [importPreview, setImportPreview] = useState<ImportPreview | null>(null);
+  const [importing, setImporting] = useState(false);
+  const [updateOpen, setUpdateOpen] = useState(false);
+  const [updater] = useState(() => new UpdateController({ desktop: isDesktop() && !publicDemo }));
+  const updateView = useSyncExternalStore(updater.subscribe, updater.getSnapshot, updater.getSnapshot);
+  const preparingUpdate = updateBlocksLedgerWrites(updateView.status);
+  const formsRef = useRef(new Map<string, FormActivity>());
+  const formCountsRef = useRef({ dirtyForms: 0, pendingForms: 0 });
+  const [formCounts, setFormCounts] = useState(formCountsRef.current);
   const importResolver = useRef<{ resolve:()=>void; reject:(reason:Error)=>void } | null>(null);
   const importSessionRef = useRef<WorkspaceSnapshot | null>(null);
   const stateRef = useRef<PlatformState | null>(null);
@@ -37,23 +48,52 @@ export default function App() {
   const channelRef = useRef<BroadcastChannel | null>(null);
   const loadsRef = useRef(new Map<WorkspaceKey, Promise<PlatformState>>());
   const publish = useCallback((next:PlatformState) => { stateRef.current=next; setState(next); },[]);
+  const reportFormActivity = useCallback((id: string, activity: FormActivity | null) => {
+    if (activity && (activity.dirty || activity.pending)) formsRef.current.set(id, activity);
+    else formsRef.current.delete(id);
+    const values = [...formsRef.current.values()];
+    const next = { dirtyForms: values.filter(value => value.dirty).length, pendingForms: values.filter(value => value.pending).length };
+    formCountsRef.current = next;
+    setFormCounts(previous => previous.dirtyForms === next.dirtyForms && previous.pendingForms === next.pendingForms ? previous : next);
+  }, []);
+  useEffect(() => {
+    if (!state || loadError) return;
+    void updater.start();
+    return () => updater.stop();
+  }, [updater, !!state, !!loadError]);
+  useEffect(() => {
+    const openUpdates = (event: KeyboardEvent) => {
+      if (!isUpdateShortcut(event)) return;
+      event.preventDefault();
+      setUpdateOpen(true);
+    };
+    window.addEventListener('keydown', openUpdates);
+    return () => window.removeEventListener('keydown', openUpdates);
+  }, []);
   const runExclusive = useCallback(async <T,>(operation:()=>Promise<T>):Promise<T> => {
+    if(updateBlocksLedgerWrites(updater.getSnapshot().status))throw new Error('正在创建更新前备份并准备安装，请等待完成后再修改账务资料。');
     if(busyRef.current)throw new Error('正在保存上一项操作，请稍候。');
     busyRef.current=true;setBusy(true);
+    const guardedOperation = () => {
+      if(updateBlocksLedgerWrites(updater.getSnapshot().status))throw new Error('正在创建更新前备份并准备安装，请等待完成后再修改账务资料。');
+      return operation();
+    };
     try{
-      return await (typeof navigator!=='undefined'&&navigator.locks?navigator.locks.request('opsdeck-ledger-mutation',operation):operation());
+      return await (typeof navigator!=='undefined'&&navigator.locks?navigator.locks.request('opsdeck-ledger-mutation',guardedOperation):guardedOperation());
     }finally{busyRef.current=false;setBusy(false);}
-  },[]);
+  },[updater]);
   const execute = useCallback(async <T,>(operation:()=>Promise<T>):Promise<T> => runExclusive(async()=>{
     const snapshot=stateRef.current;
     if(snapshot){const disk=await loadState(keyRef.current);if(disk&&disk.revision!==snapshot.revision){const refreshed=hydrate(disk);validateState(refreshed);publish(refreshed);throw new Error('另一窗口已更新账套，当前数据已刷新，请复核后重试。');}}
+    if(updateBlocksLedgerWrites(updater.getSnapshot().status))throw new Error('正在创建更新前备份并准备安装，请等待完成后再修改账务资料。');
     return operation();
-  }),[publish,runExclusive]);
+  }),[publish,runExclusive,updater]);
   const current = () => {if(!stateRef.current)throw new Error('账套尚未加载完成。');return stateRef.current;};
   const persist = useCallback(async(next:PlatformState, previous:number, recovery=false)=>{
+    if(updateBlocksLedgerWrites(updater.getSnapshot().status))throw new Error('正在创建更新前备份并准备安装，账务资料尚未写入，请稍后重试。');
     validateState(next);await saveState(keyRef.current,next,previous,recovery);publish(next);
     channelRef.current?.postMessage({key:keyRef.current,revision:next.revision});
-  },[publish]);
+  },[publish,updater]);
   const dispatch = useCallback(async(action:PlatformAction,expected?:EditSnapshot)=>execute(async()=>{
     const before=current();assertEditUnchanged(before,expected);await persist(applyAction(before,action),before.revision);
   }),[execute,persist]);
@@ -182,14 +222,15 @@ export default function App() {
     }),
     exportData:(kind,period)=>execute(()=>exportRecords(current(),kind,period)),
     importTransactions:async file=>{
+      if(updateBlocksLedgerWrites(updater.getSnapshot().status))throw new Error('正在创建更新前备份并准备安装，请等待完成后再导入流水。');
       if(importSessionRef.current)throw new Error('已有流水文件正在解析或等待确认，请先完成或取消本次导入。');
-      const session=captureWorkspace(keyRef.current,current());importSessionRef.current=session;
+      const session=captureWorkspace(keyRef.current,current());importSessionRef.current=session;setImporting(true);
       try{
         const parsed=await previewTransactionFile(file);
         assertWorkspaceUnchanged(session,keyRef.current,current());
         await new Promise<void>((resolve,reject)=>{importResolver.current={resolve,reject};setImportPreview(parsed);});
       }finally{
-        if(importSessionRef.current===session)importSessionRef.current=null;
+        if(importSessionRef.current===session){importSessionRef.current=null;setImporting(false);}
       }
     },
     loadDemo:()=>execute(async()=>{
@@ -211,6 +252,17 @@ export default function App() {
     setImportPreview(null);importResolver.current?.resolve();importResolver.current=null;
   };
   const cancelImport=()=>{setImportPreview(null);importResolver.current?.reject(new TransactionImportCancelled());importResolver.current=null;};
+  const installUpdate = async (input: UpdateInstallRequest): Promise<void> => {
+    const assertReady = () => {
+      assertUpdateInstallRequest(input, { key: keyRef.current, revision: current().revision }, { saving: busyRef.current, importing: !!importSessionRef.current, ...formCountsRef.current });
+    };
+    assertReady();
+    // Reuse the ledger mutation gate for the final consistency check, never for downloads.
+    await execute(async () => {
+      assertUpdateInstallRequest(input, { key: keyRef.current, revision: current().revision }, { saving: false, importing: !!importSessionRef.current, ...formCountsRef.current });
+      await updater.install(input);
+    });
+  };
   if(loadError)return <RecoveryScreen error={loadError} demo={keyRef.current==='demo'} busy={busy} onRetry={()=>runExclusive(()=>load(keyRef.current))} onRestore={(file,password)=>runExclusive(async()=>{
     const next=await restoreWorkspaceBackup({key:keyRef.current,bytes:new Uint8Array(await file.arrayBuffer()),password});
     publish(next);setLoadError('');
@@ -218,5 +270,11 @@ export default function App() {
     channelRef.current?.postMessage({key:keyRef.current,revision:next.revision});
   })}/>;
   if(!state)return <div className="platform-start"><div><span className="platform-spinner"/><h1>正在打开你的账套</h1><p>读取本机资料与账务记录…</p></div></div>;
-  return <><Workspace state={state} busy={busy} onAction={dispatch} services={services} publicDemo={publicDemo} storageLabel={publicDemo ? '虚构演示 · 浏览器本地保存' : storageLabel()}/>{importPreview&&<ImportPreviewDialog preview={importPreview} busy={busy} onConfirm={confirmImport} onCancel={cancelImport}/>}</>;
+  const updates: WorkspaceUpdates = {
+    controller: updater, view: updateView,
+    workspace: { key: keyRef.current, id: state.id, name: state.profile.name, revision: state.revision },
+    blockers: { saving: busy || preparingUpdate, importing, ...formCounts },
+    open: () => setUpdateOpen(true), install: installUpdate,
+  };
+  return <FormActivityContext.Provider value={reportFormActivity}><EditingLockContext.Provider value={preparingUpdate}><Workspace state={state} busy={busy || preparingUpdate} onAction={dispatch} services={services} publicDemo={publicDemo} updates={updates} storageLabel={publicDemo ? '虚构演示 · 浏览器本地保存' : storageLabel()}/>{importPreview&&<ImportPreviewDialog preview={importPreview} busy={busy || preparingUpdate} onConfirm={confirmImport} onCancel={cancelImport}/>} {updateOpen&&<UpdatesDrawer updates={updates} onClose={()=>setUpdateOpen(false)}/>}</EditingLockContext.Provider></FormActivityContext.Provider>;
 }

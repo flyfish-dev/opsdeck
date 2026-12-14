@@ -1,0 +1,120 @@
+name: Verify native updater against the official website
+
+on:
+  workflow_dispatch:
+    inputs:
+      expected_tag:
+        description: Exact published tag from the complete release workflow
+        required: true
+        type: string
+      expected_source_commit:
+        description: Complete source SHA of that published release
+        required: true
+        type: string
+      release_run_id:
+        description: Original successful complete release workflow run ID
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: opsdeck-native-download-${{ inputs.expected_tag }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.repository == 'flyfish-dev/opsdeck' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      EXPECTED_TAG: ${{ inputs.expected_tag }}
+      EXPECTED_SOURCE_COMMIT: ${{ inputs.expected_source_commit }}
+      RELEASE_RUN_ID: ${{ inputs.release_run_id }}
+    steps:
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Verify the public release and original publisher context
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json, os, pathlib, re, subprocess, time
+          repository = 'flyfish-dev/opsdeck'
+          tag, commit, run_id = (os.environ[key] for key in ('EXPECTED_TAG', 'EXPECTED_SOURCE_COMMIT', 'RELEASE_RUN_ID'))
+          version = r'(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)'
+          match = re.fullmatch(r'v(' + version + r')(?:-preview\.([1-9][0-9]*))?', tag)
+          if not match or not re.fullmatch(r'[0-9a-f]{40}', commit) or not re.fullmatch(r'[1-9][0-9]*', run_id):
+              raise SystemExit('Expected tag, source or publisher run identity is invalid')
+          def api(path):
+              return json.loads(subprocess.check_output(['gh', 'api', f'repos/{repository}/{path}'], text=True))
+          # Dispatch may start just before the parent job receives its completed
+          # state. This short wait does not hold up the parent or website chain.
+          deadline = time.monotonic() + 60
+          while True:
+              run = api(f'actions/runs/{run_id}')
+              if run.get('status') == 'completed':
+                  break
+              if time.monotonic() >= deadline:
+                  raise SystemExit('Publisher workflow has not completed')
+              time.sleep(5)
+          if not (run.get('conclusion') == 'success' and run.get('head_sha') == commit
+                  and run.get('head_branch') == 'main' and run.get('event') in ('push', 'workflow_dispatch')
+                  and run.get('head_repository', {}).get('full_name') == repository
+                  and run.get('path') == '.github/workflows/full-release.yml'
+                  and (not match[2] or str(run.get('run_number')) == match[2])):
+              raise SystemExit('The requested release does not match a successful official publisher run')
+          release = api(f'releases/tags/{tag}')
+          if not (release.get('tag_name') == tag and release.get('target_commitish') == commit
+                  and release.get('draft') is False and release.get('prerelease') is bool(match[2])
+                  and len(release.get('assets', [])) == 28 and api(f'commits/{tag}').get('sha') == commit):
+              raise SystemExit('The requested public release identity or complete asset set differs')
+          receipt = {'repository': repository, 'expectedTag': tag, 'expectedSourceCommit': commit,
+                     'releaseId': release['id'], 'releaseUrl': release['html_url'],
+                     'publisherRunId': run['id'], 'publisherRunNumber': run['run_number'],
+                     'publisherRunAttempt': run['run_attempt'], 'publisherRunUrl': run['html_url'],
+                     'publishedAssetCount': len(release['assets']), 'publisherConclusion': run['conclusion']}
+          pathlib.Path(os.environ['RUNNER_TEMP'], 'native-updater-release-context.json').write_text(
+              json.dumps(receipt, indent=2) + '\n', encoding='utf-8')
+          with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
+              output.write(f'source_commit={commit}\n')
+          print(json.dumps(receipt))
+          PY
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ steps.source.outputs.source_commit }}
+          persist-credentials: false
+      - name: Verify the checked-out application version
+        run: |
+          python - <<'PY'
+          import json, os, pathlib, subprocess
+          version = json.loads(pathlib.Path('package.json').read_text())['version']
+          if os.environ['EXPECTED_TAG'].split('-preview.')[0] != f'v{version}':
+              raise SystemExit('Published tag differs from the checked-out application version')
+          if subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip() != os.environ['EXPECTED_SOURCE_COMMIT']:
+              raise SystemExit('Verification checkout differs from the published source')
+          PY
+      - name: Install project Rust toolchain
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal
+          rustup default 1.100.1
+      - name: Verify a real official AppImage download through the native engine
+        run: |
+          cargo run --locked --manifest-path native-updater/Cargo.toml --example verify_official -- \
+            --expected-tag "$EXPECTED_TAG" --expected-source-commit "$EXPECTED_SOURCE_COMMIT" \
+            --report "$RUNNER_TEMP/native-updater-official.json"
+      - name: Retain exact-source native download evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: native-updater-official-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/native-updater-release-context.json
+            ${{ runner.temp }}/native-updater-official.json
+          if-no-files-found: warn
+          retention-days: 30

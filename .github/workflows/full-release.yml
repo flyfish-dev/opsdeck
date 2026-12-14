@@ -28,10 +28,18 @@ jobs:
     uses: ./.github/workflows/windows-msix.yml
     with:
       mode: preview
+      official: true
+      channel: ${{ inputs.channel || 'preview' }}
   macos:
     uses: ./.github/workflows/macos-packages.yml
+    with:
+      official: true
+      channel: ${{ inputs.channel || 'preview' }}
   linux:
     uses: ./.github/workflows/linux-packages.yml
+    with:
+      official: true
+      channel: ${{ inputs.channel || 'preview' }}
   publish:
     needs: [windows, macos, linux]
     runs-on: ubuntu-24.04
@@ -50,6 +58,11 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
+      - name: Bind publication to the compiled release identity
+        env:
+          OPSDECK_BUILD_OFFICIAL: 'true'
+          OPSDECK_REQUESTED_CHANNEL: ${{ inputs.channel || 'preview' }}
+        run: python scripts/build-identity.py --github-env
       - name: Download this run's six platform artifacts
         run: gh run download "$GITHUB_RUN_ID" --pattern 'opsdeck-*' --dir release-input
       - name: Validate the complete 24-package matrix
@@ -74,11 +87,34 @@ jobs:
               --source-digest "$GITHUB_SHA" --deny-self-hosted-runners
           done
       - name: Upload draft, download and verify, then publish immutable release
+        run: python scripts/publish-release.py release-assets "$OPSDECK_RELEASE_TAG" --channel "$RELEASE_CHANNEL"
+
+  dispatch-native-download-verification:
+    needs: publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Bind verification to this published release
+        env:
+          OPSDECK_BUILD_OFFICIAL: 'true'
+          OPSDECK_REQUESTED_CHANNEL: ${{ inputs.channel || 'preview' }}
+        run: python scripts/build-identity.py --github-env
+      # Website deployment waits for this entire workflow to complete. Dispatch
+      # asynchronously so its website -> R2 mirror chain can proceed normally.
+      - name: Dispatch independent official-native download acceptance
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          version=$(python -c 'import json; print(json.load(open("package.json"))["version"])')
-          if [[ "$RELEASE_CHANNEL" == stable ]]; then
-            tag="v$version"
-          else
-            tag="v$version-preview.$GITHUB_RUN_NUMBER"
-          fi
-          python scripts/publish-release.py release-assets "$tag" --channel "$RELEASE_CHANNEL"
+          gh workflow run native-updater-verify.yml --ref main \
+            -f expected_tag="$OPSDECK_RELEASE_TAG" \
+            -f expected_source_commit="$OPSDECK_SOURCE_COMMIT" \
+            -f release_run_id="$OPSDECK_BUILD_RUN_ID"

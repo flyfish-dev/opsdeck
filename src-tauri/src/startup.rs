@@ -16,6 +16,8 @@ struct StartupStatus<'a> {
     operating_system: &'a str,
     stage: &'a str,
     recorded_at: String,
+    build_identity: crate::update_engine::BuildIdentity,
+    updater_ready: bool,
 }
 
 fn record(app: &AppHandle, stage: &str) -> Result<(), String> {
@@ -29,6 +31,8 @@ fn record(app: &AppHandle, stage: &str) -> Result<(), String> {
         operating_system: std::env::consts::OS,
         stage,
         recorded_at: chrono::Utc::now().to_rfc3339(),
+        build_identity: crate::updater::build_identity(),
+        updater_ready: app.try_state::<crate::updater::Updater>().is_some_and(|s| s.0.is_ok()),
     };
     let bytes = serde_json::to_vec_pretty(&status).map_err(|_| "Startup diagnostics cannot be encoded")?;
     let temporary = directory.join(format!("startup-status-{}.tmp", std::process::id()));

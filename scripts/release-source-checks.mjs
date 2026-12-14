@@ -14,6 +14,8 @@ if (!/^\d+\.\d+\.\d+$/.test(pkg.version) || [lock.version, lock.packages[''].ver
 if (process.argv.includes('--versions-only')) process.exit(0);
 const checks = {};
 for (const [name, command, args] of [
+  ['build-identity', process.platform === 'win32' ? 'python' : 'python3', ['scripts/build-identity.py', '--check']],
+  ['native-updater-tests', 'cargo', ['test', '--locked', '--all-targets', '--manifest-path', 'native-updater/Cargo.toml']],
   ['typecheck', process.execPath, ['node_modules/typescript/bin/tsc', '--noEmit']],
   ['business-tests', process.execPath, ['scripts/test.mjs']],
   ['release-tests', process.platform === 'win32' ? 'python' : 'python3', ['-m', 'unittest', 'discover', '-s', 'scripts/tests']],
@@ -26,8 +28,13 @@ for (const [name, command, args] of [
   process.stdout.write(result.stdout || '');
   process.stderr.write(result.stderr || '');
   if (result.error || result.status !== 0) throw result.error || new Error(`${name} failed (${result.status})`);
-  const count = result.stdout?.match(/(?:#|ℹ)\s*tests\s+(\d+)/)?.[1];
-  checks[name] = {status: 'passed', detail: count ? `${count} tests passed on Node ${process.version}` : `Passed on Node ${process.version}`};
+  const count = name === 'native-updater-tests'
+    ? [...(result.stdout || '').matchAll(/test result: ok\. (\d+) passed;/g)].reduce((sum, match) => sum + Number(match[1]), 0)
+    : result.stdout?.match(/(?:#|ℹ)\s*tests\s+(\d+)/)?.[1];
+  checks[name] = {status: 'passed', detail: name === 'native-updater-tests'
+    ? `${count ?? 'Native updater'} tests passed on Rust`
+    : name === 'build-identity' ? 'Build identity matches this checkout and workflow context'
+    : count ? `${count} tests passed on Node ${process.version}` : `Passed on Node ${process.version}`};
 }
 await mkdir('artifacts/verification', {recursive: true});
 await writeFile('artifacts/verification/source.json', JSON.stringify({schemaVersion: 1, version: pkg.version,

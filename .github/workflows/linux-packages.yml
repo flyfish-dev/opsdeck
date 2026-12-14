@@ -1,6 +1,13 @@
 name: Linux packages and native verification
 on:
   workflow_call:
+    inputs:
+      official:
+        type: boolean
+        default: false
+      channel:
+        type: string
+        default: development
   workflow_dispatch:
 permissions:
   contents: read
@@ -27,6 +34,11 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
+      - name: Bind compiled application to its build identity
+        env:
+          OPSDECK_BUILD_OFFICIAL: ${{ inputs.official && 'true' || 'false' }}
+          OPSDECK_REQUESTED_CHANNEL: ${{ inputs.channel || 'development' }}
+        run: python scripts/build-identity.py --github-env
       - name: Install build and startup-test dependencies
         run: |
           sudo apt-get update
@@ -47,6 +59,13 @@ jobs:
         run: bash scripts/build-linux-portable.sh '${{ matrix.arch }}'
       - name: Run native tests, install DEB and verify package startup
         run: python scripts/verify-native-packages.py linux '${{ matrix.arch }}'
+      - name: Retain current-process updater startup evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: native-startup-evidence-linux-${{ matrix.arch }}
+          if-no-files-found: warn
+          path: artifacts/verification/startup/
       - name: Bind packages to this build evidence
         run: python scripts/collect-release-packages.py linux '${{ matrix.arch }}'
       - uses: actions/upload-artifact@v7

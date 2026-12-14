@@ -1,0 +1,460 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> opsdeck@0.12.0 check:release
+> node scripts/release-source-checks.mjs
+
+{"OPSDECK_BUILD_CHANNEL": "development", "OPSDECK_BUILD_RUN_ID": "", "OPSDECK_BUILD_RUN_NUMBER": "", "OPSDECK_RELEASE_TAG": "", "OPSDECK_SOURCE_COMMIT": "2a778c5c1036acc65e56330ceaac02958ff3810f"}
+
+running 42 tests
+test tests::actual_catalog_and_all_six_platform_selections_are_accepted ... ok
+test tests::a_complete_partial_is_verified_and_promoted_without_requesting_416 ... ok
+test tests::automatic_intent_cannot_override_a_new_skip_or_disabled_preference ... ok
+test tests::catalog_rejects_identity_path_digest_matrix_and_channel_tampering ... ok
+test tests::a_200_response_to_resume_restarts_from_zero_without_appending ... ok
+test tests::download_checks_all_bytes_and_uses_only_official_selected_path ... ok
+test tests::auto_check_obeys_preferences_throttle_skip_and_manual_override ... ok
+test tests::failed_restart_revalidation_is_not_throttled_by_an_earlier_successful_check ... ok
+test tests::release_mutation_between_check_and_download_is_rejected ... ok
+test tests::ready_is_published_only_after_the_download_writer_and_process_lock_are_released ... ok
+test tests::preferences_are_serialized_with_work_and_stale_selection_is_rejected_atomically ... ok
+test tests::resume_validates_206_prefix_and_if_range_then_hashes_complete_file ... ok
+test tests::install_requires_consent_fresh_identity_exact_revision_and_verified_backup_then_can_retry ... ok
+test tests::restart_never_trusts_cache_metadata_and_revalidates_complete_file ... ok
+test tests::version_order_includes_build_number_channel_and_source ... ok
+test update_backup::tests::a_real_commit_after_snapshot_is_seen_on_the_fresh_connection ... ok
+test update_backup::tests::corrupt_database_is_not_repaired_overwritten_or_backed_up_as_empty ... ok
+test tests::unpublished_channel_returns_no_release_and_cannot_fall_back_to_other_channel ... ok
+test tests::interrupted_connection_preserves_partial_and_retry_resumes_successfully ... ok
+test update_backup::tests::empty_unsaved_workspace_zero_and_demo_selection_are_supported ... ok
+test update_backup::tests::missing_database_is_never_created ... ok
+test update_backup::tests::inconsistent_document_revision_is_rejected ... ok
+test update_backup::tests::includes_uncheckpointed_wal_all_workspaces_recovery_blobs_and_legacy_files ... ok
+test update_backup::tests::invalid_input_and_traversal_are_rejected_before_any_output ... ok
+test update_backup::tests::stale_revision_is_rejected_without_publishing_or_changing_the_book ... ok
+test update_backup::tests::same_revision_document_changes_are_also_rejected ... ok
+test update_handoff::tests::accepts_only_official_stable_and_preview_installers ... ok
+test update_handoff::tests::file_checks_do_not_change_or_delete_package_bytes ... ok
+test update_handoff::tests::rejects_noncanonical_versions_and_different_platform_or_file ... ok
+test update_handoff::tests::rejects_origin_confusion_and_encoded_or_extra_url_components ... ok
+test update_handoff::tests::rejects_relative_parent_and_alternate_stream_paths ... ok
+test update_handoff::tests::rejects_symlink_hardlink_and_parent_symlink_without_touching_targets ... ok
+test update_backup::tests::symlink_backup_root_and_source_database_are_rejected ... ok
+test update_handoff::tests::unsupported_platform_never_executes_or_marks_a_file ... ok
+test update_handoff::tests::windows_mark_keeps_restricted_or_ambiguous_existing_zones ... ok
+test update_backup::tests::successive_snapshots_keep_prior_complete_backups_unchanged ... ok
+test tests::symlinks_and_hard_links_in_update_cache_are_rejected ... ok
+test update_backup::tests::symlink_legacy_file_or_directory_is_rejected_without_external_writes ... ok
+test tests::tampered_package_never_executes_even_if_frontend_requests_install ... ok
+test tests::bad_range_etag_length_digest_and_redirect_never_become_ready ... ok
+test tests::two_native_instances_cannot_write_or_verify_the_same_partial_concurrently ... ok
+test tests::cancel_is_prompt_while_network_is_stalled_and_stale_cancel_cannot_kill_retry ... ok
+
+test result: ok. 42 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.94s
+
+
+running 4 tests
+test tests::alternate_origin_and_duplicate_inputs_are_rejected ... ok
+test tests::simulated_identity_is_explicit_and_fixed ... ok
+test tests::exact_expected_release_and_channel_are_required ... ok
+test tests::completed_file_is_independently_hashed_and_corruption_rejected ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling opsdeck-native-updater-tests v0.12.0 (/workspace/scratch/24e8d6797d60/opsdeck/native-updater)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.78s
+     Running unittests ../src-tauri/src/update_engine.rs (native-updater/target/debug/build/opsdeck-native-updater-tests/c196fa072e574079/out/opsdeck_native_updater_tests-c196fa072e574079)
+     Running unittests examples/verify_official.rs (native-updater/target/debug/build/opsdeck-native-updater-tests/946e2c1407dd205b/out/verify_official-946e2c1407dd205b)
+✔ complete isolated business journey retains invoice, bank, posting, tax evidence and original backup bytes (184.281981ms)
+✔ entry shortcuts resolve sales, purchases, red refunds and net settlement without assuming bank facts (5.798168ms)
+✔ contract shortcuts leave ambiguous invoice allocation for the user and reject missing or settled sources (0.92344ms)
+✔ API result sync preserves aggregate filing and does not create any bank transaction or voucher (21.684262ms)
+✔ API sync rejects sandbox, demo, another taxpayer, another book and missing real feedback attachments (3.928534ms)
+✔ synced API evidence is protected from deletion, amount regression and scope replacement (4.062494ms)
+✔ real API PIT payment feeds cumulative prepayment checks once, without counting current-period or VAT payments (5.548287ms)
+✔ API and manual records of the same underlying PIT payment share a single prepayment deduction (3.498007ms)
+✔ a provider paid status with unknown amount blocks later filing instead of treating it as zero (3.12946ms)
+✔ API payment links require the exact amount, bank evidence, reconciliation and one exclusive tax link (4.40352ms)
+✔ bank reconciliation posts API tax payments exactly once as liability discharge, not another expense (3.100998ms)
+✔ an aggregate manual payment and its individual API tax component cannot both reduce bank and liability (3.674168ms)
+✔ older v9 backups remain valid and new backups retain API receipts, attachments and bank linkage (13.463172ms)
+✔ manual official evidence is labelled separately and mixed principal or penalty amounts cannot enter PIT prepayment (5.095195ms)
+✔ actual partial and full refunds reduce net PIT prepayment without deleting original payment or posting cash (3.426591ms)
+✔ refund facts require existing exact principal and official evidence, and cumulative refunds cannot decrease or overflow (4.809221ms)
+✔ provider resync retains refund evidence and legacy aggregate payment cannot resurrect refunded PIT credit (5.119431ms)
+✔ a refund reference cannot be counted against both PIT and VAT payment records (3.411098ms)
+✔ earlier refund references remain reserved after later installments and survive provider resync (2.968702ms)
+✔ only an independently evidenced official cancellation releases the period for a replacement job (4.456397ms)
+✔ cancelled PIT payments remain auditable and block unresolved funds until full actual refund is documented (3.219013ms)
+✔ resync cannot erase cancellation or revive old manual PIT credit when a replacement uses the same source filing (3.003703ms)
+✔ dedicated cancellation attachments cannot be deleted or replaced by changing the official cancellation identifier (2.284678ms)
+✔ gateway cannot subtract a forged refund above its own trusted payment even when the client book is internally consistent (17.02849ms)
+✔ gateway refuses different historical filing periods sharing an official reference instead of silently overwriting one payment (4.467674ms)
+✔ gateway cannot skip a paid but officially cancelled job merely because the client has not synced its unresolved refund (3.976257ms)
+✔ gateway stops a mixed principal and penalty payment before treating the entire manually verified amount as PIT prepayment (3.844661ms)
+✔ money uses integer fen, deterministic half-up rounding and strict precision (2.128987ms)
+✔ 2026 VAT threshold is strict < while education surcharge is <= (11.095583ms)
+✔ quarter threshold and period registration are enforced (1.216173ms)
+✔ ordinary and special invoices share threshold but special invoice still pays below it (9.355842ms)
+✔ business income bands and 2m benefit allocation are exact (0.255369ms)
+✔ official 2026 dates are loaded; later calendar is explicitly unknown (0.113508ms)
+✔ invoice plus matched receipt recognizes revenue once, supports partial payment (3.406892ms)
+✔ owner funds and loans are financing flows and never VAT/PIT revenue (0.909538ms)
+✔ duplicate invoice/CSV bank references reject atomically (0.922909ms)
+✔ posted vouchers immutable; correction appends reversal without modifying original (1.342441ms)
+✔ red invoice cannot exceed original and reduces sales/revenue once (1.570589ms)
+✔ VAT exemption, surcharge and PIT accrual settle without circular recalculation (1.989821ms)
+✔ income presentation separates 5301 relief from operating revenue and survives closing without changing tax or history (4.782681ms)
+✔ YTD missing records, year-start gaps, unsupported taxpayer and migration block readiness (0.879304ms)
+✔ book start cannot skip invoice issue or recognition dates before vouchers exist (0.887556ms)
+✔ editing verified invoice facts resets verification but preserves its evidence history (0.732085ms)
+✔ invoice corrections cannot reduce or change already allocated payments (1.257765ms)
+✔ blue invoice changes preserve existing red invoice amount and classification (1.405033ms)
+✔ personal owner deduction is elected once and prorated in prepayment (0.745034ms)
+✔ individual movable goods sales not taxed as technical contracts; signed technical remains taxable (0.68832ms)
+✔ filing cannot jump states, stale draft rejected, receipts/payments are required (3.546939ms)
+✔ month close blocks writes and does not mutate posted originals (2.117329ms)
+✔ invalid restored state is rejected and demo never claims verified official records (7.954744ms)
+✔ late ordinary invoice links posted unbilled receipt without new revenue, VAT or cash (2.002289ms)
+✔ VAT grouped rounding reconciles the tax liability exactly (2.637251ms)
+✔ earlier exemption adjustments required; PIT cumulative accrual never duplicates unpaid prior tax (2.359399ms)
+✔ annual PIT return excludes VAT, respects prepayment and remains a separate evidence workflow (11.909905ms)
+✔ official submitted snapshot can be paid and archived after later business entries (4.268429ms)
+✔ signed contract may receive tax classification but signed terms remain immutable (1.521826ms)
+✔ business annual report has independent snapshot, year window, official receipt and archive (3.51339ms)
+✔ unclassified legacy transfers preserve facts without inventing income or capital (1.587093ms)
+✔ mid-year annual owner deduction requires separately confirmed amount and evidence (0.522605ms)
+✔ purchase assets require explicit classification, do not reduce PIT, and cash belongs to investing (2.0701ms)
+✔ known PIT payments prevent repeat prepayment and tax transactions discharge liability exactly once (6.318368ms)
+✔ tax adjustment, deductions and prepayment values are never reused across tax years (1.068344ms)
+✔ desktop template and tax JSON downloads use the native save dialog, preserve bytes and surface cancellation or disk errors (3.408925ms)
+✔ real and demo documents cannot cross storage slots, including backup restores (20.664681ms)
+✔ delayed file imports remain bound to their original book and revision (0.581061ms)
+✔ browser attachment writes reject a mismatched digest before opening storage (12.985401ms)
+✔ blocked, closed and failed IndexedDB connections can be retried without reusing stale handles (1.67935ms)
+✔ confirmed mistaken red then blue records move to a recoverable local recycle bin (13.373179ms)
+✔ cross-direction duplicate prevention leaves existing legacy duplicates loadable and correctable (1.100372ms)
+✔ local deletion protects reviewed, posted, closed, paid-linked and filed records atomically (2.996863ms)
+✔ deleting a local mistake preserves originals and permits re-entry under the correct direction (1.290854ms)
+✔ later cumulative business-income filings protect earlier same-year local records (1.235261ms)
+✔ reproduces unlinked 4000 plus linked 4999 and corrects only duplicate revenue after review and posting (24.561298ms)
+✔ already correctly linked invoice and collection produce one revenue with two distinct vouchers (1.313818ms)
+✔ unposted collection linking withdraws its old draft before regeneration (2.456042ms)
+✔ legacy linked transaction with old unlinked posted lines is detected and corrected without rewriting history (3.979731ms)
+✔ purchase duplication is corrected to payable settlement without a second bank payment (2.435021ms)
+✔ same-period reversal retains history and restores the former link atomically (6.58879ms)
+✔ a settlement reversal cannot be reversed again; linking again uses a fresh correction (7.459119ms)
+✔ old draft and reviewed reversals of settlement reversals remain recoverable but cannot advance (9.613424ms)
+✔ already-posted legacy reversal chains stay readable while closing and current or cached filings require manual review (18.297021ms)
+✔ correction fails safely for closed/cross-period/filed/changed allocation or tampered voucher (5.647324ms)
+✔ withdrawing review unlocks an unposted mistaken invoice while preserving review evidence (1.21415ms)
+✔ review withdrawal refuses posted, draft, closed and formally reported cases without mutation (2.054817ms)
+✔ a reviewed settlement blocked by changed allocation can withdraw and remove its draft without changing bank facts (8.51097ms)
+✔ confirmed invoice date correction resets verification and rebuilds the accounting loop (11.651797ms)
+✔ reviewed source voucher blocks correction without mutating invoice or voucher (2.351296ms)
+✔ posted source voucher requires reversal instead of date mutation (0.846906ms)
+✔ closed accounting period blocks date correction (0.874767ms)
+✔ date correction requires a reason, a change and valid invoice links (0.604426ms)
+✔ late invoice correction keeps the original unbilled revenue date constraint (14.337751ms)
+✔ complete plaintext backup retains exact document and attachment bytes (15.241535ms)
+✔ encrypted backup decrypts only with correct password and rejects tampering (258.462074ms)
+✔ backup corruption, missing attachments and duplicate payloads cannot restore (7.807668ms)
+✔ backup rejects attachment metadata that disguises missing or truncated original bytes (11.617685ms)
+✔ CSV parser preserves commas, escaped quotes and embedded line breaks (0.76899ms)
+✔ transaction import validates dates and direction before any mutation (1.735143ms)
+✔ bank import rejects a known cash direction conflicting with its business classification (0.565299ms)
+✔ bank import accepts complete local timestamps but never truncates malformed dates (0.501233ms)
+✔ CSV upload produces stable import identities and duplicate upload stays atomic (8.308019ms)
+✔ real XLSX fixture follows the same strict transaction pipeline (61.175375ms)
+✔ exports preserve report arithmetic and neutralize spreadsheet formulas (64.853262ms)
+✔ legacy migration preserves transfer as unclassified and archives original tables (2.391687ms)
+✔ legacy invalid financial dates stop migration instead of inventing today (0.514543ms)
+✔ public practice build isolates storage and refuses real ledgers before touching IndexedDB (44.360306ms)
+✔ sync appends the actual certificate and request provenance without changing paid facts or financial revision (52.075581ms)
+✔ the complete backup and actual restore flow retain PDF bytes, request provenance and tax links (10.600829ms)
+✔ re-sync deduplicates originals and repairs a missing blob without another payment (10.155769ms)
+▶ all receipt hashes and inner PDF bindings are validated before writing any attachment
+  ✔ outer hash (4.090415ms)
+  ✔ inner PDF hash (5.500126ms)
+  ✔ inner PDF length (6.169118ms)
+  ✔ noncanonical base64 (3.268216ms)
+  ✔ different task (4.142802ms)
+  ✔ different request (6.135287ms)
+  ✔ different period (4.209081ms)
+  ✔ payment slip endpoint (3.543334ms)
+  ✔ annual certificate (6.491716ms)
+  ✔ no original payment receipt (3.754488ms)
+  ✔ foreign source (4.0765ms)
+✔ all receipt hashes and inner PDF bindings are validated before writing any attachment (54.857917ms)
+▶ a delayed gateway read cannot write into a switched book, demo slot or changed revision
+  ✔ book (5.853839ms)
+  ✔ slot (20.484103ms)
+  ✔ revision (3.475954ms)
+✔ a delayed gateway read cannot write into a switched book, demo slot or changed revision (30.618811ms)
+✔ workspace changes during blob persistence stop before publishing attachment metadata (53.100205ms)
+✔ a failed original write leaves no archived links and a retry saves one complete tax record (9.747613ms)
+✔ the final cross-window CAS conflict preserves the other document and allows an explicit retry (23.657414ms)
+✔ a previously obtained certificate survives later cancellation without replacing original payment identifiers (23.644657ms)
+✔ a query requestId and a PDF alone can never stand in for the original declaration or payment (3.218037ms)
+✔ PIT certificate verifies the documented investor/status and preserves exact provider bytes with an honest request-period binding (3.799353ms)
+✔ PIT certificate ID is stable across repeated provider requests and changes across task, period, or bytes (1.664928ms)
+✔ PIT certificate rejects absent, masked, coerced, extra, or mismatched investor identities (3.29767ms)
+✔ PIT certificate refuses unknown status, wrapper errors, and invented request IDs (2.160504ms)
+✔ PIT A certificate rejects annual results, unknown envelopes, and unpaid bank-voucher response shapes (1.400887ms)
+✔ PIT A certificate accepts the complete official success shape with an explicitly unpaid, empty annual companion (1.131789ms)
+✔ PIT certificate request context rejects missing job and invalid/cross-year or reversed periods (0.785585ms)
+✔ PIT certificate accepts standard PDF versions/newlines and requires exact head and complete EOF tail (1.763285ms)
+✔ PIT certificate rejects forgiving Base64 forms, misplaced padding, and noncanonical pad bits (0.801488ms)
+✔ PIT certificate enforces independent count, single-file and aggregate bounds without silent truncation (30.681053ms)
+✔ PIT certificate rejects byte-identical duplicates even when a response presents them as separate certificates (0.488424ms)
+✔ VAT accepts a fully initialized zero-sales fixture with four columns and all zero annexes without mutating inputs (41.035906ms)
+✔ VAT requires every current and YTD column, declared amounts and actual handling identity (6.961723ms)
+✔ VAT initialization itself must contain the complete four-column shape, including current-period fields (5.171349ms)
+✔ VAT nonzero current/YTD initialization cannot be silently cleared to obtain a zero return (6.36704ms)
+✔ VAT rejects nonzero immovable-property, special-invoice and surcharge amounts in every main column (8.939235ms)
+✔ VAT decimal annex balances, deductible sales and relief amounts must remain zero in both source and payload (11.409758ms)
+✔ VAT cannot bypass zero-annex validation by encoding a nonzero amount as an integer or JSON number (82.879912ms)
+✔ VAT rejects unsupported additional forms and cannot hide one by removing it from the imported payload (6.69643ms)
+✔ VAT requires valid mandatory filing dates in main and surcharge headers (11.695692ms)
+✔ VAT initialization must belong to the same taxpayer and tax period as the reviewed payload (24.918471ms)
+✔ VAT surcharge items, recognized rates and required tax-item codes cannot be omitted or overwritten (15.024211ms)
+✔ VAT cannot submit nonzero annual revenue even when the selected month has no sales (6.584435ms)
+✔ fully offsetting blue and red invoices are not treated as a year with no sales (10.141699ms)
+✔ VAT filing year/month and tax period are separate and dry-run upload flags are forbidden (8.652194ms)
+✔ 2027 VAT forms cannot pass either the accounting context gate or direct old-form validation (2.059396ms)
+✔ PIT approved template fill preserves inputs and maps cumulative ledger fields for the actual investor (2.758571ms)
+✔ PIT first-year non-month-start openings are blocked rather than guessed from the license date (2.839932ms)
+✔ PIT cannot overwrite a reviewed prior-year-income levy template with actual-income levy code 1 (1.122947ms)
+✔ PIT deduction election and provider-reviewed code binding are both required and must agree with the ledger (1.90754ms)
+✔ PIT simplified template blocks additional deductions, losses and adjustment amounts instead of silently overwriting them (2.201027ms)
+✔ PIT full payload cannot hide an invalid negative deduction by netting it against another deduction (0.865272ms)
+✔ PIT automatic scope rejects multiple live investors and multiple submitted investors independently (1.962251ms)
+✔ PIT checks exact investor ID, name, document type and live opening date before accepting the payload (6.77526ms)
+✔ PIT payload import cannot change cumulative period, tenant or include personnel reporting (3.974697ms)
+✔ an unimplemented provider is rejected before opening the store, reading credentials or invoking transport (2.291188ms)
+✔ gateway prepares a reviewed real-core ledger with cumulative period and fresh live identity/prepayment evidence (58.62979ms)
+✔ gateway can fill an approved local template without inventing an investor or levy method (13.892159ms)
+✔ concurrent prepare and repeated review preserve one immutable prepared job (14.772243ms)
+✔ zero PIT completes submit, refresh and archive with one provider write and durable receipts (126.347272ms)
+✔ an officially cancelled and archived task permits a fresh reviewed submission without reviving the old task (80.009607ms)
+✔ positive PIT progresses through processing, due and independently verified paid without issuing a payment (42.079ms)
+✔ concurrent submits of the same job share one send; different ledgers cannot duplicate taxpayer and period (31.766574ms)
+✔ concurrent different jobs serialize their submission intents so exactly one reaches the provider (34.537527ms)
+✔ expired initialization and changed accounting cannot submit a previously reviewed payload (9.20623ms)
+✔ the live prepayment check runs again immediately before submit and stops a newly discovered difference (6.167852ms)
+✔ external current-period PIT returns block a duplicate even when their tax amount is zero (7.303479ms)
+✔ same-year annual PIT settlement blocks A-table submission even before the requested calendar year-end (5.820163ms)
+✔ missing declaration schemas, masked identities or invalid periods never count as evidence of no prior filing (15.896183ms)
+✔ earlier A returns and prior-year annual records do not falsely block a new current-period filing (9.260512ms)
+✔ a later cumulative A return requires official correction rather than an earlier duplicate remote filing (19.807595ms)
+✔ failure to commit the send intent prevents any provider write and leaves the reviewed job intact (7.454755ms)
+✔ acceptance persistence failure retains unknown outcome and cannot reissue the provider write (11.615239ms)
+✔ an unrecognized acceptance retains the original response and one send intent without retrying the declaration (19.64328ms)
+✔ provider timeout preserves one durable intent and refresh cannot invent an acceptance ID (13.836487ms)
+✔ manual follow-up input cannot override the workflow event or forge provider payment evidence (11.818282ms)
+✔ missing configuration, disabled submissions, demo ledgers and changed environment fail before a provider write (10.262063ms)
+✔ configuration diagnostics work without credentials and never invoke a provider or create a task (4.100084ms)
+✔ the closed submission switch still permits supported preparation and review, but never sends a declaration (5.667185ms)
+✔ connection-only diagnostics authenticate the application without implying subject authorization (3.14679ms)
+✔ subject diagnostics enforce authorization, ledger binding and supported sandbox product before any remote call (5.176742ms)
+✔ PIT diagnostics verify investor and prepayments but never claim a remotely verified enterprise tax number (2.562758ms)
+✔ enterprise subject diagnostics match exact collected taxpayer fields and do not accept a generic success envelope (4.259742ms)
+✔ VAT version checks retain the same read-only task and block upgraded or unknown forms before initialization (4.654933ms)
+✔ task provider access binds application and product account while permitting a secret rotation (29.463008ms)
+✔ legacy unbound tasks remain readable but cannot reuse current credentials for provider requests (11.180039ms)
+✔ query errors preserve state and structured redacted code/request evidence; unknown writes stay non-retryable (21.101688ms)
+✔ HTTP diagnostics require the existing same-origin and session protections even without credentials (13.561396ms)
+✔ verified positive PIT payment can retrieve, deduplicate, archive and download provider PDFs without changing tax facts (27.573245ms)
+✔ certificates reject unpaid, sandbox, wrong-investor and unbound access without manufacturing a receipt (33.894222ms)
+✔ loopback HTTP completes prepare/review/submit/refresh/archive using a fresh CSRF session (20.317918ms)
+✔ loopback HTTP blocks forged Host, cross-origin, cross-site and missing client headers without disclosing data (4.381965ms)
+✔ loopback writes require the current CSRF token and valid JSON before touching the workflow (4.646421ms)
+✔ preparation retains verified PIT payments from another account before any provider request (3.135012ms)
+✔ transaction rejects a new cumulative PIT send while another account still has an unresolved period (9.512649ms)
+✔ transaction rechecks a prior payment that becomes verified during asynchronous submit preflight (8.379015ms)
+✔ paid and archived-paid tasks expose only independently evidenced cancellation, preserving payment and refund follow-up (55.385353ms)
+✔ cancelled archived tasks, unpaid archives, sandbox and unsubmitted tasks do not acquire the paid-cancellation entry (5.870834ms)
+✔ the actual paid-cancellation form has one fixed result, blank new reference, evidence and identity requirements (29.349657ms)
+✔ unresolved-task manual result selection keeps the existing result choices and initial binding (2.298153ms)
+✔ December publication does not prematurely apply 2027 VAT forms to 2026 Q4 (8.44371ms)
+✔ 2027 amount calculation remains available but explicitly requires upgraded official form mapping (1.221221ms)
+✔ business-income annual settlement does not inherit VAT form warnings or VAT sources (1.657227ms)
+✔ known PIT payment lower bound survives a provider-account change and taxpayer case/whitespace differences (1.903532ms)
+✔ production payment facts never enter a sandbox or another current tax kind (0.23636ms)
+✔ history for other taxpayers, tax kinds, years and sandbox environments does not affect this PIT calculation (0.167228ms)
+✔ earlier paid tasks require a complete consistent original period, without blocking current or later labels (0.334836ms)
+✔ rechecking a fresh transaction snapshot sees a payment that was unresolved at preflight (0.117354ms)
+✔ unknown actual payment amounts and unreconciled principal differences are retained as blockers (0.189531ms)
+✔ mirrored payments must still match the original task, ledger, reference and paid principal (0.458489ms)
+✔ only linked, completed official refund evidence can reduce the known payment balance (0.459371ms)
+✔ cancelled paid filings retain their original declaration and require full verified principal refunds (0.219986ms)
+✔ same-period cancelled payments require settled refunds before refiling, including quarter/month aliases and archives (0.495715ms)
+✔ refund totals cannot be negative, fractional or greater than the verified payment (0.160999ms)
+✔ reference deduplication retains v1 scope conflicts instead of hiding cross-account history (0.253236ms)
+✔ successful and rejected checks never change the supplied context, jobs or configuration (0.998651ms)
+✔ only the implemented QXY business protocol can be constructed and unavailable authentication sends nothing (16.16842ms)
+✔ the business adapter preserves the exact submission bytes and independently verifies declaration and payment replies (9.622383ms)
+✔ QXY signature matches the published hexadecimal-MD5-to-Base64 vector exactly (0.280299ms)
+✔ QXY OAuth sends a hashed secret and business headers sign the exact UTF-8 body (1.186622ms)
+✔ concurrent requests share one pending OAuth login and reuse the cached token (7.340934ms)
+✔ standalone authentication diagnostics never expose a token or invoke a tax operation (0.48849ms)
+▶ a provider client fixes its startup identity and requires restart after credential, environment or URL changes
+  ✔ appKey (0.547358ms)
+  ✔ appSecret (0.359767ms)
+  ✔ environment/baseUrl (0.447518ms)
+  ✔ baseUrl (0.37493ms)
+✔ a provider client fixes its startup identity and requires restart after credential, environment or URL changes (2.476439ms)
+✔ a late OAuth response cannot authenticate a changed identity or replace a rebuilt client token (0.793976ms)
+▶ explicit token invalidation prevents late OAuth from overwriting or clearing a newer pending login
+  ✔ old-first (0.670251ms)
+  ✔ new-first (0.392086ms)
+✔ explicit token invalidation prevents late OAuth from overwriting or clearing a newer pending login (1.348024ms)
+✔ configuration drift after a declaration was sent preserves unknown acceptance without replaying the write (0.518465ms)
+✔ a business request snapshots its exact payload before awaiting application authentication (0.393037ms)
+✔ VAT version query preserves int64 tenant/task IDs and rejects unknown old-version inference (0.919243ms)
+✔ the paid PIT certificate operation uses its verified path and never calls the bank-voucher or payment operation (0.46829ms)
+✔ actual token expiry triggers a new login without replaying prior operations (1.129687ms)
+▶ HTTP-200 authentication business errors invalidate the token for the next request
+  ✔ 40100 (0.543011ms)
+  ✔ 40101 (2.969516ms)
+  ✔ 40102 (0.64914ms)
+✔ HTTP-200 authentication business errors invalidate the token for the next request (4.547382ms)
+✔ HTTP 401 clears the cache and a failed OAuth promise does not poison subsequent requests (0.831392ms)
+✔ a true success flag cannot override PARAMETER_ERROR; a success code requires success=true (0.849699ms)
+▶ mutation backend/unknown codes preserve uncertain acceptance and never auto-retry
+  ✔ 504001 (0.493397ms)
+  ✔ 505002 (0.344265ms)
+  ✔ UNRECOGNIZED (0.344715ms)
+  ✔ 2002 (0.259988ms)
+  ✔ 4302 (0.283484ms)
+✔ mutation backend/unknown codes preserve uncertain acceptance and never auto-retry (2.360646ms)
+▶ mutation timeout and HTTP server errors cannot be treated as definitive rejection
+  ✔ timeout (0.323663ms)
+  ✔ http503 (0.233249ms)
+✔ mutation timeout and HTTP server errors cannot be treated as definitive rejection (0.823019ms)
+✔ PIT-only sandbox rejects VAT before authentication and uses its own gateway for PIT (0.567118ms)
+✔ unconfigured credentials, arbitrary operations and unverified hosts never make network calls (0.20694ms)
+✔ an OAuth success envelope without an access token never proceeds to business requests (0.225147ms)
+▶ oversized or malformed provider responses fail closed and writes remain unknown
+  ✔ oversized (12.453231ms)
+  ✔ invalid-json (0.462631ms)
+  ✔ wrong-envelope (0.34798ms)
+✔ oversized or malformed provider responses fail closed and writes remain unknown (13.715216ms)
+✔ wire-level int64 task IDs survive acceptance, feedback and the exact subsequent query (0.698172ms)
+✔ redirect errors are never followed or retried with credentials (0.26121ms)
+✔ provider result and error diagnostics redact secret values and credential keys (0.52225ms)
+✔ invalidating an expired token does not reveal it through the error request identifier (0.395891ms)
+✔ PIT matches the exact investor, task and expected amount before recognizing tax-bureau success (0.217265ms)
+✔ PIT rejects whole-task success for missing, duplicate or mixed-investor results (0.215883ms)
+✔ PIT missing, mixed or unknown filing/feedback states cannot become success (0.288011ms)
+✔ PIT amount mismatches, precision errors and missing receipts stay unresolved (0.426117ms)
+✔ zero PIT is complete only with explicit no-payment state and a matching zero amount (0.153159ms)
+✔ PIT only classifies the explicit paired failure codes as a rejected declaration (0.105327ms)
+✔ PIT reported paid status still requires an independent matching payment query (0.114761ms)
+✔ PIT payment verification requires exact identity, all-success payment items and actual matching amounts (0.299467ms)
+✔ PIT payment evidence needs the known declaration reference and provider query identifier (0.541168ms)
+✔ conflicting nested task codes cannot override the actual PIT result (0.097536ms)
+✔ unsafe numeric task identifiers cannot match a rounded PIT task by accident (0.068793ms)
+✔ PIT feedback must carry its own valid task identifier before it can advance a task (0.203184ms)
+✔ VAT task/envelope success remains unknown until a verified return schema is implemented (0.174801ms)
+✔ acceptance preserves 64-bit string task IDs and refuses imprecise or guessed shapes (0.264775ms)
+✔ tax workflow binds idempotency to form, revision, taxpayer, period and environment (8.603902ms)
+✔ v1 task hashes remain byte-for-byte compatible with the released workflow (0.917781ms)
+✔ tax workflow rejects non-JSON forms and enterprise tax in PIT-only sandbox (2.819631ms)
+✔ review and submission require exact saved snapshot and explicit taxpayer confirmation (3.42839ms)
+✔ changed payload or another ledger cannot bypass the same taxpayer and period submission lock (1.187303ms)
+✔ changing production provider accounts cannot bypass pending, unknown or completed filings (6.954828ms)
+✔ production business guard is independent of channel identity without enabling another provider (0.650622ms)
+✔ business guard isolates other taxpayers, tax kinds, periods and sandbox accounts (1.801661ms)
+✔ PIT cumulative filing periods cannot be duplicated by switching between monthly and quarterly labels (4.698197ms)
+✔ PIT period normalization distinguishes subsequent periods and other years from VAT reporting ranges (1.708803ms)
+✔ unresolved cumulative PIT sends block both earlier and later periods across accounts (4.232112ms)
+✔ later PIT periods wait for confirmed prior payment while settled consecutive returns remain possible (3.247891ms)
+✔ serialized store intents prevent two cumulative periods from being sent concurrently (27.639565ms)
+✔ cross-account filing scope is released only by a nonblocking original outcome (1.944685ms)
+✔ legacy cross-account conflicts remain readable for resolution while every new filing stays blocked (11.217615ms)
+✔ transport uncertainty cannot become retryable; known task stays available for polling (1.303356ms)
+✔ crash recovery converts unacknowledged send intents to unknown, never automatically resends (0.958171ms)
+✔ provider acknowledgement alone is processing and cannot be archived (0.657272ms)
+✔ zero tax amount is insufficient evidence of no payment, and paid status needs provider evidence (2.620454ms)
+✔ explicit no-payment success can archive with immutable evidence and audit chain (0.929278ms)
+✔ separate tax-bureau payment facts complete the payment lifecycle without creating a bank entry (1.225661ms)
+✔ stale or contradictory feedback cannot regress observed success or payment (2.177512ms)
+✔ manual follow-up cannot masquerade as API correction or payment; completion requires hashed evidence (1.696283ms)
+✔ workflow snapshots and evidence are detached copies and corrupted state chains fail closed (1.23169ms)
+✔ store serializes transactions, enforces revision leases, permissions and single process ownership (8.93137ms)
+✔ durable send intent survives restart and recovery persists unknown before serving callers (5.16858ms)
+✔ corrupt task store is retained and never silently replaced with an empty ledger (7.358891ms)
+✔ task store rejects checksum tampering and recovers a dead process lock safely (5.484032ms)
+✔ failed transaction leaves durable state unchanged and does not poison later valid work (3.522852ms)
+✔ store refuses a symlink for its financial task data (1.443786ms)
+✔ manual official resolution completes an unknown task without inventing a provider task ID (1.353502ms)
+✔ manual resolution requires explicit taxpayer identity, official reference and nonempty integrity-checked files (1.202717ms)
+✔ manual success with zero amount still needs explicit no-payment confirmation before archival (1.336547ms)
+✔ manual paid resolution requires separate payment evidence and exact actual amount, retaining original estimate (1.555653ms)
+✔ independent official cancellation releases filing scope while preserving prior request and evidence (1.636365ms)
+✔ cancelling a paid declaration retains payment facts and requires refund follow-up before archival (1.510866ms)
+✔ web and portable HTML neither contact native update services nor start background checks (11.78287ms)
+✔ listener is attached before status and an older status response cannot replace a newer ready event (0.478895ms)
+✔ late check results and late old-operation events do not replace a newer operation (2.967333ms)
+✔ explicit cancel remains authoritative when an old download rejects after cancellation (0.761607ms)
+✔ automatic checks defer cadence and automatic downloading to native preferences, while manual check stays explicit (0.639314ms)
+✔ StrictMode-style stop during listener setup releases old listeners and ignores their later events (0.27453ms)
+✔ closing the UI detaches listeners without cancelling a native download (0.138857ms)
+✔ preparing-install keeps the ledger locked after the immediate IPC response until a terminal event (1.209576ms)
+✔ the global update shortcut only matches deliberate Ctrl or Command Shift U and ignores repeated/composing keys (1.248915ms)
+✔ install gate rejects dirty forms, pending writes, import previews, changed revisions and changed workspaces (0.582179ms)
+✔ manual tax fields outside a Form remain dirty until reverted, cleared after save, or removed on cancel (0.230324ms)
+✔ actual update panel shows real byte progress, and indeterminate totals never invent a percentage (11.400919ms)
+✔ actual ready panel requires explicit confirmation and explains native backup scope and dirty input (2.680233ms)
+✔ installer handoff never claims update success, and Linux describes manual package handling (3.443713ms)
+✔ only explicit native install-retry error categories offer retry, without trusting a backup path (7.251542ms)
+✔ skipped and unknown releases are not described as latest, and release notes render only as escaped text (4.25143ms)
+✔ editing snapshots prevent stale forms from overwriting refreshed records (53.32862ms)
+✔ profile updates use the profile displayed in the form as their concurrency guard (0.37447ms)
+✔ document archive lists production tax receipts, cancellation and all refund evidence (0.891732ms)
+✔ unreadable books restore only after every verified attachment, preserving the original at the final CAS (12.577226ms)
+✔ attachment failures, incomplete backups and cross-workspace backups never replace the document (3.187101ms)
+✔ a concurrent update during recovery is rejected by CAS and its document remains intact (1.447923ms)
+✔ normal backup restores keep their original expected revision and encrypted recovery checks its password (136.631043ms)
+ℹ tests 344
+ℹ suites 0
+ℹ pass 344
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1138.489137
+Windows temporary-directory cleanup completed after 1 retries.
+....................................................................................................................
+----------------------------------------------------------------------
+Ran 116 tests in 0.659s
+
+OK
+vite v6.4.6 building for production...
+transforming...
+✓ 1686 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                    0.41 kB │ gzip:   0.30 kB
+dist/assets/TaxApi-yWVYcq29.css   10.42 kB │ gzip:   2.39 kB
+dist/assets/index-kLfGwjpd.css    34.59 kB │ gzip:   7.98 kB
+dist/assets/index-ClbB5Ks8.js      0.13 kB │ gzip:   0.14 kB
+dist/assets/event-Bh7kFMtp.js      1.13 kB │ gzip:   0.59 kB
+dist/assets/index-DydnshWJ.js     53.40 kB │ gzip:  17.22 kB
+dist/assets/TaxApi-Cg6bJRwU.js    72.26 kB │ gzip:  22.38 kB
+dist/assets/index-BayduMz9.js    561.42 kB │ gzip: 172.14 kB
+✓ built in 1.77s
+[plugin vite:reporter] 
+(!) /workspace/scratch/24e8d6797d60/opsdeck/node_modules/@tauri-apps/api/core.js is dynamically imported by /workspace/scratch/24e8d6797d60/opsdeck/src/App.tsx, /workspace/scratch/24e8d6797d60/opsdeck/src/platform/updates.ts but also statically imported by /workspace/scratch/24e8d6797d60/opsdeck/node_modules/@tauri-apps/api/event.js, /workspace/scratch/24e8d6797d60/opsdeck/node_modules/@tauri-apps/plugin-dialog/dist-js/index.js, /workspace/scratch/24e8d6797d60/opsdeck/node_modules/@tauri-apps/plugin-opener/dist-js/index.js, /workspace/scratch/24e8d6797d60/opsdeck/src/platform/exports.ts, /workspace/scratch/24e8d6797d60/opsdeck/src/platform/storage.ts, dynamic import will not move module into another chunk.
+
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+  .server/gateway.mjs      268.8kb
+  .server/gateway.mjs.map  487.6kb
+
+⚡ Done in 23ms
+Built local web/gateway startup passed: UI HTTP, CSP, disabled submission, empty isolated store, client/origin/CSRF guards. No provider request sent.

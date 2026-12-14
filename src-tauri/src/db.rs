@@ -37,7 +37,7 @@ pub fn init(app: &AppHandle) -> Result<(), String> {
 fn apply_pragmas(conn: &Connection) -> SqlResult<()> {
     conn.execute_batch(
         "PRAGMA journal_mode=WAL;
-         PRAGMA synchronous=NORMAL;
+         PRAGMA synchronous=FULL;
          PRAGMA foreign_keys=ON;
          PRAGMA temp_store=MEMORY;
          PRAGMA busy_timeout=5000;",

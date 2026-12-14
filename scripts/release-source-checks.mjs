@@ -16,6 +16,7 @@ const checks = {};
 for (const [name, command, args] of [
   ['build-identity', process.platform === 'win32' ? 'python' : 'python3', ['scripts/build-identity.py', '--check']],
   ['native-updater-tests', 'cargo', ['test', '--locked', '--all-targets', '--manifest-path', 'native-updater/Cargo.toml']],
+  ['native-cloud-tests', 'cargo', ['test', '--locked', '--all-targets', '--manifest-path', 'native-cloud/Cargo.toml']],
   ['typecheck', process.execPath, ['node_modules/typescript/bin/tsc', '--noEmit']],
   ['business-tests', process.execPath, ['scripts/test.mjs']],
   ['release-tests', process.platform === 'win32' ? 'python' : 'python3', ['-m', 'unittest', 'discover', '-s', 'scripts/tests']],
@@ -28,11 +29,12 @@ for (const [name, command, args] of [
   process.stdout.write(result.stdout || '');
   process.stderr.write(result.stderr || '');
   if (result.error || result.status !== 0) throw result.error || new Error(`${name} failed (${result.status})`);
-  const count = name === 'native-updater-tests'
+  const native = name.startsWith('native-');
+  const count = native
     ? [...(result.stdout || '').matchAll(/test result: ok\. (\d+) passed;/g)].reduce((sum, match) => sum + Number(match[1]), 0)
     : result.stdout?.match(/(?:#|ℹ)\s*tests\s+(\d+)/)?.[1];
-  checks[name] = {status: 'passed', detail: name === 'native-updater-tests'
-    ? `${count ?? 'Native updater'} tests passed on Rust`
+  checks[name] = {status: 'passed', detail: native
+    ? `${count ?? 'Native'} tests passed on Rust`
     : name === 'build-identity' ? 'Build identity matches this checkout and workflow context'
     : count ? `${count} tests passed on Node ${process.version}` : `Passed on Node ${process.version}`};
 }

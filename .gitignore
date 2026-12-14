@@ -7,6 +7,9 @@ dist/
 .DS_Store
 native-store/target/
 native-updater/target/
+native-cloud/target/
+cloud/.wrangler/
+cloud/.deploy/
 .test-build/
 portable/
 .server/

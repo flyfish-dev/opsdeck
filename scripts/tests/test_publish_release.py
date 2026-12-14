@@ -37,6 +37,10 @@ class FakeGh:
         self.upload_count = 0
         self.move_tag_after_downloads = False
         self.downloads = set()
+        self.hide_draft_from_list = False
+        self.missing_id_reads = 0
+        self.create_wrong_source = False
+        self.read_wrong_source = False
 
     def create_release(self, draft=True):
         self.release = {"id": 7, "tag_name": self.input.tag, "target_commitish": COMMIT,
@@ -81,10 +85,29 @@ class FakeGh:
                 # published-by-tag endpoint's happy path.
                 return self.result(arguments, self.release, missing=self.release is None or self.release["draft"])
             if "/releases?per_page=" in endpoint:
-                return self.result(arguments, [self.release] if self.release else [])
+                return self.result(arguments, [self.release] if self.release and not self.hide_draft_from_list else [])
+            if endpoint.endswith("/releases"):
+                assert args[args.index("--method") + 1] == "POST"
+                body = json.loads(Path(args[args.index("--input") + 1]).read_text(encoding="utf-8"))
+                assert body == {"tag_name": self.input.tag, "target_commitish": COMMIT,
+                                "name": f"OpsDeck {self.input.version} ({self.input.channel})",
+                                "body": self.input.notes, "draft": True,
+                                "prerelease": self.input.channel == "preview", "make_latest": "false"}
+                self.events.append("create_draft")
+                self.create_release()
+                created = dict(self.release)
+                if self.create_wrong_source:
+                    created["target_commitish"] = OTHER_COMMIT
+                return self.result(arguments, created)
             if endpoint.endswith("/releases/7"):
                 self.events.append("read_release")
-                return self.result(arguments, self.release)
+                if self.missing_id_reads:
+                    self.missing_id_reads -= 1
+                    return self.result(arguments, missing=True)
+                current = dict(self.release)
+                if self.read_wrong_source:
+                    current["target_commitish"] = OTHER_COMMIT
+                return self.result(arguments, current)
             if endpoint.endswith("/releases/7/assets?per_page=100"):
                 self.events.append("list_assets")
                 return self.result(arguments, list(self.assets.values()))
@@ -101,12 +124,6 @@ class FakeGh:
                     self.tag_commit = OTHER_COMMIT
                 return self.result(arguments)
             raise AssertionError(f"Unexpected API endpoint: {endpoint}")
-        if args[:2] == ["release", "create"]:
-            assert "--draft" in args and "--verify-tag" in args
-            assert args[args.index("--target") + 1] == COMMIT
-            self.events.append("create_draft")
-            self.create_release()
-            return self.result(arguments)
         if args[:2] == ["release", "upload"]:
             assert self.release["draft"]
             self.upload_count += 1
@@ -185,6 +202,44 @@ class PublishReleaseTests(unittest.TestCase):
         self.assertLess(fake.events.index(downloads[-1]), fake.events.index("publish"))
         self.assertGreater(len(fake.events) - 1 - fake.events[::-1].index("read_tag"), fake.events.index("publish"))
         self.assertFalse(fake.release["draft"])
+
+    def test_created_id_survives_stale_lists_and_brief_missing_reads(self):
+        fake = FakeGh(self.load())
+        fake.hide_draft_from_list = True
+        fake.missing_id_reads = 2
+        with patch.object(publisher.time, "sleep") as delay:
+            self.assertFalse(self.publish(fake))
+        self.assertEqual(fake.events.count("create_draft"), 1)
+        self.assertEqual(delay.call_count, 2)
+        self.assertEqual(fake.upload_count, 28)
+        self.assertFalse(fake.release["draft"])
+
+    def test_created_id_missing_forever_never_recreates_or_uploads(self):
+        fake = FakeGh(self.load())
+        fake.hide_draft_from_list = True
+        fake.missing_id_reads = 100
+        with patch.object(publisher.time, "sleep") as delay:
+            with self.assertRaisesRegex(publisher.PublishError, "bounded retry window"):
+                self.publish(fake)
+        self.assertEqual(fake.events.count("create_draft"), 1)
+        self.assertEqual(fake.events.count("read_release"), 6)
+        self.assertEqual(delay.call_count, 5)
+        self.assertEqual(fake.upload_count, 0)
+        self.assertTrue(fake.release["draft"])
+        self.assertNotIn("publish", fake.events)
+
+    def test_creation_and_id_readback_must_both_match_verified_source(self):
+        for field in ("create_wrong_source", "read_wrong_source"):
+            with self.subTest(field=field):
+                fake = FakeGh(self.load())
+                setattr(fake, field, True)
+                with patch.object(publisher.time, "sleep") as delay:
+                    with self.assertRaisesRegex(publisher.PublishError, "target commit"):
+                        self.publish(fake)
+                delay.assert_not_called()
+                self.assertEqual(fake.events.count("create_draft"), 1)
+                self.assertEqual(fake.upload_count, 0)
+                self.assertNotIn("publish", fake.events)
 
     def test_hash_or_size_tampering_is_rejected_before_network_access(self):
         first = self.directory / self.manifest["files"][0]["name"]

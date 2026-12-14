@@ -1,0 +1,104 @@
+name: Validate and deploy the private OpsDeck cloud
+
+on:
+  push:
+    branches: [main]
+    paths: [cloud/**, native-cloud/**, src-tauri/src/cloud*.rs, .github/workflows/cloud-deploy.yml]
+  pull_request:
+    paths: [cloud/**, native-cloud/**, src-tauri/src/cloud*.rs, .github/workflows/cloud-deploy.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: opsdeck-private-cloud
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Install locked isolated cloud tooling
+        run: npm ci --prefix cloud
+      - name: Exercise real workerd, private R2 and SQLite Durable Objects
+        run: npm test --prefix cloud
+      - name: Verify deployment refusal paths and credential containment
+        run: python -m unittest discover -s cloud/scripts/tests -v
+      - name: Install the pinned native test toolchain
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal
+          rustup default 1.100.1
+      - name: Exercise the actual encrypted native client against real workerd and private storage
+        env:
+          OPSDECK_CLOUD_TEST_RESULT: ${{ runner.temp }}/opsdeck-native-cloud-roundtrip.json
+        run: node cloud/scripts/native-roundtrip.mjs
+      - name: Retain the native runtime receipt without fixture credentials or raw logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: opsdeck-native-cloud-roundtrip-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/opsdeck-native-cloud-roundtrip.json
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Compile the exact independent Worker without credentials
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+        run: npm run check --prefix cloud
+
+  deploy:
+    needs: validate
+    if: github.repository == 'flyfish-dev/opsdeck' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - run: npm ci --prefix cloud
+      - name: Prepare the exact source and fixed private deployment scope
+        run: python cloud/scripts/deploy-cloudflare.py --output "$RUNNER_TEMP/opsdeck-cloud-deployment"
+      - name: Retain complete deployment input before any authenticated operation
+        uses: actions/upload-artifact@v7
+        with:
+          name: opsdeck-cloud-input-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/opsdeck-cloud-deployment/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Read existing ownership and private bucket policy
+        env:
+          CLOUDFLARE_ACCOUNT_ID: '0602f2b38062606e1a22971acaccd4ee'
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: python cloud/scripts/deploy-cloudflare.py --output "$RUNNER_TEMP/opsdeck-cloud-deployment" --preflight
+      - name: Deploy the independent service without changing permissions or existing origins
+        env:
+          CLOUDFLARE_ACCOUNT_ID: '0602f2b38062606e1a22971acaccd4ee'
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: python cloud/scripts/deploy-cloudflare.py --output "$RUNNER_TEMP/opsdeck-cloud-deployment" --deploy
+      - name: Retain safe ownership and deployment receipts
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: opsdeck-cloud-result-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/opsdeck-cloud-deployment/PREFLIGHT.json
+            ${{ runner.temp }}/opsdeck-cloud-deployment/DEPLOYMENT_RESULT.json
+          if-no-files-found: warn
+          retention-days: 30

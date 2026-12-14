@@ -6,9 +6,11 @@ on:
     # The website has its own validation, release-mirror and deploy workflows.
     paths-ignore:
       - 'website/**'
+      - 'cloud/**'
       - 'docs/**'
       - 'README.md'
       - '.github/workflows/website-*.yml'
+      - '.github/workflows/cloud-deploy.yml'
   workflow_dispatch:
     inputs:
       channel:

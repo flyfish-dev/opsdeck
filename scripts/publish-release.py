@@ -19,6 +19,7 @@ import stat
 import subprocess
 import sys
 import tempfile
+import time
 from typing import Any
 
 from release_assets import ARCHITECTURES, EXPECTED_KINDS, PACKAGE_EXTENSIONS
@@ -238,11 +239,20 @@ class GitHub:
         require(result.returncode == 0, "GitHub CLI operation failed; inspect the retained draft before retrying.")
 
     def api(self, endpoint: str, *, method: str = "GET", fields: dict[str, str] | None = None,
-            missing_ok: bool = False) -> Any:
+            json_body: dict[str, Any] | None = None, missing_ok: bool = False) -> Any:
+        require(not (fields and json_body), "Choose one structured API body encoding.")
         arguments = ["api", endpoint, "--method", method, "--header", "Accept: application/vnd.github+json"]
         for key, value in (fields or {}).items():
             arguments += ["--raw-field", f"{key}={value}"]
-        result = self._run(arguments)
+        if json_body is None:
+            result = self._run(arguments)
+        else:
+            # Preserve actual JSON booleans and multiline notes without shell
+            # interpolation, environment commands or credentials in a file.
+            with tempfile.TemporaryDirectory(prefix="opsdeck-release-request-") as temporary:
+                path = Path(temporary) / "body.json"
+                path.write_text(json.dumps(json_body, ensure_ascii=False), encoding="utf-8")
+                result = self._run([*arguments, "--input", str(path)])
         if result.returncode:
             if missing_ok and b"HTTP 404" in (result.stderr or b""):
                 return None
@@ -312,6 +322,29 @@ class Publisher:
             if len(releases) < 100:
                 return matches[0] if matches else None
         raise PublishError("Release listing exceeded its safety limit; no draft was created.")
+
+    def create_draft(self) -> dict[str, Any]:
+        # The create response gives us an exact identity; do not rediscover the
+        # draft through a possibly stale list, and never repeat a creation whose
+        # outcome is uncertain. Only missing readbacks of this one ID are retried.
+        created = self.github.api(f"{self.api}/releases", method="POST", json_body={
+            "tag_name": self.release.tag, "target_commitish": self.release.commit,
+            "name": f"OpsDeck {self.release.version} ({self.release.channel})",
+            "body": self.release.notes, "draft": True,
+            "prerelease": self.release.channel == "preview", "make_latest": "false",
+        })
+        require(isinstance(created, dict), "Draft creation returned no verifiable identity; no assets were uploaded.")
+        release_id = self.validate_release(created)
+        require(created["draft"], "Draft creation returned a public release; no assets were uploaded.")
+        for attempt in range(6):
+            current = self.github.api(f"{self.api}/releases/{release_id}", missing_ok=True)
+            if current is not None:
+                require(isinstance(current, dict) and self.validate_release(current) == release_id and current["draft"],
+                        "Created draft identity changed before upload; no assets were uploaded.")
+                return current
+            if attempt < 5:
+                time.sleep(min(2 ** attempt, 8))
+        raise PublishError("Created draft ID could not be read back within the bounded retry window; no assets were uploaded.")
 
     def validate_release(self, release: dict[str, Any], *, published: bool = False) -> int:
         require(type(release.get("id")) is int and release["id"] > 0, "Release is missing its numeric API ID.")
@@ -388,13 +421,7 @@ class Publisher:
             else:
                 self.ensure_tag()
             if release is None:
-                self.github.command(["release", "create", self.release.tag, "--repo", self.release.repository,
-                                     "--verify-tag", "--target", self.release.commit, "--draft",
-                                     "--prerelease" if self.release.channel == "preview" else "--prerelease=false",
-                                     "--latest=false", "--title", f"OpsDeck {self.release.version} ({self.release.channel})",
-                                     "--notes-file", str(staging / "RELEASE_NOTES.md")])
-                release = self.find_release()
-                require(release is not None, "Created release could not be read back; no assets were uploaded.")
+                release = self.create_draft()
             release_id = self.validate_release(release)
             was_published = not release["draft"]
             existing = self.list_assets(release_id, complete=was_published)

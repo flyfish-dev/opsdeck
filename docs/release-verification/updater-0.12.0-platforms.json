@@ -1,0 +1,385 @@
+{
+  "schema": "opsdeck.updater.platform-verification.v1",
+  "observedAtUtc": "2026-12-14T08:12:30Z",
+  "version": "0.12.0",
+  "releaseTag": "v0.12.0-preview.26",
+  "sourceCommit": "c4f4e9b320a22169ed3b52757353d428f4d5e2bc",
+  "scope": "Exact-source native build and installed-MSI UI evidence. This is not a published release receipt and does not cover 0.13.0 or cloud-sync UI.",
+  "run": {
+    "id": 49237464383,
+    "number": 26,
+    "attempt": 1,
+    "event": "push",
+    "url": "https://github.com/flyfish-dev/opsdeck/actions/runs/49237464383",
+    "workflow": ".github/workflows/full-release.yml",
+    "status": "completed",
+    "conclusion": "failure",
+    "startedAt": "2026-12-14T07:42:11Z",
+    "lastUpdatedAt": "2026-12-14T08:05:39Z"
+  },
+  "jobs": [
+    {
+      "id": 151475828194,
+      "name": "macos / build (macos-15, arm64, aarch64-apple-darwin)",
+      "status": "completed",
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "id": 151475828487,
+      "name": "linux / build (ubuntu-24.04, x64, x86_64-unknown-linux-gnu)",
+      "status": "completed",
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "id": 151475828493,
+      "name": "windows / build (x64)",
+      "status": "completed",
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "id": 151475828572,
+      "name": "windows / build (arm64)",
+      "status": "completed",
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "id": 151475828648,
+      "name": "linux / build (ubuntu-24.04-arm, arm64, aarch64-unknown-linux-gnu)",
+      "status": "completed",
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "id": 151475828796,
+      "name": "macos / build (macos-15-intel, x64, x86_64-apple-darwin)",
+      "status": "completed",
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "id": 151479769381,
+      "name": "windows / x64 packages on Windows 11 ARM64 emulation",
+      "status": "completed",
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "id": 151485905383,
+      "name": "publish",
+      "status": "completed",
+      "conclusion": "failure",
+      "failedSteps": [
+        {
+          "number": 10,
+          "name": "Upload draft, download and verify, then publish immutable release"
+        }
+      ]
+    },
+    {
+      "id": 151486840543,
+      "name": "dispatch-native-download-verification",
+      "status": "completed",
+      "conclusion": "skipped",
+      "failedSteps": []
+    }
+  ],
+  "checks": {
+    "sixPlatformBuildJobsPassed": true,
+    "windowsX64OnWindows11ArmPassed": true,
+    "publicationSucceeded": false,
+    "noReleaseAssetsUploaded": true
+  },
+  "publicationFailure": {
+    "jobId": 151485905383,
+    "jobUrl": "https://github.com/flyfish-dev/opsdeck/actions/runs/49237464383/job/151485905383",
+    "stepNumber": 10,
+    "stepName": "Upload draft, download and verify, then publish immutable release",
+    "command": "python scripts/publish-release.py release-assets \"$OPSDECK_RELEASE_TAG\" --channel \"$RELEASE_CHANNEL\"",
+    "errorAtUtc": "2026-12-14T08:05:37.6966251Z",
+    "error": "Release stopped: Created release could not be read back; no assets were uploaded.",
+    "exitCode": 1,
+    "exceptionTraceInLog": false,
+    "stoppedBeforeAssetUpload": true,
+    "createdDraftObservedLater": {
+      "id": 481282740,
+      "tag": "v0.12.0-preview.26",
+      "sourceCommit": "c4f4e9b320a22169ed3b52757353d428f4d5e2bc",
+      "draft": true,
+      "prerelease": true,
+      "publishedAt": null,
+      "assetCount": 0,
+      "authenticatedListingUrl": "https://api.github.com/repos/flyfish-dev/opsdeck/releases?per_page=20&page=1",
+      "byTagReadStatus": 404
+    },
+    "confirmedFacts": [
+      "The creation CLI completed successfully according to the guarded code path; immediate find_release returned no release.",
+      "The authenticated release listing later contained the exact-tag, exact-source unpublished draft with zero assets.",
+      "All six build jobs and the Windows x64-on-ARM emulation job succeeded before publication stopped."
+    ],
+    "inference": "This is consistent with delayed draft discovery in the release listing. The original individual API response bodies and timing were not retained, so the exact visibility/cache cause is not proven.",
+    "actionsTaken": "Read-only inspection and evidence downloads only. No workflow rerun, release mutation or draft deletion was performed."
+  },
+  "artifacts": [
+    {
+      "id": 16728576667,
+      "name": "windows-client-evidence-x64",
+      "bytes": 496227,
+      "digest": "sha256:f0c5bf8c85cf2b4b08fbf0f8b9013d6bf12b1c6cb03e41782148b4d2f2fce522",
+      "expired": false,
+      "sourceCommit": "c4f4e9b320a22169ed3b52757353d428f4d5e2bc",
+      "runId": 49237464383,
+      "url": "https://api.github.com/repos/flyfish-dev/opsdeck/actions/artifacts/16728576667",
+      "archiveUrl": "https://api.github.com/repos/flyfish-dev/opsdeck/actions/artifacts/16728576667/zip"
+    },
+    {
+      "id": 16728556140,
+      "name": "windows-client-evidence-x64-on-windows11-arm",
+      "bytes": 734107,
+      "digest": "sha256:e6243c5ae102876314ca7a5c167e749186bef60792d25c601df7a75e7c72800c",
+      "expired": false,
+      "sourceCommit": "c4f4e9b320a22169ed3b52757353d428f4d5e2bc",
+      "runId": 49237464383,
+      "url": "https://api.github.com/repos/flyfish-dev/opsdeck/actions/artifacts/16728556140",
+      "archiveUrl": "https://api.github.com/repos/flyfish-dev/opsdeck/actions/artifacts/16728556140/zip"
+    },
+    {
+      "id": 16728412822,
+      "name": "windows-updates-evidence-arm64",
+      "bytes": 107725,
+      "digest": "sha256:0604cff619c31ac8e2cefaf3bdea9d36e5f2271db1b8986499e30d7577ba318e",
+      "expired": false,
+      "sourceCommit": "c4f4e9b320a22169ed3b52757353d428f4d5e2bc",
+      "runId": 49237464383,
+      "url": "https://api.github.com/repos/flyfish-dev/opsdeck/actions/artifacts/16728412822",
+      "archiveUrl": "https://api.github.com/repos/flyfish-dev/opsdeck/actions/artifacts/16728412822/zip"
+    },
+    {
+      "id": 16728127009,
+      "name": "windows-updates-evidence-x64",
+      "bytes": 72207,
+      "digest": "sha256:f86868e425203497443ec001a80b2a8b4dff07b9018dd185d16c3ce3c17bc847",
+      "expired": false,
+      "sourceCommit": "c4f4e9b320a22169ed3b52757353d428f4d5e2bc",
+      "runId": 49237464383,
+      "url": "https://api.github.com/repos/flyfish-dev/opsdeck/actions/artifacts/16728127009",
+      "archiveUrl": "https://api.github.com/repos/flyfish-dev/opsdeck/actions/artifacts/16728127009/zip"
+    },
+    {
+      "id": 16728112728,
+      "name": "windows-client-evidence-arm64",
+      "bytes": 674204,
+      "digest": "sha256:06038e02765002ca2b0a7dab485fe69022b340626749c0ca1e599bc8b522f585",
+      "expired": false,
+      "sourceCommit": "c4f4e9b320a22169ed3b52757353d428f4d5e2bc",
+      "runId": 49237464383,
+      "url": "https://api.github.com/repos/flyfish-dev/opsdeck/actions/artifacts/16728112728",
+      "archiveUrl": "https://api.github.com/repos/flyfish-dev/opsdeck/actions/artifacts/16728112728/zip"
+    },
+    {
+      "id": 16727214223,
+      "name": "windows-updates-evidence-x64-on-windows11-arm",
+      "bytes": 110838,
+      "digest": "sha256:a322a504742ea59fb29266297a0cb85f390e53750f93b01effda3f36de786896",
+      "expired": false,
+      "sourceCommit": "c4f4e9b320a22169ed3b52757353d428f4d5e2bc",
+      "runId": 49237464383,
+      "url": "https://api.github.com/repos/flyfish-dev/opsdeck/actions/artifacts/16727214223",
+      "archiveUrl": "https://api.github.com/repos/flyfish-dev/opsdeck/actions/artifacts/16727214223/zip"
+    }
+  ],
+  "limitations": [
+    "Screenshots show the upper native update panel, not every scrolled installation control.",
+    "Capture clocks shown inside the application use hosted runner local time; panel receipt timestamps preserve their explicit UTC offset.",
+    "No screenshot is relabeled as 0.13.0; cloud-panel evidence must come from the later 0.13.0 run.",
+    "Successful package/startup checks are not claims of Windows Authenticode or macOS Developer ID signatures."
+  ],
+  "screenshots": [
+    {
+      "artifact": "windows-updates-evidence-arm64",
+      "sha256": "8ac986bc49350692a386c5af2f3fb12f587d9848415e8bfd59d790c98385b993",
+      "bytes": 114275,
+      "width": 1008,
+      "height": 704,
+      "processId": 4444,
+      "host": "Windows-11-10.0.26200-SP0",
+      "architecture": "aarch64",
+      "buildIdentity": {
+        "version": "0.12.0",
+        "channel": "preview",
+        "releaseTag": "v0.12.0-preview.26",
+        "sourceCommit": "c4f4e9b320a22169ed3b52757353d428f4d5e2bc",
+        "runId": "49237464383",
+        "runNumber": 26
+      },
+      "recordedAt": "2026-12-14T07:50:16.5939063+00:00",
+      "visualReview": "Actual installed MSI application and native update panel visually checked; upper panel visible with update check and preferences; lower install area requires scrolling.",
+      "checks": {
+        "sourceRunMatches": true,
+        "sameInstalledProcess": true,
+        "installedPayloadMatchesBuild": true,
+        "sqliteIntegrityOk": true,
+        "panelVerifiedByUIAutomation": true,
+        "imageDimensionsMatchWindow": true,
+        "originalImageUnmodified": true
+      },
+      "imageMember": "installed-msi-updates.png",
+      "receiptMembers": [
+        {
+          "kind": "panelReceipt",
+          "artifact": "windows-updates-evidence-arm64",
+          "member": "installed-msi-updates.panel.json",
+          "bytes": 354,
+          "sha256": "c9e0c0f7fa8de19972f1ef172931b289316fd7d53583cefe10a92660fba655df"
+        },
+        {
+          "kind": "windowReceipt",
+          "artifact": "windows-updates-evidence-arm64",
+          "member": "installed-msi-updates.window.json",
+          "bytes": 234,
+          "sha256": "50668ebfb3b47942595754b28bfb5bd048b0febecf831bf62cc45087e40a8f7b"
+        },
+        {
+          "kind": "startupReceipt",
+          "artifact": "windows-client-evidence-arm64",
+          "member": "installed-msi.json",
+          "bytes": 763,
+          "sha256": "5c7fd0ece1e03cffe5191ad74fe58f85bee88a9614a34ed568ea1897decc96bc"
+        },
+        {
+          "kind": "payloadReceipt",
+          "artifact": "windows-client-evidence-arm64",
+          "member": "msi-payload.json",
+          "bytes": 459,
+          "sha256": "5501c8257d951e30127749603a19e06e5a2568e086f60f253053798724f47dd8"
+        }
+      ],
+      "caption": "实际安装的 MSI 客户端更新面板，版本 0.12.0、批次 v0.12.0-preview.26。显示当前构建、检查更新和自动检查/下载偏好；该次发布流程尚未完成。"
+    },
+    {
+      "artifact": "windows-updates-evidence-x64",
+      "sha256": "2d8233ad6375dd4577c8f1b1b49c0af6aa201aa1f1ef0f3a6b3634eabc8a2d89",
+      "bytes": 77681,
+      "width": 1008,
+      "height": 704,
+      "processId": 1452,
+      "host": "Windows-2025Server-10.0.26100-SP0",
+      "architecture": "x86_64",
+      "buildIdentity": {
+        "version": "0.12.0",
+        "channel": "preview",
+        "releaseTag": "v0.12.0-preview.26",
+        "sourceCommit": "c4f4e9b320a22169ed3b52757353d428f4d5e2bc",
+        "runId": "49237464383",
+        "runNumber": 26
+      },
+      "recordedAt": "2026-12-14T07:50:22.6189735+00:00",
+      "visualReview": "Actual installed MSI application and native update panel visually checked; upper panel visible with update check and preferences; lower install area requires scrolling.",
+      "checks": {
+        "sourceRunMatches": true,
+        "sameInstalledProcess": true,
+        "installedPayloadMatchesBuild": true,
+        "sqliteIntegrityOk": true,
+        "panelVerifiedByUIAutomation": true,
+        "imageDimensionsMatchWindow": true,
+        "originalImageUnmodified": true
+      },
+      "imageMember": "installed-msi-updates.png",
+      "receiptMembers": [
+        {
+          "kind": "panelReceipt",
+          "artifact": "windows-updates-evidence-x64",
+          "member": "installed-msi-updates.panel.json",
+          "bytes": 354,
+          "sha256": "ffe789700af980a4819ad8083c218b59acc4d2f15c678599351bf83ea7036615"
+        },
+        {
+          "kind": "windowReceipt",
+          "artifact": "windows-updates-evidence-x64",
+          "member": "installed-msi-updates.window.json",
+          "bytes": 234,
+          "sha256": "1c93dde0954d92f6630efbc66b871ccfe0b7fda3933d7e1ba3622a767d1cb904"
+        },
+        {
+          "kind": "startupReceipt",
+          "artifact": "windows-client-evidence-x64",
+          "member": "installed-msi.json",
+          "bytes": 770,
+          "sha256": "0c3f38b7f205050755a73416b1110e112393bad8012bb9773dd5a49358f2a7df"
+        },
+        {
+          "kind": "payloadReceipt",
+          "artifact": "windows-client-evidence-x64",
+          "member": "msi-payload.json",
+          "bytes": 457,
+          "sha256": "d4eb76f665a37fdb060258c41664d2ebe26668e41a1819496aeffe811c9feb7e"
+        }
+      ],
+      "caption": "实际安装的 MSI 客户端更新面板，版本 0.12.0、批次 v0.12.0-preview.26。显示当前构建、检查更新和自动检查/下载偏好；该次发布流程尚未完成。"
+    },
+    {
+      "artifact": "windows-updates-evidence-x64-on-windows11-arm",
+      "sha256": "67d17bc5d59a4ec752bee7d15c9def941656977cce3506d83bca08bbd77b9999",
+      "bytes": 117516,
+      "width": 1008,
+      "height": 704,
+      "processId": 8664,
+      "host": "Windows-11-10.0.26200-SP0",
+      "architecture": "x86_64",
+      "buildIdentity": {
+        "version": "0.12.0",
+        "channel": "preview",
+        "releaseTag": "v0.12.0-preview.26",
+        "sourceCommit": "c4f4e9b320a22169ed3b52757353d428f4d5e2bc",
+        "runId": "49237464383",
+        "runNumber": 26
+      },
+      "recordedAt": "2026-12-14T07:51:58.3931191+00:00",
+      "visualReview": "Actual installed MSI application and native update panel visually checked; upper panel visible with update check and preferences; lower install area requires scrolling.",
+      "checks": {
+        "sourceRunMatches": true,
+        "sameInstalledProcess": true,
+        "installedPayloadMatchesBuild": true,
+        "sqliteIntegrityOk": true,
+        "panelVerifiedByUIAutomation": true,
+        "imageDimensionsMatchWindow": true,
+        "originalImageUnmodified": true
+      },
+      "imageMember": "installed-msi-updates.png",
+      "receiptMembers": [
+        {
+          "kind": "panelReceipt",
+          "artifact": "windows-updates-evidence-x64-on-windows11-arm",
+          "member": "installed-msi-updates.panel.json",
+          "bytes": 354,
+          "sha256": "9feefeccbe9be2ef15b8badb4a5fb4e8a2a15814cf13d7b7a31c6bb24f3741eb"
+        },
+        {
+          "kind": "windowReceipt",
+          "artifact": "windows-updates-evidence-x64-on-windows11-arm",
+          "member": "installed-msi-updates.window.json",
+          "bytes": 234,
+          "sha256": "38ba8216c8c90c76cdec3a127bca8d8c220a62fc57f607f088e43bc925baacc2"
+        },
+        {
+          "kind": "startupReceipt",
+          "artifact": "windows-client-evidence-x64-on-windows11-arm",
+          "member": "installed-msi.json",
+          "bytes": 762,
+          "sha256": "46c1d2567b004501f42231f3a7c497d564fc9c3feecc41b0948ad1548db03467"
+        },
+        {
+          "kind": "payloadReceipt",
+          "artifact": "windows-client-evidence-x64-on-windows11-arm",
+          "member": "msi-payload.json",
+          "bytes": 457,
+          "sha256": "d4eb76f665a37fdb060258c41664d2ebe26668e41a1819496aeffe811c9feb7e"
+        }
+      ],
+      "caption": "实际安装的 MSI 客户端更新面板，版本 0.12.0、批次 v0.12.0-preview.26。显示当前构建、检查更新和自动检查/下载偏好；该次发布流程尚未完成。"
+    }
+  ]
+}

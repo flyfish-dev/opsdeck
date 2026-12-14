@@ -50,6 +50,15 @@ impl From<std::io::Error> for UpdateError {
 }
 type Result<T> = std::result::Result<T, UpdateError>;
 
+struct ProcessLock(File);
+impl Drop for ProcessLock {
+    fn drop(&mut self) {
+        // A fork/duplicated descriptor can outlive this operation. Explicitly
+        // unlock its shared file description instead of relying only on close.
+        let _ = fs2::FileExt::unlock(&self.0);
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "lowercase")]
 pub enum Channel {
@@ -796,7 +805,7 @@ impl Engine {
             }
         });
     }
-    fn process_lock(&self) -> Result<File> {
+    fn process_lock(&self) -> Result<ProcessLock> {
         private_dir(&self.cache)?;
         let path = self.cache.join("operation.lock");
         let file = match regular_file(&path)? {
@@ -815,7 +824,7 @@ impl Engine {
         fs2::FileExt::try_lock_exclusive(&file).map_err(|_| {
             UpdateError::new("BUSY", "另一个 OpsDeck 窗口正在检查或更新，请稍后重试。")
         })?;
-        Ok(file) // The OS releases this lock on close or process termination.
+        Ok(ProcessLock(file))
     }
     fn client(&self) -> Result<Client> {
         let builder = Client::builder();

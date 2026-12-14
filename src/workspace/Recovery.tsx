@@ -1,9 +1,10 @@
 import { useState } from 'react';
 
-export function RecoveryScreen({ error, demo, busy, onRetry, onRestore }: {
+export function RecoveryScreen({ error, demo, busy, onRetry, onRestore, onCloud }: {
   error: string; demo: boolean; busy: boolean;
   onRetry: () => Promise<void>;
   onRestore: (file: File, password?: string) => Promise<void>;
+  onCloud?: () => void;
 }) {
   const [failure, setFailure] = useState('');
   return <main className="platform-start"><div>
@@ -28,6 +29,7 @@ export function RecoveryScreen({ error, demo, busy, onRetry, onRestore }: {
         <button type="submit">{busy ? '正在校验并恢复…' : '校验完整备份并恢复'}</button>
       </fieldset>
     </form>
+    {onCloud && <section className="ws-cloud-recovery-entry"><h2>从云端历史恢复</h2><p>使用恢复密钥连接云空间，完整校验快照后预览。确认前不替换本机账套，恢复时仍保留原始记录检查点。</p><button type="button" onClick={onCloud}>打开云端同步与恢复</button></section>}
     {failure && <p role="alert" className="platform-error">{failure}</p>}
   </div></main>;
 }

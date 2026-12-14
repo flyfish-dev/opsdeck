@@ -870,6 +870,21 @@ fn ready_is_published_only_after_the_download_writer_and_process_lock_are_releas
 }
 #[cfg(unix)]
 #[test]
+fn completed_operation_unlocks_even_when_a_fork_or_clone_retains_its_descriptor() {
+    let server = Server::new(b"installer".repeat(40));
+    let dir = Directory::new();
+    let first = engine(&dir, &server);
+    let second = engine(&dir, &server);
+    let lock = first.process_lock().unwrap();
+    let inherited = lock.0.try_clone().unwrap();
+    assert!(second.process_lock().is_err());
+    drop(lock);
+    let next = second.process_lock().expect("the completed operation must release the shared lock immediately");
+    drop(next);
+    drop(inherited);
+}
+#[cfg(unix)]
+#[test]
 fn symlinks_and_hard_links_in_update_cache_are_rejected() {
     use std::os::unix::fs::symlink;
     let server = Server::new(b"installer".repeat(400));

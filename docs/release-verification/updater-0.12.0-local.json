@@ -1,0 +1,161 @@
+{
+  "schema": "opsdeck.updater-local-verification.v1",
+  "version": "0.12.0",
+  "createdAtUtc": "2026-12-14T07:13:00.570320+00:00",
+  "result": "local_gate_passed_ci_failed_follow_up_required",
+  "scope": "提交前本地源码检查的可追溯记录；包含随后提交的源码身份及本轮已报告 CI 失败边界，不是最终发布或安装验收。",
+  "applicationSourceCommit": "2e946f2c6b9e266de5d69aab6b1e8ad1d71f5c61",
+  "applicationSourceTree": "fd553b6106baf27328b113af8d9e5243c049d476",
+  "sourceBinding": {
+    "independentlyObservedAtUtc": "2026-12-14T07:08:34.668809+00:00",
+    "headAndTreeVerified": true,
+    "workingTreeCleanBeforeThisDocumentation": true,
+    "listedSourceBytesMatchedCommitAtObservation": true,
+    "gateTiming": "precommit_working_tree",
+    "gateLogDevelopmentSourceCommit": "2a778c5c1036acc65e56330ceaac02958ff3810f",
+    "gateGeneratedSourceCommit": null,
+    "gateGeneratedRunId": null,
+    "gateRerunAfterApplicationCommit": false,
+    "explanation": "本地完整 gate 在提交前运行，因此开发身份仍记录旧 HEAD，生成的本地 source.json 没有 CI 提交/run 字段。发布协调者确认该工作树随后提交为所列 2e946f2；本记录独立核对提交/tree、当时干净工作树和下列源码字节，未声称 gate 在该提交产生后重跑。",
+    "subsequentFixes": "记录生成期间正在处理 CI 暴露的问题；后续修复提交与新 gate 必须另存证据，不由本记录覆盖或宣称通过。"
+  },
+  "evidence": {
+    "gateLog": {
+      "path": "docs/release-verification/updater-0.12.0-local-precommit.log",
+      "bytes": 43228,
+      "sha256": "f3c49ddda939548ebe9de143844c03dc5042872881266cb01c6712c382b5eda5",
+      "retainedAs": "原始本地 gate 输出，按原字节保留"
+    },
+    "localGeneratedSourceReceipt": {
+      "pathAtExecution": "artifacts/verification/source.json",
+      "bytes": 1038,
+      "sha256": "d8e43650c1253077eca2c746070982642cba52c51f59af197c35561c3a1facdb",
+      "includedInRepository": false,
+      "note": "已读取的临时辅助收据；交付证据以仓库内原始 gate log 为准。"
+    },
+    "gateCommand": "npm run check:release",
+    "gateDefinition": "scripts/release-source-checks.mjs"
+  },
+  "checks": {
+    "buildIdentity": {
+      "status": "passed",
+      "scope": "提交前工作树的 development 身份；未生成官方发布身份"
+    },
+    "nativeRust": {
+      "status": "passed",
+      "command": "cargo test --locked --all-targets --manifest-path native-updater/Cargo.toml",
+      "libraryPassed": 42,
+      "verificationCliPassed": 4,
+      "totalPassed": 46,
+      "failed": 0,
+      "scope": "无 Tauri GUI 依赖的本地原生引擎、备份、来源交接辅助逻辑和验证 CLI 测试"
+    },
+    "node": {
+      "status": "passed",
+      "command": "node scripts/test.mjs",
+      "passed": 344,
+      "failed": 0,
+      "nodeVersion": "v24.24.0",
+      "scope": "业务与实际 React 组件 SSR/控制器等自动化测试，不是原生窗口安装验收"
+    },
+    "python": {
+      "status": "passed",
+      "command": "python3 -m unittest discover -s scripts/tests",
+      "passed": 116,
+      "failed": 0
+    },
+    "typecheck": {
+      "status": "passed",
+      "command": "node node_modules/typescript/bin/tsc --noEmit"
+    },
+    "typescriptBuild": {
+      "status": "passed",
+      "command": "node node_modules/typescript/bin/tsc"
+    },
+    "frontendBuild": {
+      "status": "passed",
+      "command": "node node_modules/vite/bin/vite.js build"
+    },
+    "gatewayBuild": {
+      "status": "passed",
+      "command": "node scripts/build-server.mjs"
+    },
+    "localServerStartup": {
+      "status": "passed",
+      "command": "node scripts/check-local-server.mjs",
+      "observedChecks": [
+        "UI HTTP",
+        "CSP",
+        "disabled submission",
+        "empty isolated store",
+        "client/origin/CSRF guards"
+      ],
+      "taxProviderRequestSent": false
+    }
+  },
+  "buildWarnings": [
+    "Vite 提示 Tauri core 同时被静态与动态导入，动态导入不会独立拆分该模块。",
+    "Vite 提示部分压缩后 chunk 超过 500 kB；本次前端构建成功。"
+  ],
+  "nativeDesktopBuild": {
+    "status": "blocked_environment",
+    "environment": "本轮本地 Linux 执行环境",
+    "reason": "缺少完整 Tauri Linux 桌面编译所需的 GLib 开发依赖。",
+    "evidenceSource": "发布协调者已观察并报告的本地编译限制；此记录没有附该次完整桌面构建的独立原始日志。",
+    "completeDesktopBuildPassedLocally": false,
+    "delegatedTo": "对应操作系统与架构的原生 CI 工作流",
+    "note": "纯 Rust updater crate 的通过不代表完整 Tauri 桌面包或系统交接分支在本机通过。"
+  },
+  "ciObservedDuringPreparation": {
+    "observationSource": "发布协调者提供的本轮已观察结果；本记录未重新查询 GitHub API。",
+    "runs": [
+      {
+        "runId": "49232415048",
+        "url": "https://github.com/flyfish-dev/opsdeck/actions/runs/49232415048",
+        "workflow": ".github/workflows/ci.yml",
+        "sourceCommit": "2e946f2c6b9e266de5d69aab6b1e8ad1d71f5c61",
+        "status": "failed",
+        "conclusion": "failure",
+        "evidenceLevel": "reported_by_release_coordinator"
+      },
+      {
+        "runId": "49232415108",
+        "url": "https://github.com/flyfish-dev/opsdeck/actions/runs/49232415108",
+        "workflow": ".github/workflows/full-release.yml",
+        "sourceCommit": "2e946f2c6b9e266de5d69aab6b1e8ad1d71f5c61",
+        "status": "reported_failures_final_conclusion_not_verified",
+        "conclusion": null,
+        "evidenceLevel": "reported_by_release_coordinator",
+        "note": "协调者报告当前问题会使该次完整发布失败；本记录不把预测的最终结论写成已经查询到的已结束状态。"
+      }
+    ],
+    "reportedIssues": [
+      "检查完成状态可能在跨进程文件锁释放前被读取，导致紧接的操作遇到 BUSY 竞态。",
+      "备份测试 fixture 在 Windows / macOS 的平台差异。",
+      "macOS 下载来源字段持久化与预期核验之间的差异。"
+    ],
+    "followUpStatus": "fixes_in_progress_require_new_commit_and_evidence",
+    "ciPassed": false
+  },
+  "sourceFileSha256AtApplicationCommit": {
+    "src-tauri/src/update_engine.rs": "9fcef6f0bd2b4f9bd4741ed11e354b8340ace29c1d917386008392a28a6d3acc",
+    "src-tauri/src/updater.rs": "88f8b29b1c55a650428d30f6e717f7d7d549d5ee60f913b6ffc1577e45faccd2",
+    "src-tauri/src/update_backup.rs": "64cad033cc795565336ae6a365242c8453281b117abe2ca022601441d05229eb",
+    "src-tauri/src/update_handoff.rs": "1da69ee86a44e1abf526f74166b6e2bd2a49ae2227e47840caa53968ed5b2c6b",
+    "src/platform/updates.ts": "89b196134da4eb81b0e46f0e336a41a816822e543e46dfede1db34ff6c8adab8",
+    "src/workspace/Updates.tsx": "52c54aec50ca9ab32c8cf88af97931205c15ab619fd349623961ad7cbdb31eab",
+    "src/App.tsx": "67f53fa889f728a5d766db77faad004907575ff6f9e5bb0b301f4da2fd2d63bb",
+    "scripts/release-source-checks.mjs": "e8d5d83f89eb84702c19658f63a2926176a5d5f8d73b33127e57251650e57b1d",
+    "native-updater/examples/verify_official.rs": "48aec0fadaf53306966cd80722ddae216df670f18dfa8116dc4d5ed24a83cf7b"
+  },
+  "acceptanceBoundaries": {
+    "releaseAccepted": false,
+    "sixPlatformNativeBuildsVerifiedByThisRecord": false,
+    "officialWebsiteNativeDownloadVerifiedByThisRecord": false,
+    "nativeWindowInteractionVerifiedByThisRecord": false,
+    "windowsOrMacosInstallerHandoffVerifiedByThisRecord": false,
+    "operatingSystemUpgradeCompleted": false,
+    "taxFilingOrPaymentPerformed": false,
+    "officialDownloadVerifierMode": "后续官网验证 CLI 使用显式模拟的旧客户端身份；只验证检查、下载与文件摘要，不执行安装器。"
+  }
+}

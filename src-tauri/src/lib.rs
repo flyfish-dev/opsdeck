@@ -16,6 +16,10 @@ mod platform_store;
 mod startup;
 mod update_engine;
 mod updater;
+mod cloud_crypto;
+mod cloud_store;
+mod cloud_engine;
+mod cloud_sync;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -23,11 +27,13 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_notification::init())
+        .on_window_event(cloud_sync::intercept_close)
         .setup(|app| {
             if let Err(err) = db::init(&app.handle()) {
                 return Err(Box::new(std::io::Error::new(std::io::ErrorKind::Other, err)));
             }
             updater::initialize(&app.handle());
+            cloud_sync::initialize(&app.handle());
             startup::record_native_ready(&app.handle());
             Ok(())
         })
@@ -41,6 +47,19 @@ pub fn run() {
             updater::updater_skip,
             updater::updater_install,
             updater::updater_reveal,
+            cloud_sync::cloud_status,
+            cloud_sync::cloud_generate_recovery,
+            cloud_sync::cloud_connect,
+            cloud_sync::cloud_unlock,
+            cloud_sync::cloud_pause,
+            cloud_sync::cloud_sync,
+            cloud_sync::cloud_history,
+            cloud_sync::cloud_prepare_restore,
+            cloud_sync::cloud_cancel_restore,
+            cloud_sync::cloud_validate_restore,
+            cloud_sync::cloud_finish_restore,
+            cloud_sync::cloud_keep_local,
+            cloud_sync::cloud_exit,
             platform::platform_load,
             platform::platform_load_recovery,
             platform::platform_recovery_revision,

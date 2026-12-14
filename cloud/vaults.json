@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "vaults": {
+    "de5b0e7f763c03aee85c39da5a0cd4b0": {
+      "invitationHash": "5bb813ba1e3f671f1c1536df1e5a2b0b8a13f437039856814455d7d64d5d9ecb",
+      "quotaBytes": 2147483648
+    },
+    "17be3847e4ed2b487bac57156656de9b": {
+      "invitationHash": "df302bd325310fb710ccccebcc5f53d237da9c2b50462a447780466fe4f999de",
+      "quotaBytes": 20971520
+    }
+  }
+}

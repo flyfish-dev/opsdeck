@@ -3,6 +3,8 @@
 use rusqlite::{params, Connection, OptionalExtension, TransactionBehavior};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
+#[path = "cloud_queue.rs"]
+mod cloud_queue;
 
 pub fn init(conn: &Connection) -> Result<(), String> {
     conn.execute_batch("CREATE TABLE IF NOT EXISTS platform_documents (
@@ -13,7 +15,8 @@ pub fn init(conn: &Connection) -> Result<(), String> {
       document_json TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
       CREATE TABLE IF NOT EXISTS platform_blobs (
       hash TEXT PRIMARY KEY, content BLOB NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);")
-        .map_err(|e| e.to_string())
+        .map_err(|e| e.to_string())?;
+    cloud_queue::init(conn)
 }
 
 fn valid_key(key: &str) -> Result<(), String> {
@@ -99,6 +102,7 @@ pub fn save(conn: &mut Connection, key: &str, document: &Value, expected_revisio
       }
     }
     tx.execute("INSERT INTO platform_documents(workspace_key,revision,document_json) VALUES(?1,?2,?3) ON CONFLICT(workspace_key) DO UPDATE SET revision=excluded.revision,document_json=excluded.document_json,updated_at=CURRENT_TIMESTAMP", params![key, next_revision, json]).map_err(|e| e.to_string())?;
+    cloud_queue::queue_saved_revision(&tx, key, next_revision)?;
     tx.commit().map_err(|e| e.to_string())
 }
 

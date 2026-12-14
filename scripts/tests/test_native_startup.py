@@ -86,6 +86,17 @@ class NativeStartupTests(unittest.TestCase):
             with self.subTest(field=field), self.assertRaises(ValueError):
                 self.validate({**self.status, field: value})
 
+    def test_cloud_versions_require_current_process_engine_readiness(self):
+        expected = {**self.expected, "version": "0.13.0", "releaseTag": "v0.13.0-preview.23"}
+        status = {**self.status, "version": "0.13.0", "buildIdentity": expected, "cloudReady": True}
+        self.validate(status, expected_identity=expected)
+        for value in (False, None, "true", 1):
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, "cloud engine"):
+                self.validate({**status, "cloudReady": value}, expected_identity=expected)
+        del status["cloudReady"]
+        with self.assertRaisesRegex(ValueError, "cloud engine"):
+            self.validate(status, expected_identity=expected)
+
     def test_windows_x64_emulation_uses_payload_architecture(self):
         # Host architecture is deliberately absent from validation. An ARM64
         # runner may validate an x64 application only as the x64 package.

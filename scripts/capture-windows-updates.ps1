@@ -66,3 +66,8 @@ try {
   $receipt['recordedAt'] = [DateTimeOffset]::UtcNow.ToString('o')
   $receipt | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8 ([IO.Path]::ChangeExtension($OutputPath, '.panel.json'))
 }
+# The installed MSI process is still alive here. A fresh PowerShell process
+# keeps native Add-Type definitions isolated while reusing that exact window.
+$cloudOutput = Join-Path ([IO.Path]::GetDirectoryName($OutputPath)) 'installed-msi-cloud.png'
+& pwsh -NoProfile -File (Join-Path $PSScriptRoot 'capture-windows-cloud.ps1') -ProcessId $ProcessId -OutputPath $cloudOutput
+if ($LASTEXITCODE -ne 0) { throw 'Native cloud-panel capture did not complete.' }

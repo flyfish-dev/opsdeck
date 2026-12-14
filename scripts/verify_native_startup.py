@@ -94,4 +94,6 @@ def validate_startup_status(status, *, expected_identity, family, architecture, 
             raise ValueError(f"Running application build identity differs in {field}")
     if status.get("updaterReady") is not True:
         raise ValueError("Native updater engine did not initialize successfully")
+    if tuple(map(int, expected_identity["version"].split("."))) >= (0, 13, 0) and status.get("cloudReady") is not True:
+        raise ValueError("Native cloud engine did not initialize successfully")
     return status

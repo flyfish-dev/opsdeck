@@ -88,6 +88,13 @@ jobs:
           name: windows-updates-evidence-${{ matrix.arch }}
           if-no-files-found: warn
           path: artifacts/verification/windows-client/installed-msi-updates*
+      - name: Retain the real installed MSI cloud-panel capture without credentials
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: windows-cloud-evidence-${{ matrix.arch }}
+          if-no-files-found: warn
+          path: artifacts/verification/windows-client/installed-msi-cloud*
       - name: Bind packages to this build evidence
         run: python scripts/collect-release-packages.py windows '${{ matrix.arch }}'
       - uses: actions/upload-artifact@v7
@@ -132,3 +139,10 @@ jobs:
           name: windows-updates-evidence-x64-on-windows11-arm
           if-no-files-found: warn
           path: artifacts/verification/windows-client/installed-msi-updates*
+      - name: Retain the emulated x64 installed MSI cloud-panel capture without credentials
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: windows-cloud-evidence-x64-on-windows11-arm
+          if-no-files-found: warn
+          path: artifacts/verification/windows-client/installed-msi-cloud*

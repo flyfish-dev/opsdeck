@@ -166,6 +166,10 @@ fn serve(
     bytes: &[u8],
     logs: &Mutex<Vec<String>>,
 ) {
+    // The listener is nonblocking so Drop can stop it. Accepted sockets inherit
+    // that mode on some native platforms; Linux does not. This worker performs
+    // blocking reads and must set its own mode before waiting for HTTP headers.
+    stream.set_nonblocking(false).unwrap();
     stream
         .set_read_timeout(Some(Duration::from_secs(15)))
         .unwrap();
@@ -291,6 +295,27 @@ fn complete(e: &Arc<Engine>) -> Release {
     e.download(&release.tag).unwrap();
     wait(e, &["ready"]);
     release
+}
+
+#[test]
+fn fixture_accepts_delayed_headers_after_inheriting_nonblocking_mode() {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let address = listener.local_addr().unwrap();
+    let worker = thread::spawn(move || {
+        let (stream, _) = listener.accept().unwrap();
+        // Reproduce the Windows/BSD accepted-socket mode on every host.
+        stream.set_nonblocking(true).unwrap();
+        serve(stream, Mode::Normal, &catalog(b"fixture", TARGET), b"fixture", &Mutex::new(Vec::new()));
+    });
+    let mut client = TcpStream::connect(address).unwrap();
+    client.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
+    thread::sleep(Duration::from_millis(80));
+    client.write_all(b"GET /api/releases/latest?channel=preview HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n").unwrap();
+    let mut response = String::new();
+    client.read_to_string(&mut response).unwrap();
+    worker.join().unwrap();
+    assert!(response.starts_with("HTTP/1.1 200 OK\r\n"));
+    assert!(response.contains(TARGET));
 }
 
 #[test]

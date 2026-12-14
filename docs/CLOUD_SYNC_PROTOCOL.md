@@ -5,6 +5,11 @@ Implementation contract, 2026-12-14. Service origin is fixed to
 cloud URL. The service owns a separate, private `opsdeck-cloud-data` R2 bucket;
 release artifacts and financial data never share the same bucket.
 
+HTTPS uses rustls with both bundled public certificate authorities and the
+operating system's trusted certificate store, including an administrator's
+configured corporate proxy roots. Certificate and hostname verification stay
+enabled; neither renderer input nor the cloud protocol can inject a trust root.
+
 ## Identity and cryptography
 
 - A vault is a random 16-byte identifier written as 32 lowercase hexadecimal

@@ -209,12 +209,7 @@ impl FaultServer {
             while !worker_stopped.load(Ordering::Acquire) {
                 match listener.accept() {
                     Ok((mut stream, _)) => {
-                        stream
-                            .set_read_timeout(Some(Duration::from_secs(2)))
-                            .unwrap();
-                        stream
-                            .set_write_timeout(Some(Duration::from_secs(2)))
-                            .unwrap();
+                        configure_fixture_stream(&stream).unwrap();
                         let request = read_fixture_request(&stream);
                         let Some(request) = request else { continue };
                         let reply = worker_state.lock().unwrap().route(request);
@@ -262,6 +257,14 @@ impl Drop for FaultServer {
         }
     }
 }
+fn configure_fixture_stream(stream: &TcpStream) -> std::io::Result<()> {
+    // Accepted sockets inherit the listener's nonblocking mode on some hosts.
+    // The bounded request reader expects blocking reads until its timeout.
+    stream.set_nonblocking(false)?;
+    stream.set_read_timeout(Some(Duration::from_secs(2)))?;
+    stream.set_write_timeout(Some(Duration::from_secs(2)))
+}
+
 fn read_fixture_request(stream: &TcpStream) -> Option<HttpRequest> {
     let mut input = BufReader::new(stream.try_clone().ok()?);
     let mut first = String::new();
@@ -1027,4 +1030,39 @@ fn process_lock_excludes_another_engine_and_an_actual_child_process() {
     child(true);
     assert_eq!(other.sync().unwrap().phase, "synced");
     assert_eq!(server.commits(), 1);
+}
+
+#[test]
+fn fixture_accepts_delayed_headers_after_inheriting_nonblocking_mode() {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    listener.set_nonblocking(true).unwrap();
+    let mut client = TcpStream::connect(listener.local_addr().unwrap()).unwrap();
+    let (accepted, _) = listener.accept().unwrap();
+    // Force the inherited mode on every host, including Linux, whose accept()
+    // otherwise usually returns a blocking socket from a nonblocking listener.
+    accepted.set_nonblocking(true).unwrap();
+    let (ready_tx, ready_rx) = std::sync::mpsc::sync_channel(0);
+    let (result_tx, result_rx) = std::sync::mpsc::sync_channel(0);
+    let reader = thread::spawn(move || {
+        configure_fixture_stream(&accepted).unwrap();
+        ready_tx.send(()).unwrap();
+        result_tx.send(read_fixture_request(&accepted)).unwrap();
+    });
+    ready_rx.recv_timeout(Duration::from_secs(2)).unwrap();
+    let premature = result_rx.recv_timeout(Duration::from_millis(25));
+    assert!(
+        matches!(premature, Err(std::sync::mpsc::RecvTimeoutError::Timeout)),
+        "accepted request must wait for headers instead of treating WouldBlock as a disconnect"
+    );
+    client
+        .write_all(b"POST /delayed HTTP/1.1\r\nHost: localhost\r\nContent-Length: 4\r\n\r\ntest")
+        .unwrap();
+    let request = result_rx
+        .recv_timeout(Duration::from_secs(2))
+        .unwrap()
+        .unwrap();
+    assert_eq!(request.method, "POST");
+    assert_eq!(request.path, "/delayed");
+    assert_eq!(request.body, b"test");
+    reader.join().unwrap();
 }

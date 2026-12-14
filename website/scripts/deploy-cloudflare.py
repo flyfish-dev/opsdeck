@@ -429,6 +429,22 @@ def verify_live(directory, plan, *, opener=None, wait=time.sleep):
         data = response.read(4 * 1024 * 1024 + 1)
         require(response.geturl() == f"https://{HOSTNAME}/releases/fallback.json", "Public fallback unexpectedly redirected.")
     require(hashlib.sha256(data).hexdigest() == plan["fallbackSha256"], "Public fallback catalog does not match the verified build artifact.")
+    def read_exact_html(request, expected_html, response_error, bytes_error, *, csp=None):
+        # Allow a brief HTML mismatch after the source marker was verified.
+        # Retry only a byte mismatch: redirects, status, MIME and CSP failures
+        # remain immediate failures, and every successful byte must be exact.
+        for attempt in range(6):
+            if attempt:
+                wait(10)
+            with opener.open(request, timeout=30) as response:
+                require(response.geturl() == request.full_url and response.status == 200
+                        and "text/html" in response.headers.get("Content-Type", ""), response_error)
+                if csp is not None:
+                    require(response.headers.get("Content-Security-Policy") == csp,
+                            "Public practice application does not have its exact no-network CSP.")
+                if response.read(len(expected_html) + 1) == expected_html:
+                    return
+        raise DeployError(bytes_error)
     # Request the original asset representation. Cloudflare can append its own
     # detection/analytics scripts to navigation HTML; XHR returns the retained
     # static bytes without relaxing source identity or the exact-byte check.
@@ -437,11 +453,9 @@ def verify_live(directory, plan, *, opener=None, wait=time.sleep):
         "Accept": "text/html,application/json;q=0.9",
         "X-Requested-With": "XMLHttpRequest",
     })
-    with opener.open(request, timeout=30) as response:
-        require(response.geturl() == f"https://{HOSTNAME}/" and response.status == 200
-                and "text/html" in response.headers.get("Content-Type", ""), "The public website did not serve its own HTML entrypoint.")
-        expected_html = (directory / "client/index.html").read_bytes()
-        require(response.read(len(expected_html) + 1) == expected_html, "Public HTML differs from the retained website build.")
+    read_exact_html(request, (directory / "client/index.html").read_bytes(),
+                    "The public website did not serve its own HTML entrypoint.",
+                    "Public HTML differs from the retained website build.")
     verified = {"httpsSourceCommitVerified": True, "fallbackSha256Verified": True,
                 "htmlBytesVerified": True, "htmlVerificationRepresentation": "xmlhttprequest",
                 "releaseCacheHitVerified": False}
@@ -450,15 +464,9 @@ def verify_live(directory, plan, *, opener=None, wait=time.sleep):
         request = urllib.request.Request(f"https://{HOSTNAME}/demo/", headers={
             **public_headers, "Accept": "text/html", "X-Requested-With": "XMLHttpRequest",
         })
-        with opener.open(request, timeout=30) as response:
-            require(response.geturl() == f"https://{HOSTNAME}/demo/" and response.status == 200
-                    and "text/html" in response.headers.get("Content-Type", ""),
-                    "Public practice application did not serve its own HTML entrypoint.")
-            expected_demo = demo_html.read_bytes()
-            require(response.read(len(expected_demo) + 1) == expected_demo,
-                    "Public practice HTML differs from the retained build.")
-            require(response.headers.get("Content-Security-Policy") == DEMO_CSP,
-                    "Public practice application does not have its exact no-network CSP.")
+        read_exact_html(request, demo_html.read_bytes(),
+                        "Public practice application did not serve its own HTML entrypoint.",
+                        "Public practice HTML differs from the retained build.", csp=DEMO_CSP)
         verified.update(publicDemoHtmlBytesVerified=True, publicDemoNetworkBlockedByCsp=True)
     manual = manual_assets(directory / "client")
     if manual:

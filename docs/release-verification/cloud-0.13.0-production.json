@@ -1,0 +1,77 @@
+{
+  "anonymousStatus": 401,
+  "attachmentBytes": 65549,
+  "attachmentRoundtripVerified": true,
+  "concurrentEditConflictVerified": true,
+  "confirmationMode": "explicit synthetic CLI confirmations",
+  "explicitKeepLocalVerified": true,
+  "finalHeadSnapshotId": "e8fdbc74886f49cb9980e3e207f230e1",
+  "finalSnapshotCount": 3,
+  "finalUsedBytes": 69825,
+  "finishedAt": "2026-12-14T08:34:22.681095050+00:00",
+  "initialHeadSnapshotId": null,
+  "initialSnapshotCount": 0,
+  "initialUsedBytes": 0,
+  "interactiveUserConfirmationVerified": false,
+  "keyStore": "memory-only verification implementation",
+  "localCheckpointVerified": true,
+  "maxNewSnapshotsPerRun": 3,
+  "mode": "synthetic-production",
+  "nativePackageVersion": "0.13.0",
+  "newDeviceEmptyWorkspaceBlocked": true,
+  "newSnapshotsThisRun": 3,
+  "newSyntheticRecoveryGenerated": false,
+  "origin": "https://sync.opsdeck.flyfish.group/v1",
+  "osCredentialStoreVerified": false,
+  "privateRecoverySavedBeforeActivation": true,
+  "productionNetwork": true,
+  "remoteDataDeleted": false,
+  "restartAcknowledgementAfterExplicitUnlockVerified": true,
+  "restorePrecommitAndFinishVerified": true,
+  "schemaVersion": 1,
+  "snapshots": [
+    {
+      "baseSnapshotId": null,
+      "createdAt": "2026-12-14T08:34:01.044Z",
+      "head": false,
+      "id": "5be6d7b84be14ce4b2c540cc02dc66e1",
+      "manifestHash": "605ca64b65041feb9ee7968b9f6182d0707ffc4068d09038a79c56f5ef9d3767",
+      "objectHashes": [
+        "1e76e1cab0280bb1105f9ca3e0d30eb93f5342b1b7c3880a1c889eb0c4a77147",
+        "605ca64b65041feb9ee7968b9f6182d0707ffc4068d09038a79c56f5ef9d3767",
+        "f7f4dce6659cb4f6424201629b3939379f0de3a7f511f4129ba467d5467cbe71"
+      ]
+    },
+    {
+      "baseSnapshotId": "5be6d7b84be14ce4b2c540cc02dc66e1",
+      "createdAt": "2026-12-14T08:34:12.811Z",
+      "head": false,
+      "id": "e52706fa77e8454ebffc7a0fb7060a71",
+      "manifestHash": "06e33a55e123b3fcb5c49a370fd7ee9876b28c303ad467021a10f743633a1b47",
+      "objectHashes": [
+        "06e33a55e123b3fcb5c49a370fd7ee9876b28c303ad467021a10f743633a1b47",
+        "1e76e1cab0280bb1105f9ca3e0d30eb93f5342b1b7c3880a1c889eb0c4a77147",
+        "e72b9ddc099f21de578a84f63eba0a1914b9bf56db4fd929ce0abbbbdc12bcd7"
+      ]
+    },
+    {
+      "baseSnapshotId": "e52706fa77e8454ebffc7a0fb7060a71",
+      "createdAt": "2026-12-14T08:34:16.185Z",
+      "head": true,
+      "id": "e8fdbc74886f49cb9980e3e207f230e1",
+      "manifestHash": "3b380995a108d40eece24c479004c2b5d164f58a77173fbbd4e19aed709179de",
+      "objectHashes": [
+        "1e76e1cab0280bb1105f9ca3e0d30eb93f5342b1b7c3880a1c889eb0c4a77147",
+        "3b380995a108d40eece24c479004c2b5d164f58a77173fbbd4e19aed709179de",
+        "9b170e60b073d9a3cbaf3b8182c14ad6f326ab62b84715fe16e5a5b1fc938465"
+      ]
+    }
+  ],
+  "stage": "complete",
+  "startedAt": "2026-12-14T08:33:40.463455087+00:00",
+  "success": true,
+  "syntheticAttachmentSha256": "0ca5ef0765c34b2f8148c77710e3e58a610f660dfea37ac84a9738ff871fd9ef",
+  "usesRealCustomerData": false,
+  "vaultId": "17be3847e4ed2b487bac57156656de9b",
+  "wrongCredentialStatus": 401
+}

@@ -331,7 +331,7 @@ class DeploymentTests(unittest.TestCase):
                 return Response(data, final, content_type=self.html_type if path == "/" else "application/json",
                                 status=self.html_status if path == "/" else 200)
         opener = Opener()
-        result = deploy.verify_live(self.output, plan, opener=opener)
+        result = deploy.verify_live(self.output, plan, opener=opener, wait=lambda _: None)
         self.assertTrue(result["htmlBytesVerified"])
         self.assertEqual(result["htmlVerificationRepresentation"], "xmlhttprequest")
         self.assertEqual(opener.html_headers["Accept-encoding"], "identity")
@@ -341,25 +341,93 @@ class DeploymentTests(unittest.TestCase):
                             for headers in opener.request_headers))
         opener.html = b"old website"
         with self.assertRaisesRegex(deploy.DeployError, "HTML differs"):
-            deploy.verify_live(self.output, plan, opener=opener)
+            deploy.verify_live(self.output, plan, opener=opener, wait=lambda _: None)
         # The original-asset response must still match every byte. Do not
         # silently strip a script merely because it resembles Cloudflare.
         opener.html = (self.output / "client/index.html").read_bytes() + b"<script>platform injection</script>"
         with self.assertRaisesRegex(deploy.DeployError, "HTML differs"):
-            deploy.verify_live(self.output, plan, opener=opener)
+            deploy.verify_live(self.output, plan, opener=opener, wait=lambda _: None)
         opener.html = None; opener.redirect = True
         with self.assertRaisesRegex(deploy.DeployError, "own HTML"):
-            deploy.verify_live(self.output, plan, opener=opener)
+            deploy.verify_live(self.output, plan, opener=opener, wait=lambda _: None)
         opener.redirect = False
         for status, content_type in [(201, "text/html"), (200, "application/json")]:
             with self.subTest(status=status, content_type=content_type):
                 opener.html_status, opener.html_type = status, content_type
                 with self.assertRaisesRegex(deploy.DeployError, "own HTML"):
-                    deploy.verify_live(self.output, plan, opener=opener)
+                    deploy.verify_live(self.output, plan, opener=opener, wait=lambda _: None)
         opener.html_status, opener.html_type = 200, "text/html"
         (self.output / "client/releases/fallback.json").write_bytes(b'{"modified": true}')
         with self.assertRaisesRegex(deploy.DeployError, "fallback catalog"):
-            deploy.verify_live(self.output, plan, opener=opener)
+            deploy.verify_live(self.output, plan, opener=opener, wait=lambda _: None)
+
+    def html_retry_fixture(self):
+        demo = self.website / "dist/client/demo/index.html"
+        demo.parent.mkdir(); demo.write_bytes(b"<!doctype html><title>Practice only</title>")
+        (self.website / "dist/client/_headers").write_text(
+            "/demo/*\n  ! Content-Security-Policy\n  Content-Security-Policy: " + deploy.DEMO_CSP + "\n")
+        plan = self.prepare(); fixture = self
+        class Opener:
+            def __init__(self, path, bodies):
+                self.path, self.bodies, self.requests = path, bodies, 0
+                self.final_url, self.status, self.content_type = None, 200, "text/html"
+                self.csp = deploy.DEMO_CSP
+            def open(self, request, timeout):
+                path = urllib.parse.urlsplit(request.full_url).path
+                relative = "index.html" if path == "/" else "demo/index.html" if path == "/demo/" else path.lstrip("/")
+                data = (fixture.output / "client" / relative).read_bytes()
+                url, status, mime = request.full_url, 200, "text/html" if path.endswith("/") else "application/json"
+                if path == self.path:
+                    body = self.bodies[min(self.requests, len(self.bodies) - 1)]
+                    self.requests += 1
+                    if body is not None: data = body
+                    url, status, mime = self.final_url or url, self.status, self.content_type
+                response = Response(data, url, content_type=mime, status=status)
+                if path == "/demo/": response.headers["Content-Security-Policy"] = self.csp
+                return response
+        return plan, Opener
+
+    def test_live_html_transient_old_bytes_require_later_exact_readback(self):
+        plan, Opener = self.html_retry_fixture()
+        for path in ("/", "/demo/"):
+            with self.subTest(path=path):
+                opener = Opener(path, [b"old website representation", None]); wait = mock.Mock()
+                result = deploy.verify_live(self.output, plan, opener=opener, wait=wait)
+                self.assertTrue(result["httpsSourceCommitVerified"])
+                self.assertTrue(result["fallbackSha256Verified"])
+                self.assertTrue(result["htmlBytesVerified"])
+                self.assertTrue(result["publicDemoHtmlBytesVerified"])
+                self.assertEqual(opener.requests, 2)
+                wait.assert_called_once_with(10)
+
+    def test_live_html_persistent_mismatch_is_bounded_and_rejected(self):
+        plan, Opener = self.html_retry_fixture()
+        for path in ("/", "/demo/"):
+            with self.subTest(path=path):
+                opener = Opener(path, [b"wrong application"]); wait = mock.Mock()
+                with self.assertRaisesRegex(deploy.DeployError, "HTML differs"):
+                    deploy.verify_live(self.output, plan, opener=opener, wait=wait)
+                self.assertEqual(opener.requests, 6)
+                self.assertEqual(wait.call_args_list, [mock.call(10)] * 5)
+
+    def test_live_html_redirect_status_mime_and_demo_csp_never_retry(self):
+        plan, Opener = self.html_retry_fixture()
+        for path in ("/", "/demo/"):
+            for field, value in (("final_url", "https://other.invalid/"), ("status", 201),
+                                 ("content_type", "application/json")):
+                with self.subTest(path=path, field=field):
+                    opener = Opener(path, [b"old website representation", None]); wait = mock.Mock()
+                    setattr(opener, field, value)
+                    with self.assertRaisesRegex(deploy.DeployError, "own HTML entrypoint"):
+                        deploy.verify_live(self.output, plan, opener=opener, wait=wait)
+                    self.assertEqual(opener.requests, 1)
+                    wait.assert_not_called()
+        opener = Opener("/demo/", [b"old practice representation", None]); wait = mock.Mock()
+        opener.csp = deploy.DEMO_CSP.replace("connect-src 'none'", "connect-src 'self'")
+        with self.assertRaisesRegex(deploy.DeployError, "no-network CSP"):
+            deploy.verify_live(self.output, plan, opener=opener, wait=wait)
+        self.assertEqual(opener.requests, 1)
+        wait.assert_not_called()
 
     def test_public_demo_requires_dedicated_csp_before_upload_and_exact_live_bytes(self):
         demo = self.website / "dist/client/demo/index.html"
@@ -381,15 +449,15 @@ class DeploymentTests(unittest.TestCase):
                 if path == "/demo/": response.headers["Content-Security-Policy"] = self.csp
                 return response
         opener = Opener()
-        result = deploy.verify_live(self.output, plan, opener=opener)
+        result = deploy.verify_live(self.output, plan, opener=opener, wait=lambda _: None)
         self.assertTrue(result["publicDemoHtmlBytesVerified"])
         self.assertTrue(result["publicDemoNetworkBlockedByCsp"])
         opener.csp = deploy.DEMO_CSP.replace("connect-src 'none'", "connect-src 'self'")
         with self.assertRaisesRegex(deploy.DeployError, "no-network CSP"):
-            deploy.verify_live(self.output, plan, opener=opener)
+            deploy.verify_live(self.output, plan, opener=opener, wait=lambda _: None)
         opener.csp = deploy.DEMO_CSP; opener.replace_demo = True
         with self.assertRaisesRegex(deploy.DeployError, "practice HTML differs"):
-            deploy.verify_live(self.output, plan, opener=opener)
+            deploy.verify_live(self.output, plan, opener=opener, wait=lambda _: None)
 
     def test_manual_manifest_binds_all_images_and_rejects_unlisted_files(self):
         directory = self.website / "dist/client/manual"
@@ -445,17 +513,17 @@ class DeploymentTests(unittest.TestCase):
                 response.headers["Content-Security-Policy"] = self.csp
                 return response
         opener = Opener()
-        result = deploy.verify_live(self.output, plan, opener=opener)
+        result = deploy.verify_live(self.output, plan, opener=opener, wait=lambda _: None)
         self.assertTrue(result["publicManualBytesVerified"])
         self.assertEqual(result["publicManualScreenshotCount"], 1)
         self.assertEqual(result["publicManualSourceSha256"], manifest["sourceSha256"])
         self.assertEqual(len(result["publicManualFiles"]), 4)
         opener.replace_image = True
         with self.assertRaisesRegex(deploy.DeployError, "manual bytes differ"):
-            deploy.verify_live(self.output, plan, opener=opener)
+            deploy.verify_live(self.output, plan, opener=opener, wait=lambda _: None)
         opener.replace_image = False; opener.csp = deploy.DEMO_CSP
         with self.assertRaisesRegex(deploy.DeployError, "main-site CSP"):
-            deploy.verify_live(self.output, plan, opener=opener)
+            deploy.verify_live(self.output, plan, opener=opener, wait=lambda _: None)
 
 
 if __name__ == "__main__":

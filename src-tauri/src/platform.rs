@@ -69,16 +69,11 @@ pub fn platform_legacy_file(app: AppHandle, id: String) -> Result<Vec<u8>, Strin
 }
 
 #[tauri::command]
-pub fn platform_write_export(path: String, bytes: Vec<u8>) -> Result<(), String> {
+pub async fn platform_write_export(path: String, bytes: Vec<u8>) -> Result<(), String> {
   let target=std::path::PathBuf::from(&path);
   let extension=target.extension().and_then(|e|e.to_str()).unwrap_or("").to_lowercase();
   if !["csv","json","html","ibiz9","ibiz9enc","pdf","txt","xml","ofd","png","jpg","jpeg","webp","zip","xlsx","xls","docx"].contains(&extension.as_str()) {return Err("请选择支持的文件扩展名。".into());}
   if bytes.len()>180*1024*1024{return Err("导出文件过大，请分批归档。".into());}
-  let parent=target.parent().ok_or("保存路径没有父目录。")?;
-  if !parent.is_dir(){return Err("保存目录不存在。".into());}
-  let temp=parent.join(format!(".indiebiz-export-{}.tmp",uuid::Uuid::new_v4()));
-  std::fs::write(&temp,&bytes).map_err(|e|e.to_string())?;
-  let result=std::fs::rename(&temp,&target).map_err(|e|format!("保存未完成，请选择新文件名：{e}"));
-  if result.is_err(){let _=std::fs::remove_file(temp);}
-  result
+  tauri::async_runtime::spawn_blocking(move || crate::export_file::write_export(&target,&bytes))
+    .await.map_err(|_| "文件保存任务未完成，请重试并核对保存文件。".to_string())?
 }

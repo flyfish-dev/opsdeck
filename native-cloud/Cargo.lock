@@ -1274,6 +1274,7 @@ dependencies = [
  "fs2",
  "hkdf",
  "keyring",
+ "libc",
  "rand 0.8.8",
  "reqwest",
  "rusqlite",

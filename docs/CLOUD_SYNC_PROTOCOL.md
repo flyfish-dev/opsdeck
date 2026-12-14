@@ -10,6 +10,16 @@ operating system's trusted certificate store, including an administrator's
 configured corporate proxy roots. Certificate and hostname verification stay
 enabled; neither renderer input nor the cloud protocol can inject a trust root.
 
+The desktop recovery-key export shares a durable private-file writer with the
+financial exports. It creates a unique staging file beside the selected target
+(Unix mode `0600`), writes all bytes and explicitly flushes the file before
+renaming. Unix then calls directory `fsync`; Windows requests a same-volume
+`MoveFileExW` with `REPLACE_EXISTING | WRITE_THROUGH` and inherits the selected
+directory's ACL. Failed writes never report a saved key. A failed directory
+flush after rename leaves the newly written file available but returns an
+unconfirmed-save error; cleanup only removes the unique staging path. This I/O
+runs on a blocking worker, preserving the application's UI responsiveness.
+
 ## Identity and cryptography
 
 - A vault is a random 16-byte identifier written as 32 lowercase hexadecimal

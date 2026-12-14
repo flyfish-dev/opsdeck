@@ -7,3 +7,5 @@ pub mod cloud_store;
 pub mod platform_store;
 #[path = "../src-tauri/src/cloud_engine.rs"]
 pub mod cloud_engine;
+#[path = "../src-tauri/src/export_file.rs"]
+pub mod export_file;

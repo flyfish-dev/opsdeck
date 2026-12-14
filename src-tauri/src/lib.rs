@@ -13,6 +13,7 @@ mod tax_engine;
 mod tax_integration;
 mod platform;
 mod platform_store;
+mod export_file;
 mod startup;
 mod update_engine;
 mod updater;

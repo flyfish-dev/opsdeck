@@ -2,8 +2,10 @@
 """Publish the reviewed guide and its real screenshots; optionally export a PDF.
 
 The website build uses Python's standard library only. PDF export additionally
-uses reportlab, supplied by the document-authoring runtime. No application data
-or customer records are read by this generator.
+uses reportlab, PyMuPDF's built-in Droid Sans Fallback TrueType font, and the
+runtime's DejaVu Sans for symbols. Both fonts are subset-embedded; no reader-side
+CJK installation is required. Their notices travel inside the PDF. No application
+data or customer records are read by this generator.
 """
 from __future__ import annotations
 
@@ -11,6 +13,7 @@ import argparse
 import base64
 import hashlib
 import html
+import io
 import json
 from pathlib import Path
 import re
@@ -124,21 +127,74 @@ def render_html(blocks, embedded: bool):
 
 
 def render_pdf(blocks, target: Path):
+    import fitz
     from reportlab.lib import colors
     from reportlab.lib.enums import TA_LEFT
     from reportlab.lib.pagesizes import A4, landscape
     from reportlab.lib.styles import ParagraphStyle
     from reportlab.pdfbase import pdfmetrics
-    from reportlab.pdfbase.cidfonts import UnicodeCIDFont
+    from reportlab.pdfbase.ttfonts import TTFont
     from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, Image, PageBreak, Flowable
-    pdfmetrics.registerFont(UnicodeCIDFont('STSong-Light'))
-    pdfmetrics.registerFontFamily('STSong-Light', normal='STSong-Light', bold='STSong-Light', italic='STSong-Light', boldItalic='STSong-Light')
+
+    # The installed Noto CJK collections use CFF outlines, which ReportLab's
+    # TTFont cannot embed. MuPDF already supplies this actual TrueType font:
+    # https://pymupdf.readthedocs.io/en/latest/classes/font.html#Font.buffer
+    # Android's font README and NOTICE identify its Apache-2.0 license:
+    # https://android.googlesource.com/platform/frameworks/base/+/289cc8e/data/fonts/README.txt
+    # https://android.googlesource.com/platform/frameworks/base/+/289cc8e/data/fonts/NOTICE
+    font_name, symbol_name = 'OpsDeckCJK', 'OpsDeckSymbols'
+    source_font = fitz.Font('cjk')
+    if source_font.name != 'Droid Sans Fallback Regular':
+        raise RuntimeError('The runtime CJK font changed; verify its format and license before PDF export.')
+    cjk = TTFont(font_name, io.BytesIO(source_font.buffer))
+    symbol_path = Path('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf')
+    symbol_notice = Path('/usr/share/doc/fonts-dejavu-core/copyright')
+    apache_license = Path('/usr/share/common-licenses/Apache-2.0')
+    if not symbol_path.is_file() or not symbol_notice.is_file() or not apache_license.is_file():
+        raise RuntimeError('PDF export needs the document runtime DejaVu Sans font and its license notices; no unembedded fallback is allowed.')
+    symbols = TTFont(symbol_name, str(symbol_path))
+    for font in (cjk, symbols):
+        pdfmetrics.registerFont(font)
+        # The previous guide used one face for all weights; preserve that layout.
+        pdfmetrics.registerFontFamily(font.fontName, normal=font.fontName, bold=font.fontName, italic=font.fontName, boldItalic=font.fontName)
+
+    def strings(value):
+        if isinstance(value, str):
+            yield value
+        elif isinstance(value, (list, tuple)):
+            for item in value:
+                yield from strings(item)
+    needed = set(''.join(strings(blocks)) + 'OpsDeck 图文操作手册 | 虚构账套实拍0123456789')
+    fallback = {char for char in needed if not char.isspace() and not cjk.face.charToGlyph.get(ord(char))}
+    unsupported = sorted(char for char in fallback if not symbols.face.charToGlyph.get(ord(char)))
+    if unsupported:
+        raise ValueError('PDF fonts do not cover source characters: ' + ', '.join(f'U+{ord(char):04X} {char}' for char in unsupported))
+
+    def pdf_text(text, formatting=True):
+        markup = inline(text, True) if formatting else html.escape(text)
+        # Only replace visible text, never link attributes or generated markup.
+        return ''.join(part if part.startswith('<') else ''.join(
+            f'<font name="{symbol_name}">{char}</font>' if char in fallback else char
+            for char in part) for part in re.split(r'(<[^>]*>)', markup))
+
+    font_notices = (
+        'OpsDeck illustrated guide - embedded font notices\n\n'
+        'Droid Sans Fallback Regular, obtained from the installed MuPDF runtime.\n'
+        'Copyright (c) 2005-2008, The Android Open Source Project.\n'
+        'Licensed under Apache License 2.0. Source notice:\n'
+        'https://android.googlesource.com/platform/frameworks/base/+/289cc8e/data/fonts/NOTICE\n'
+        'ReportLab generated character subsets for this PDF; outlines were not edited.\n\n'
+        + apache_license.read_text(encoding='utf-8') + '\n\n'
+        'DejaVu Sans (symbol fallback), from the installed fonts-dejavu-core package.\n'
+        'ReportLab generated a character subset for this PDF; outlines were not edited.\n\n'
+        + symbol_notice.read_text(encoding='utf-8').split('Files: debian/*', 1)[0]
+    )
     page_width, page_height = landscape(A4); width = page_width-84
     # SimpleDocTemplate's frame adds six points of padding on each side.
     # Measure captions within that frame so the figure is kept on one page.
     frame_width = width-12
     frame_height = page_height-35-42-12
-    base = dict(fontName='STSong-Light', wordWrap='CJK', textColor=colors.HexColor('#233b2e'))
+    base = dict(fontName=font_name, wordWrap='CJK', textColor=colors.HexColor('#233b2e'))
     body = ParagraphStyle('Body', fontSize=11.5, leading=18, spaceAfter=9, **base)
     small = ParagraphStyle('Small', fontSize=9, leading=14, spaceAfter=7, **base)
     heads = {n:ParagraphStyle(f'H{n}', fontSize={1:24,2:18,3:14}.get(n,12), leading={1:32,2:25,3:21}.get(n,18), spaceBefore=12, spaceAfter=10, keepWithNext=True, **base) for n in range(1,7)}
@@ -148,7 +204,7 @@ def render_pdf(blocks, target: Path):
         def __init__(self, path, text):
             super().__init__()
             self.image = Image(str(path))
-            self.caption = Paragraph(html.escape(text), small)
+            self.caption = Paragraph(pdf_text(text, False), small)
             self.filename = path.name
 
         def wrap(self, available_width, available_height):
@@ -178,19 +234,19 @@ def render_pdf(blocks, target: Path):
     for b in blocks:
         kind=b[0]
         if kind=='heading':
-            story.append(Paragraph(inline(b[2], True), heads[b[1]]))
+            story.append(Paragraph(pdf_text(b[2]), heads[b[1]]))
         elif kind=='image':
             story.extend([GuideFigure(picture(b[2]), b[1]), PageBreak()])
         elif kind=='table':
-            count=len(b[1][0]); rows=[[Paragraph(inline(cell,True),small) for cell in (row+['']*count)[:count]] for row in b[1]]
+            count=len(b[1][0]); rows=[[Paragraph(pdf_text(cell),small) for cell in (row+['']*count)[:count]] for row in b[1]]
             weights={2:[.27,.73],3:[.24,.39,.37],4:[.17,.27,.28,.28]}.get(count,[1/count]*count)
             table=Table(rows,colWidths=[width*x for x in weights],repeatRows=1,hAlign='LEFT')
-            table.setStyle(TableStyle([('BACKGROUND',(0,0),(-1,0),colors.HexColor('#edf3ec')),('GRID',(0,0),(-1,-1),.4,colors.HexColor('#d7e0d2')),('VALIGN',(0,0),(-1,-1),'TOP'),('LEFTPADDING',(0,0),(-1,-1),9),('RIGHTPADDING',(0,0),(-1,-1),9),('TOPPADDING',(0,0),(-1,-1),7),('BOTTOMPADDING',(0,0),(-1,-1),6)]));story.extend([table,Spacer(1,11)])
+            table.setStyle(TableStyle([('FONTNAME',(0,0),(-1,-1),font_name),('BACKGROUND',(0,0),(-1,0),colors.HexColor('#edf3ec')),('GRID',(0,0),(-1,-1),.4,colors.HexColor('#d7e0d2')),('VALIGN',(0,0),(-1,-1),'TOP'),('LEFTPADDING',(0,0),(-1,-1),9),('RIGHTPADDING',(0,0),(-1,-1),9),('TOPPADDING',(0,0),(-1,-1),7),('BOTTOMPADDING',(0,0),(-1,-1),6)]));story.extend([table,Spacer(1,11)])
         elif kind=='list':
-            for i,item in enumerate(b[2],1): story.append(Paragraph(f'{i}. ' if b[1] else '- ' , body) if not item else Paragraph((f'{i}. ' if b[1] else '- ')+inline(item,True),body))
-        elif kind=='code': story.append(Paragraph(html.escape(b[1]).replace('\n','<br/>'),small))
+            for i,item in enumerate(b[2],1): story.append(Paragraph(f'{i}. ' if b[1] else '- ' , body) if not item else Paragraph((f'{i}. ' if b[1] else '- ')+pdf_text(item),body))
+        elif kind=='code': story.append(Paragraph(pdf_text(b[1], False).replace('\n','<br/>'),small))
         elif kind=='rule': story.append(Spacer(1,12))
-        else: story.append(Paragraph(inline(b[1],True),body))
+        else: story.append(Paragraph(pdf_text(b[1]),body))
     # Consecutive figures must not introduce empty pages.
     compact = []
     for item in story:
@@ -201,7 +257,7 @@ def render_pdf(blocks, target: Path):
     # Avoid a blank closing page when the source ends with a screenshot.
     while story and isinstance(story[-1],PageBreak): story.pop()
     def footer(canvas, doc):
-        canvas.saveState();canvas.setStrokeColor(colors.HexColor('#d8e1d3'));canvas.line(42,31,page_width-42,31);canvas.setFont('STSong-Light',9);canvas.setFillColor(colors.HexColor('#607564'));canvas.drawString(42,19,'OpsDeck 图文操作手册  |  虚构账套实拍');canvas.drawRightString(page_width-42,19,str(doc.page));canvas.restoreState()
+        canvas.saveState();canvas.setStrokeColor(colors.HexColor('#d8e1d3'));canvas.line(42,31,page_width-42,31);canvas.setFont(font_name,9);canvas.setFillColor(colors.HexColor('#607564'));canvas.drawString(42,19,'OpsDeck 图文操作手册  |  虚构账套实拍');canvas.drawRightString(page_width-42,19,str(doc.page));canvas.restoreState()
     class GuideDocument(SimpleDocTemplate):
         outline_counter = 0
         def afterFlowable(self, flowable):
@@ -210,8 +266,13 @@ def render_pdf(blocks, target: Path):
                 key = f'guide-section-{self.outline_counter}'
                 self.canv.bookmarkPage(key)
                 self.canv.addOutlineEntry(flowable.getPlainText(), key, 0 if flowable.style.name == 'H1' else 1, False)
-    document=GuideDocument(str(target),pagesize=landscape(A4),rightMargin=42,leftMargin=42,topMargin=35,bottomMargin=42,title='OpsDeck 图文操作手册',author='飞鱼软件开发工作室')
+    document=GuideDocument(str(target),pagesize=landscape(A4),rightMargin=42,leftMargin=42,topMargin=35,bottomMargin=42,title='OpsDeck 图文操作手册',author='飞鱼软件开发工作室',initialFontName=font_name)
     document.build(story,onFirstPage=footer,onLaterPages=footer)
+    # Keep font attribution with a standalone PDF without adding manual pages.
+    with fitz.open(target) as output:
+        output.embfile_add('OpsDeck-font-notices.txt', font_notices.encode('utf-8'),
+                          filename='OpsDeck-font-notices.txt', desc='Licenses and notices for embedded font subsets')
+        output.saveIncr()
 
 
 def main():

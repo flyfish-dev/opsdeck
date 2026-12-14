@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "workflow": {
+    "runId": 49255042450,
+    "runNumber": 63,
+    "name": "Mirror verified releases for the OpsDeck website",
+    "path": ".github/workflows/website-release-sync.yml",
+    "event": "workflow_run",
+    "sourceCommit": "98502abfa9f7b24d573431b71e0005a0e34b65fa",
+    "attempt": 1,
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/flyfish-dev/opsdeck/actions/runs/49255042450",
+    "createdAt": "2026-12-14T09:31:14Z",
+    "updatedAt": "2026-12-14T09:34:27Z"
+  },
+  "jobs": [
+    {
+      "id": 151534412816,
+      "name": "validate",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 151534697348,
+      "name": "mirror",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "mirror": {
+    "verifiedMirrors": [
+      {
+        "tag": "v0.13.0-preview.29",
+        "sourceCommit": "98502abfa9f7b24d573431b71e0005a0e34b65fa",
+        "channel": "preview",
+        "assetCount": 28,
+        "catalogSha256": "44237a4bbb4259f5101bd0a744531797856ce1e5dee7f38d492c35105a5ec072",
+        "latestAdvanced": true,
+        "releaseUrl": "https://github.com/flyfish-dev/opsdeck/releases/tag/v0.13.0-preview.29"
+      }
+    ]
+  },
+  "publicDownloadAcceptance": {
+    "verifiedDownloads": [
+      {
+        "origin": "https://opsdeck.flyfish.group",
+        "tag": "v0.13.0-preview.29",
+        "sourceCommit": "98502abfa9f7b24d573431b71e0005a0e34b65fa",
+        "verifiedAssets": 28,
+        "cacheEvidence": {
+          "asset": "OpsDeck_0.13.0_linux_x64_appimage.AppImage",
+          "size": 85903864,
+          "sha256": "c8cbb493ef54e1d27b348489e5d717b82626977efecd53474be8977684243fa1",
+          "cacheStatus": "HIT",
+          "cloudflareRay": "a69c36279de13045-IAD",
+          "etag": "\"sha256-c8cbb493ef54e1d27b348489e5d717b82626977efecd53474be8977684243fa1\""
+        }
+      }
+    ]
+  },
+  "independentArtifactDownload": {
+    "kind": "mirror63",
+    "artifactId": 16735910865,
+    "name": "opsdeck-release-mirror-49255042450-1",
+    "zipBytes": 919,
+    "zipSha256": "97342ea4dc36b4321d71bdb871a410d7fe4a0849c75b43cbc6bb12ac07ef68a8",
+    "sourceCommit": "98502abfa9f7b24d573431b71e0005a0e34b65fa",
+    "runId": 49255042450,
+    "verifiedAt": "2026-12-14T09:36:29.718542+00:00",
+    "independentZipDownload": true,
+    "completeZipSha256Matched": true,
+    "embeddedIdentityAndResultsMatched": true,
+    "files": [
+      "opsdeck-download-acceptance.json",
+      "opsdeck-mirror-result.json"
+    ]
+  },
+  "scope": "The workflow downloaded and fully hashed all 24 packages and four metadata files through the official HTTPS website; HEAD, conditional GET, satisfiable and unsatisfiable Range checks and actual cache HIT were exercised for the largest package."
+}

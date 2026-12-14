@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "workflow": {
+    "runId": 49254464499,
+    "runNumber": 1,
+    "name": "Verify native updater against the official website",
+    "path": ".github/workflows/native-updater-verify.yml",
+    "event": "workflow_dispatch",
+    "sourceCommit": "98502abfa9f7b24d573431b71e0005a0e34b65fa",
+    "attempt": 1,
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/flyfish-dev/opsdeck/actions/runs/49254464499",
+    "createdAt": "2026-12-14T09:28:06Z",
+    "updatedAt": "2026-12-14T09:35:01Z"
+  },
+  "jobs": [
+    {
+      "id": 151532498720,
+      "name": "verify",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "publisherContext": {
+    "repository": "flyfish-dev/opsdeck",
+    "expectedTag": "v0.13.0-preview.29",
+    "expectedSourceCommit": "98502abfa9f7b24d573431b71e0005a0e34b65fa",
+    "releaseId": 481370413,
+    "releaseUrl": "https://github.com/flyfish-dev/opsdeck/releases/tag/v0.13.0-preview.29",
+    "publisherRunId": 49249822149,
+    "publisherRunNumber": 29,
+    "publisherRunAttempt": 1,
+    "publisherRunUrl": "https://github.com/flyfish-dev/opsdeck/actions/runs/49249822149",
+    "publishedAssetCount": 28,
+    "publisherConclusion": "success"
+  },
+  "nativeEngineAcceptance": {
+    "catalogAttempts": 25,
+    "catalogIdentityMatched": true,
+    "catalogPollIntervalSeconds": 15,
+    "catalogWaitLimitSeconds": 480,
+    "completedAt": "2026-12-14T09:34:56.158495499+00:00",
+    "downloadElapsedSeconds": 4,
+    "downloadPhase": "ready",
+    "downloadWaitLimitSeconds": 480,
+    "elapsedSeconds": 364,
+    "expectedSourceCommit": "98502abfa9f7b24d573431b71e0005a0e34b65fa",
+    "expectedTag": "v0.13.0-preview.29",
+    "freshEmptyCache": true,
+    "independentFileVerification": {
+      "bytes": 85903864,
+      "fullLengthMatched": true,
+      "fullSha256Matched": true,
+      "sha256": "c8cbb493ef54e1d27b348489e5d717b82626977efecd53474be8977684243fa1"
+    },
+    "installerLaunched": false,
+    "kind": "native-updater-official-download",
+    "lastObserved": {
+      "errorCode": null,
+      "phase": "available",
+      "sourceCommit": "98502abfa9f7b24d573431b71e0005a0e34b65fa",
+      "tag": "v0.13.0-preview.29"
+    },
+    "mode": "simulated-old-client",
+    "nativeEngineReady": true,
+    "officialOrigin": "https://opsdeck.flyfish.group",
+    "osUpgradeVerified": false,
+    "receivedBytes": 85903864,
+    "release": {
+      "channel": "preview",
+      "downloadUrl": "https://opsdeck.flyfish.group/downloads/v0.13.0-preview.29/OpsDeck_0.13.0_linux_x64_appimage.AppImage",
+      "package": {
+        "architecture": "x64",
+        "kind": "appimage",
+        "name": "OpsDeck_0.13.0_linux_x64_appimage.AppImage",
+        "platform": "linux",
+        "sha256": "c8cbb493ef54e1d27b348489e5d717b82626977efecd53474be8977684243fa1",
+        "size": 85903864
+      },
+      "sourceCommit": "98502abfa9f7b24d573431b71e0005a0e34b65fa",
+      "tag": "v0.13.0-preview.29",
+      "version": "0.13.0"
+    },
+    "result": "passed",
+    "schemaVersion": 1,
+    "simulatedCurrent": {
+      "channel": "preview",
+      "releaseTag": "v0.11.3-preview.22",
+      "runId": "49095968864",
+      "runNumber": 22,
+      "sourceCommit": "2a778c5c1036acc65e56330ceaac02958ff3810f",
+      "version": "0.11.3"
+    },
+    "startedAt": "2026-12-14T09:28:51.556806341+00:00",
+    "verifierVersion": "0.13.0"
+  },
+  "independentArtifactDownload": {
+    "kind": "native1",
+    "artifactId": 16735817181,
+    "name": "native-updater-official-49254464499-1",
+    "zipBytes": 1406,
+    "zipSha256": "78ce517a771e9ce5d9c5ac5cf36d88a2cbde0594fb79e349db81f285138499a1",
+    "sourceCommit": "98502abfa9f7b24d573431b71e0005a0e34b65fa",
+    "runId": 49254464499,
+    "verifiedAt": "2026-12-14T09:36:29.946874+00:00",
+    "independentZipDownload": true,
+    "completeZipSha256Matched": true,
+    "embeddedIdentityAndResultsMatched": true,
+    "files": [
+      "native-updater-official.json",
+      "native-updater-release-context.json"
+    ]
+  },
+  "scope": "The released source compiled a production native Engine verifier on Linux x64. Its old v0.11.3-preview.22 build identity is deliberately simulated. It checked the fixed official origin, waited for exact tag/source, downloaded the complete AppImage from an empty cache and independently rehashed the saved file. It did not launch an installer or perform an operating-system upgrade."
+}

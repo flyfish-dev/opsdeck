@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "applicationVersion": "0.13.0",
+  "sourceCommit": "98502abfa9f7b24d573431b71e0005a0e34b65fa",
+  "recordedAt": "2026-12-14T09:02:29.473895+00:00",
+  "command": "npm run check:release",
+  "exitCode": 0,
+  "regressions": {
+    "nativeUpdater": 48,
+    "nativeCloudIncludingDurableExports": 56,
+    "nodeBusinessAndClient": 364,
+    "pythonRelease": 120
+  },
+  "privateExportTests": {
+    "passed": 5,
+    "host": "Linux x64",
+    "cases": [
+      "complete private export with no staging leftovers",
+      "replacement does not inherit 0644 permissions",
+      "publish failure retains existing data and cleans staging",
+      "missing parent does not confirm saved key",
+      "symlink replacement does not follow target"
+    ]
+  },
+  "nativePlatformCompileAndRuntimeRunId": 49249822149,
+  "tauriAsyncBridge": "Full Tauri compilation is covered by native platform jobs, not the headless local crate. The export helper itself is compiled and executed by the local gate.",
+  "testedFiles": {
+    "src-tauri/src/export_file.rs": "8e7c34782bb40b39dd7a4ea805795c4c5569214ce5d467857521157f2e6d4609",
+    "src-tauri/src/platform.rs": "304e28f1012750e5560ed9e31858403af0391f666ed0d3703d28a3070f909fd2",
+    "src-tauri/src/lib.rs": "b31fc7bc345df7240d325d2c624bbfbf01b5d62bd588eac1e93a886d148d44fb",
+    "native-cloud/lib.rs": "ad85e13330e17b4142a605fe1502947bf51f6795a197ea4a066473c905671b3c",
+    "native-cloud/Cargo.toml": "bbc7c09df17ab1f89ea6111ea3eca133258965a2d4d250847084e45890e8d025",
+    "native-cloud/Cargo.lock": "3005030a78852ea076b41c2ff25858ec9f47d0c57154376cbc5d284c38f864a8"
+  },
+  "sourceGateLogSha256": "4edbab5ca24a204e3b0b1080f314bdc2386428c90670c24378a8d8a1832e7aa3",
+  "cloudProtocolChanged": false,
+  "productionCloudReceipt": "cloud-0.13.0-production.json",
+  "productionCloudReceiptSha256": "7f4462922b1180831bced393f6714ef098b816510547a40ea84eb1a3d8872a48",
+  "physicalPowerLossSimulation": false
+}

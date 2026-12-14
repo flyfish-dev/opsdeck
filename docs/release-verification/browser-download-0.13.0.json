@@ -1,0 +1,28 @@
+{
+  "schema": "opsdeck.browser.capture.v1",
+  "captureTimeUtc": "2026-12-14T09:34:42.037Z",
+  "captureTimeTokyo": "2026-12-14T18:34:42.037+09:00",
+  "url": "https://opsdeck.flyfish.group/download?platform=windows&arch=x64",
+  "sourceCommit": "98502abfa9f7b24d573431b71e0005a0e34b65fa",
+  "releaseTag": "v0.13.0-preview.29",
+  "sha256": "0fbf858be260ad90d4ea56897b3c61abd24405838d239ae4362ea95f120da4bc",
+  "bytes": 79928,
+  "width": 1348,
+  "height": 926,
+  "format": "JPEG",
+  "originalScreenshotBytes": true,
+  "visibleState": [
+    "0.13.0 preview.29 published December 14",
+    "Windows x64 selected",
+    "Setup EXE 5.7 MB",
+    "Cloudflare edge download and GitHub original file links",
+    "Unsigned Windows/MSIX engineering-verification notice"
+  ],
+  "downloadClickedInThisCapture": false,
+  "credentialsEntered": false,
+  "pageModifiedToCreateState": false,
+  "repositoryImage": "docs/user-guide/screenshots/03-download-page.jpg",
+  "websiteDeploymentRun": "https://github.com/flyfish-dev/opsdeck/actions/runs/49254482599",
+  "releaseUrl": "https://github.com/flyfish-dev/opsdeck/releases/tag/v0.13.0-preview.29",
+  "sourceIdentityVerification": "Website deployment receipt and release catalog were checked independently of the visible page."
+}

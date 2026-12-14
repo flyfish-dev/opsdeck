@@ -1,0 +1,171 @@
+{
+  "schemaVersion": 1,
+  "kind": "release-distribution-verification",
+  "capturedAt": "2026-12-14T09:38:06.092929+00:00",
+  "result": "passed",
+  "repository": "flyfish-dev/opsdeck",
+  "version": "0.13.0",
+  "channel": "preview",
+  "tag": "v0.13.0-preview.29",
+  "sourceCommit": "98502abfa9f7b24d573431b71e0005a0e34b65fa",
+  "releaseId": 481370413,
+  "releaseUrl": "https://github.com/flyfish-dev/opsdeck/releases/tag/v0.13.0-preview.29",
+  "publishedAt": "2026-12-14T09:27:53Z",
+  "githubImmutable": false,
+  "workflows": [
+    {
+      "runId": 49249822149,
+      "runNumber": 29,
+      "name": "Build and verify complete OpsDeck release",
+      "path": ".github/workflows/full-release.yml",
+      "event": "push",
+      "sourceCommit": "98502abfa9f7b24d573431b71e0005a0e34b65fa",
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/flyfish-dev/opsdeck/actions/runs/49249822149",
+      "createdAt": "2026-12-14T09:01:21Z",
+      "updatedAt": "2026-12-14T09:28:10Z"
+    },
+    {
+      "runId": 49249822270,
+      "runNumber": 66,
+      "name": "Validate OpsDeck",
+      "path": ".github/workflows/ci.yml",
+      "event": "push",
+      "sourceCommit": "98502abfa9f7b24d573431b71e0005a0e34b65fa",
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/flyfish-dev/opsdeck/actions/runs/49249822270",
+      "createdAt": "2026-12-14T09:01:22Z",
+      "updatedAt": "2026-12-14T09:03:18Z"
+    },
+    {
+      "runId": 49249822180,
+      "runNumber": 3,
+      "name": "Validate and deploy the private OpsDeck cloud",
+      "path": ".github/workflows/cloud-deploy.yml",
+      "event": "push",
+      "sourceCommit": "98502abfa9f7b24d573431b71e0005a0e34b65fa",
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/flyfish-dev/opsdeck/actions/runs/49249822180",
+      "createdAt": "2026-12-14T09:01:21Z",
+      "updatedAt": "2026-12-14T09:03:05Z"
+    },
+    {
+      "runId": 49254482599,
+      "runNumber": 59,
+      "name": "Build and deploy the OpsDeck website",
+      "path": ".github/workflows/website-deploy.yml",
+      "event": "workflow_run",
+      "sourceCommit": "98502abfa9f7b24d573431b71e0005a0e34b65fa",
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/flyfish-dev/opsdeck/actions/runs/49254482599",
+      "createdAt": "2026-12-14T09:28:12Z",
+      "updatedAt": "2026-12-14T09:31:11Z"
+    },
+    {
+      "runId": 49255042450,
+      "runNumber": 63,
+      "name": "Mirror verified releases for the OpsDeck website",
+      "path": ".github/workflows/website-release-sync.yml",
+      "event": "workflow_run",
+      "sourceCommit": "98502abfa9f7b24d573431b71e0005a0e34b65fa",
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/flyfish-dev/opsdeck/actions/runs/49255042450",
+      "createdAt": "2026-12-14T09:31:14Z",
+      "updatedAt": "2026-12-14T09:34:27Z"
+    },
+    {
+      "runId": 49254464499,
+      "runNumber": 1,
+      "name": "Verify native updater against the official website",
+      "path": ".github/workflows/native-updater-verify.yml",
+      "event": "workflow_dispatch",
+      "sourceCommit": "98502abfa9f7b24d573431b71e0005a0e34b65fa",
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/flyfish-dev/opsdeck/actions/runs/49254464499",
+      "createdAt": "2026-12-14T09:28:06Z",
+      "updatedAt": "2026-12-14T09:35:01Z"
+    }
+  ],
+  "summary": {
+    "githubAssets": 28,
+    "packageFiles": 24,
+    "metadataFiles": 4,
+    "githubPublisherCompleteDownloadsSha256Verified": 28,
+    "officialWebsiteCompleteDownloadsSha256Verified": 28,
+    "officialCatalogSha256": "44237a4bbb4259f5101bd0a744531797856ce1e5dee7f38d492c35105a5ec072",
+    "officialCatalogFirstObservedAt": "2026-12-14T09:34:20.788727+00:00",
+    "actualMirrorCacheEvidence": {
+      "asset": "OpsDeck_0.13.0_linux_x64_appimage.AppImage",
+      "size": 85903864,
+      "sha256": "c8cbb493ef54e1d27b348489e5d717b82626977efecd53474be8977684243fa1",
+      "cacheStatus": "HIT",
+      "cloudflareRay": "a69c36279de13045-IAD",
+      "etag": "\"sha256-c8cbb493ef54e1d27b348489e5d717b82626977efecd53474be8977684243fa1\""
+    },
+    "nativeUpdaterResult": "passed",
+    "nativeUpdaterPhase": "ready",
+    "nativeUpdaterDownloadedBytes": 85903864,
+    "nativeUpdaterSha256": "c8cbb493ef54e1d27b348489e5d717b82626977efecd53474be8977684243fa1",
+    "independentWindowsBytes": 5943217,
+    "independentWindowsSha256": "8b89124bd6e2bd0f734d88074ee175c7129b0f978e2607ec3862476a1444ddd0",
+    "independentWindowsFullGetCacheStatus": "HIT",
+    "cloudSourceReadbackVerified": true
+  },
+  "evidence": {
+    "githubRelease": {
+      "path": "preview29-distribution/github-release.json",
+      "bytes": 17962,
+      "sha256": "5c5a9b3f424f56f6259c2e68877c5f1fb914df3e8fe3b62fab45931d64e641ad"
+    },
+    "websiteDeployment": {
+      "path": "preview29-distribution/website-deployment.json",
+      "bytes": 10124,
+      "sha256": "fe38a85478b0d7db648842377e8240858a0130e4654f2eca93e20a5d8511ef86"
+    },
+    "mirrorDownloads": {
+      "path": "preview29-distribution/mirror-downloads.json",
+      "bytes": 2793,
+      "sha256": "10266dae70f5cdce4efc44f980fa6be3e0a9d6f896b6c16d02d18e15bc44cdb3"
+    },
+    "nativeUpdater": {
+      "path": "preview29-distribution/native-updater-download.json",
+      "bytes": 4402,
+      "sha256": "ed93923f3fcfbc276be9f7f0d8cf649b96e7279764d1dd4d586d960e5450ceba"
+    },
+    "independentWindowsDownload": {
+      "path": "preview29-distribution/independent-windows-download.json",
+      "bytes": 2395,
+      "sha256": "db0165350db0a609377643c7ae58cb7ffe7c6e9a540842419d5e4ae610222538"
+    },
+    "cloudDeployment": {
+      "path": "preview29-distribution/cloud-deployment.json",
+      "bytes": 4993,
+      "sha256": "80efca79089a4f10b7d43326aa92454cdd01b773c065ec9d91ecb0afbf701c4e"
+    },
+    "catalogFirstObservation": {
+      "path": "preview29-distribution/catalog-first-observation.json",
+      "bytes": 844,
+      "sha256": "e26c090451f8a10d9996885e552e64fbf6424dabf616bbb0ade864bab950174d"
+    }
+  },
+  "limits": [
+    "The channel is preview. Distribution signing and notarization readiness must be read from the release manifest/platform receipts; passing hash checks does not remove those restrictions.",
+    "GitHub API immutable is false; no GitHub-enforced immutability is claimed.",
+    "The native updater used a declared simulated old-client identity and real online bytes. No installer was launched and no cross-version operating-system installation was claimed.",
+    "This independent HTTP audit downloaded one Windows x64 setup file completely. The 28-file website check was performed by the successful mirror workflow; the native Engine separately downloaded the Linux x64 AppImage.",
+    "Website run59 source and exact bytes were verified before the final manual-only commit. It contained 35 screenshots and 40 image placements. Final manual publication must be matched to the subsequent website source independently.",
+    "Cloud deployment health is not a customer-vault functional test. Existing synthetic production cloud acceptance remains a separate preserved receipt."
+  ]
+}

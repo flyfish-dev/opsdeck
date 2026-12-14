@@ -1,33 +1,38 @@
 {
   "schema": "opsdeck.user-guide.screenshot-plan.v1",
-  "updated": "2026-12-12",
+  "updated": "2026-12-14",
   "manual": "docs/USER_GUIDE.md",
   "status": "all_required_screenshots_verified",
   "image_directory": "docs/user-guide/screenshots",
   "markdown_image_prefix": "user-guide/screenshots/",
   "capture": {
-    "tool": "CUA actual browser screenshot",
-    "format": "JPEG",
+    "tool": "Actual browser screenshots and native installed-MSI window captures",
+    "format": "JPEG for retained browser captures; original PNG for native desktop captures",
     "viewport": {
       "width": 1363,
       "height": 936
     },
-    "environment": "isolated public demo at /demo/; website screenshot on actual deployed main site",
+    "environment": "Per-image source: isolated public demo and deployed main website; new native captures from a real installed Windows x64 MSI in CI.",
     "rule": "仅从实际运行界面截图；不制作或拼接假界面。截图使用虚构演示账套，禁止客户邮件原图、真实身份、真实支付与税务材料。",
     "website_viewport": {
       "width": 1348,
       "height": 926
     },
-    "dimensions_rule": "Per-image width and height record the actual captured pixels; website screenshot differs from application screenshots."
+    "dimensions_rule": "Per-image width and height record actual captured pixels; retained browser, website and native window images have different sizes.",
+    "native_viewport": {
+      "width": 1008,
+      "height": 704
+    }
   },
   "api_rule": "公共演示不可连接网关。API只能截图实际不可用、演示限制与接入条件，不伪造申报成功、实缴、生产联调、完税PDF。",
   "notes": [
     "优先使用同一示例账套、期间和一致的4,000元销售链。示例金额3,960.40+39.60=4,000，仅用于讲解，不代表推荐税率。",
     "只使用实际运行界面原始截图；图注明确表单、待执行与已完成状态，不把按钮可见当作操作完成。",
-    "全文发布前核对实际版本号、下载可用性、新按钮、真实截图及验证结果。UG03已在新版本公开及边缘目录切换后重拍，并实际下载完整Windows x64安装包核对大小与SHA-256。",
-    "共35张独立截图，通过复用UG18、UG11、UG25、UG02、UG33覆盖所有20章；不单独截图不存在的API成功或完税状态，不破坏数据制造恢复页。",
+    "v0.13.0-preview.29已于2026-12-14T09:27:53Z公开，仍为预发布。UG03在官网目录切换后于09:34:42.037Z重新实拍；该次截图只查看下载入口，没有点击下载。文件传输验证另以发布验证证据为准。",
+    "共37张独立截图、42次放置，覆盖21章；保留34张既有账务实拍，替换官网下载页并新增两张原生界面实拍。原UG18、UG11、UG25、UG02、UG33按原样复用，不截图不存在的API成功或完税状态。",
     "2026-12-12新增UG36–UG40五张生产演示实拍，均逐张查看并以原始JPEG字节保存。冲销后重补关联、批量核对、批量审核与过账、恢复检查点均另经真实操作验证；截图为提交前的，实际后续结果保存在每图post_capture_verification中。",
-    "原30图保留既有来源，不追记未经证实的捕获提交；UG03旧发布编号只说明旧截图，不代表0.11.3的最终发布已完成。"
+    "保留的34张旧图维持既有来源，不追记未经证实的捕获提交；UG03原preview.20出处及Git身份保存在capture_history。每图release_tag仅说明该图实际批次，不把旧图重标成新版。",
+    "2026-12-14新增UG41/UG42两张Windows x64已安装MSI原始PNG；精确来源为98502abfa9f7b24d573431b71e0005a0e34b65fa、run49249822149、v0.13.0-preview.29。云图保留空邀请码与实际英文必填提示；未输入凭据、未尝试开通。"
   ],
   "screenshots": [
     {
@@ -60,23 +65,68 @@
       "chapter": 2,
       "caption": "官网：按系统和架构下载",
       "page": "website",
-      "steps": "打开主站下载区域或下载页，展示真实版本、系统/架构选择、安装包入口和预发布说明。",
+      "steps": "在官网目录切换到v0.13.0-preview.29后，打开实际下载页并选择Windows x64，查看版本、EXE大小、边缘与GitHub入口、未签名说明，再捕获当前页面；本次截图未点击下载。",
       "assertion": "必须是实际上线页面；不伪造发布成功或安装结果。",
       "required": true,
       "status": "final_recapture_visually_checked",
       "chapters": [
         2
       ],
-      "actual_caption": "官网下载页显示v0.11.3-preview.20预发布，Windows x64安装包通过Cloudflare边缘下载。按系统和架构选择文件，签名与公证状态以页面说明为准。",
-      "sha256": "657036e7a36d080a4c051e10de79625a723a9b67b1ecf4bac491c50a5126f697",
+      "actual_caption": "官网下载页显示v0.13.0-preview.29预发布，已选择Windows x64安装程序（EXE，5.7 MB），提供Cloudflare边缘及GitHub原文件下载入口。安装前阅读右侧未签名及预发布说明。",
+      "sha256": "0fbf858be260ad90d4ea56897b3c61abd24405838d239ae4362ea95f120da4bc",
       "width": 1348,
       "height": 926,
-      "capture_source_commit": "2db9e5f910581e9790f75897575d02e7c11f4609",
-      "release_tag": "v0.11.3-preview.20",
-      "bytes": 79905,
+      "capture_source_commit": "98502abfa9f7b24d573431b71e0005a0e34b65fa",
+      "release_tag": "v0.13.0-preview.29",
+      "bytes": 79928,
       "capture_url": "https://opsdeck.flyfish.group/download?platform=windows&arch=x64",
-      "capture_date": "2026-12-12",
-      "capture_timezone": "Asia/Tokyo"
+      "capture_date": "2026-12-14",
+      "capture_timezone": "UTC",
+      "capture_history": [
+        {
+          "id": "UG03",
+          "file": "03-download-page.jpg",
+          "path": "docs/user-guide/screenshots/03-download-page.jpg",
+          "markdown_path": "user-guide/screenshots/03-download-page.jpg",
+          "chapter": 2,
+          "caption": "官网：按系统和架构下载",
+          "page": "website",
+          "steps": "打开主站下载区域或下载页，展示真实版本、系统/架构选择、安装包入口和预发布说明。",
+          "assertion": "必须是实际上线页面；不伪造发布成功或安装结果。",
+          "required": true,
+          "status": "final_recapture_visually_checked",
+          "chapters": [
+            2
+          ],
+          "actual_caption": "官网下载页显示v0.11.3-preview.20预发布，Windows x64安装包通过Cloudflare边缘下载。按系统和架构选择文件，签名与公证状态以页面说明为准。",
+          "sha256": "657036e7a36d080a4c051e10de79625a723a9b67b1ecf4bac491c50a5126f697",
+          "width": 1348,
+          "height": 926,
+          "capture_source_commit": "2db9e5f910581e9790f75897575d02e7c11f4609",
+          "release_tag": "v0.11.3-preview.20",
+          "bytes": 79905,
+          "capture_url": "https://opsdeck.flyfish.group/download?platform=windows&arch=x64",
+          "capture_date": "2026-12-12",
+          "capture_timezone": "Asia/Tokyo",
+          "git_commit": "36dfa2361ca95eb62ba71c433bc81ff1f9afed21",
+          "git_blob": "c7f0a3aab6e65d6155176dbbd67cda1b10450338",
+          "git_path": "docs/user-guide/screenshots/03-download-page.jpg",
+          "historical_note": "Prior verified capture; original bytes remain accessible in Git history and are not a current-release screenshot."
+        }
+      ],
+      "format": "JPEG",
+      "capture_application_version": "0.13.0",
+      "capture_time": "2026-12-14T09:34:42.037Z",
+      "capture_time_tokyo": "2026-12-14T18:34:42.037+09:00",
+      "capture_tool": "CUA actual browser screenshot",
+      "capture_state": "official_download_page_published_windows_x64_selected",
+      "capture_note": "实际已公开官网下载页，显示预发布29、Windows x64 EXE 5.7 MB、Cloudflare边缘与GitHub原文件入口，以及Windows未签名说明。截图操作未点击下载，未输入凭据，未修改页面造景。",
+      "download_clicked_in_this_capture": false,
+      "credentials_entered": false,
+      "page_modified_to_create_state": false,
+      "website_deployment_run_id": 49254482599,
+      "website_deployment_run_number": 59,
+      "website_deployment_run_url": "https://github.com/flyfish-dev/opsdeck/actions/runs/49254482599"
     },
     {
       "id": "UG04",
@@ -791,9 +841,121 @@
       "capture_note": "使用真实备份导入产生的检查点，未损坏数据库或伪造恢复画面。",
       "post_capture_verification": "截图后确认恢复检查点，账套从6笔流水/13张凭证回到8笔/17张；最后再次导入基线恢复6笔/13张。基线与测试后完整备份均已真实导出。",
       "actual_caption": "“恢复到上次还原前”确认抽屉：提示当前账套将被检查点替换，并建议先导出备份。此图停在确认前，背景账套显示6笔流水、13张凭证。"
+    },
+    {
+      "id": "UG41",
+      "file": "41-native-updates.png",
+      "markdown_path": "user-guide/screenshots/41-native-updates.png",
+      "sha256": "c9b29faa837c76833cd4a6c33e3814af6f427e1e483e79b7693c9adbd144c55e",
+      "bytes": 83156,
+      "width": 1008,
+      "height": 704,
+      "format": "PNG",
+      "capture_source_commit": "98502abfa9f7b24d573431b71e0005a0e34b65fa",
+      "capture_application_version": "0.13.0",
+      "release_tag": "v0.13.0-preview.29",
+      "capture_date": "2026-12-14",
+      "capture_time": "2026-12-14T09:10:37.6839760+00:00",
+      "capture_timezone": "UTC",
+      "capture_tool": "Windows UIAutomation and actual installed-MSI window capture",
+      "capture_platform": "windows",
+      "capture_architecture": "x86_64",
+      "capture_host": "Windows-2025Server-10.0.26100-SP0",
+      "capture_installation": "MSI",
+      "capture_run_id": 49249822149,
+      "capture_run_number": 29,
+      "capture_run_url": "https://github.com/flyfish-dev/opsdeck/actions/runs/49249822149",
+      "capture_job_id": 151516864080,
+      "capture_artifact_id": 16734135840,
+      "capture_artifact_name": "windows-updates-evidence-x64",
+      "capture_artifact_zip_sha256": "9b691e3603f638d75fe40e80d91ce1eb9a1dd95555ce53606b6c7bcb6b6deda6",
+      "installed_executable_sha256": "710603930bb88dd4e0a7e74b968259ede550aa02068fd7576f0e084771be420b",
+      "capture_process_id": 4604,
+      "capture_evidence_record": "docs/release-verification/opsdeck-0.13.0-platforms.json",
+      "capture_panel_receipt": "installed-msi-updates.panel.json",
+      "capture_window_receipt": "installed-msi-updates.window.json",
+      "capture_note": "应用与更新面板显示当前版本0.13.0、预发布批次v0.13.0-preview.29、Windows x64、当前构建较新；自动检查已勾选，发现更新后自动下载未勾选。",
+      "verification_scope": "真实已安装MSI界面截图；不作为下载新版本、安装更新或云同步成功的证明。",
+      "capture_state": "current_build_ahead_of_published_channel",
+      "observed_state": {
+        "automaticCheck": true,
+        "automaticDownload": false,
+        "currentVersion": "0.13.0",
+        "currentReleaseTag": "v0.13.0-preview.29",
+        "comparison": "ahead",
+        "downloadOrInstallAttempted": false
+      },
+      "path": "docs/user-guide/screenshots/41-native-updates.png",
+      "chapter": 2,
+      "chapters": [
+        2
+      ],
+      "caption": "应用与更新：核对当前发行批次和下载偏好",
+      "page": "updates",
+      "steps": "在真实Windows x64 CI主机安装MSI后启动应用，核对已安装进程与构建身份，按Ctrl+Shift+U打开应用与更新；通过UIAutomation确认面板与当前发行批次后截取实际窗口。",
+      "assertion": "画面是0.13.0预发布29的已安装应用，显示当前构建较新、自动检查开启、自动下载关闭；不能据此推断已下载更新或已完成安装交接。",
+      "required": true,
+      "status": "captured_and_visually_checked",
+      "actual_caption": "Windows x64桌面版“应用与更新”实拍：当前版本0.13.0，批次v0.13.0-preview.29，显示“当前构建较新”；自动检查已开启，自动下载未开启。此图尚未下载或安装更新。"
+    },
+    {
+      "id": "UG42",
+      "file": "42-native-cloud.png",
+      "markdown_path": "user-guide/screenshots/42-native-cloud.png",
+      "sha256": "bc8d44650ebccb7b768a2b34c694e39a0a617cc06a631e5d1c11604c96abc16b",
+      "bytes": 82657,
+      "width": 1008,
+      "height": 704,
+      "format": "PNG",
+      "capture_source_commit": "98502abfa9f7b24d573431b71e0005a0e34b65fa",
+      "capture_application_version": "0.13.0",
+      "release_tag": "v0.13.0-preview.29",
+      "capture_date": "2026-12-14",
+      "capture_time": "2026-12-14T09:10:40.5383425+00:00",
+      "capture_timezone": "UTC",
+      "capture_tool": "Windows UIAutomation and actual installed-MSI window capture",
+      "capture_platform": "windows",
+      "capture_architecture": "x86_64",
+      "capture_host": "Windows-2025Server-10.0.26100-SP0",
+      "capture_installation": "MSI",
+      "capture_run_id": 49249822149,
+      "capture_run_number": 29,
+      "capture_run_url": "https://github.com/flyfish-dev/opsdeck/actions/runs/49249822149",
+      "capture_job_id": 151516864080,
+      "capture_artifact_id": 16733506855,
+      "capture_artifact_name": "windows-cloud-evidence-x64",
+      "capture_artifact_zip_sha256": "d12462c4b0d5a85eecb516f1f887cec4d041fa44ee319d01799484d9d7df2343",
+      "installed_executable_sha256": "710603930bb88dd4e0a7e74b968259ede550aa02068fd7576f0e084771be420b",
+      "capture_process_id": 4604,
+      "capture_evidence_record": "docs/release-verification/opsdeck-0.13.0-platforms.json",
+      "capture_panel_receipt": "installed-msi-cloud.panel.json",
+      "capture_window_receipt": "installed-msi-cloud.window.json",
+      "capture_note": "云端同步与恢复面板显示尚未启用云同步；首次启用标签、空开通邀请码输入框和生成恢复密钥按钮。截图中还可见浏览器必填提示“Please fill out this field.”；没有填写凭据或尝试开通。",
+      "verification_scope": "真实已安装MSI界面截图；不作为下载新版本、安装更新或云同步成功的证明。",
+      "capture_state": "unconfigured_invitation_empty_required_validation_visible",
+      "observed_state": {
+        "enabled": false,
+        "credentialsEntered": false,
+        "enrollmentAttempted": false,
+        "invitationEmpty": true,
+        "generateRecoveryKeyEnabled": false,
+        "requiredFieldPrompt": "Please fill out this field."
+      },
+      "path": "docs/user-guide/screenshots/42-native-cloud.png",
+      "chapter": 21,
+      "chapters": [
+        21
+      ],
+      "caption": "云端同步与恢复：首次启用前核对入口",
+      "page": "cloud",
+      "steps": "在同一已安装MSI进程中关闭更新面板，按Ctrl+Shift+K打开云端同步与恢复；通过UIAutomation确认首次启用、空邀请码及禁用的生成恢复密钥按钮，保留实际必填提示后截取窗口。",
+      "assertion": "尚未启用云同步，未输入邀请码或恢复密钥、未尝试开通；英文必填提示是实际界面，不代表生成密钥、联网开通或上传成功。",
+      "required": true,
+      "status": "captured_and_visually_checked",
+      "actual_caption": "Windows x64桌面版“云端同步与恢复”实拍：尚未启用云同步，邀请码为空，“生成恢复密钥”不可用；英文提示表示需要填写邀请码。此图未填写凭据、未开通或上传。"
     }
   ],
-  "unique_screenshot_count": 35,
+  "unique_screenshot_count": 37,
   "chapter_coverage": [
     {
       "chapter": 1,
@@ -807,7 +969,8 @@
       "chapter": 2,
       "title": "下载、安装与选择使用方式",
       "screenshots": [
-        "UG03"
+        "UG03",
+        "UG41"
       ]
     },
     {
@@ -954,14 +1117,32 @@
       "screenshots": [
         "UG35"
       ]
+    },
+    {
+      "chapter": 21,
+      "title": "云端同步、历史恢复与换设备（0.13.0起）",
+      "screenshots": [
+        "UG42"
+      ]
     }
   ],
-  "pending_final_recapture_ids": [],
-  "final_application_source_commit": "2db9e5f910581e9790f75897575d02e7c11f4609",
-  "release_tag": "v0.11.3-preview.20",
-  "capture_provenance_note": "The original 30 screenshots retain their original bytes and recorded capture provenance. Seven existing application recaptures (UG02, UG06, UG18, UG19, UG20, UG21, UG31) were captured from d484a94c19121340eea988b77ce0f27afdd4d51f. UG03 remains the previous download-page capture from 5ba5ec4bd6015133ab96292bc607e9d98dacfc45 / v0.11.2-preview.19 and awaits final-release recapture. UG36–UG40 were captured on 2026-12-12 Asia/Tokyo from the production /demo/ application v0.11.3 at 2db9e5f910581e9790f75897575d02e7c11f4609. The final application commit does not imply that retained screenshots were recaptured at that commit.",
-  "pending_additional_capture_ids": [],
-  "planned_unique_screenshot_count": 35,
-  "previous_release_tag": "v0.11.2-preview.19",
-  "release_status": "published_verified"
+  "final_application_source_commit": "98502abfa9f7b24d573431b71e0005a0e34b65fa",
+  "release_tag": "v0.13.0-preview.29",
+  "capture_provenance_note": "Thirty-four retained business-workflow screenshots keep their original bytes and recorded per-image capture provenance from the v0.11.3-preview.20 manual and earlier captures. Seven retained application recaptures (UG02, UG06, UG18, UG19, UG20, UG21, UG31) came from d484a94c19121340eea988b77ce0f27afdd4d51f. UG36–UG40 came from the production /demo/ application v0.11.3 at 2db9e5f910581e9790f75897575d02e7c11f4609. UG03 was recaptured from the official published download page on 2026-12-14T09:34:42.037Z, source 98502abfa9f7b24d573431b71e0005a0e34b65fa / v0.13.0-preview.29; its prior capture provenance and Git identity are retained in capture_history. No download was clicked during this page capture. UG41–UG42 are original PNG captures of the installed Windows x64 MSI from the same source/tag, CI run 49249822149, on 2026-12-14 UTC. These native images show the update status and unconfigured cloud entry only. The manual application source does not imply that retained screenshots were recaptured at that commit; missing historical capture commits remain unknown.",
+  "planned_unique_screenshot_count": 37,
+  "previous_release_tag": "v0.11.3-preview.20",
+  "release_status": "published_verified",
+  "image_placement_count": 42,
+  "release": {
+    "tag": "v0.13.0-preview.29",
+    "source_commit": "98502abfa9f7b24d573431b71e0005a0e34b65fa",
+    "github_release_id": 481370413,
+    "url": "https://github.com/flyfish-dev/opsdeck/releases/tag/v0.13.0-preview.29",
+    "published_at_utc": "2026-12-14T09:27:53Z",
+    "published_at_tokyo": "2026-12-14T18:27:53+09:00",
+    "asset_count": 28,
+    "draft": false,
+    "prerelease": true,
+    "immutable": false
+  }
 }

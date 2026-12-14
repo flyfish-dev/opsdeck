@@ -1,0 +1,19 @@
+{
+  "observedAt": "2026-12-14T09:34:20.788727+00:00",
+  "url": "https://opsdeck.flyfish.group/api/releases/latest?channel=preview",
+  "status": 200,
+  "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "cf-cache-status": "EXPIRED",
+    "etag": "\"sha256-44237a4bbb4259f5101bd0a744531797856ce1e5dee7f38d492c35105a5ec072\"",
+    "cf-ray": "a69c364c1caac78e-SYD"
+  },
+  "schemaVersion": 1,
+  "tag": "v0.13.0-preview.29",
+  "sourceCommit": "98502abfa9f7b24d573431b71e0005a0e34b65fa",
+  "version": "0.13.0",
+  "packageCount": 24,
+  "metadataCount": 4,
+  "all28NamesSizesAndDigestsMatchGitHub": true,
+  "scope": "First observation by this audit at the SYD edge, not a claim about the globally earliest propagation time. Full catalog asset digests are preserved in github-release.json and matched to the mirror catalog digest."
+}

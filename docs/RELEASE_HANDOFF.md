@@ -2,9 +2,9 @@
 
 更新：2026-12-14（Asia/Tokyo）。本版接续自动更新引擎，新增经营者和客户各自独立的加密云空间、自动同步、历史版本和换机恢复。上一版客户纠错与实装记录完整保留在 [0.11.3 交接](RELEASE_HANDOFF_0.11.3.md)。不同版本的源码、平台产物和截图分别标明来源。
 
-## 1. 发布身份与当前验收阶段
+## 1. 发布身份
 
-应用版本为 **0.13.0**。本地完整源码门禁已通过，当前进入六平台原生构建和独立云服务部署。正式发布标签、源码提交、安装包矩阵和线上验收回执将在对应工作流完成后补充；不能把本地通过当作生产上线成功。
+应用版本为 **0.13.0**，桌面源码为 [`98502abfa9f7b24d573431b71e0005a0e34b65fa`](https://github.com/flyfish-dev/opsdeck/commit/98502abfa9f7b24d573431b71e0005a0e34b65fa)。[完整发布第 29 批](https://github.com/flyfish-dev/opsdeck/actions/runs/49249822149)已通过六个平台的原生测试、安装及启动验收，并通过 Windows 11 ARM 上的 x64 安装包兼容验证。所有文件上传并下载核验后，[`v0.13.0-preview.29`](https://github.com/flyfish-dev/opsdeck/releases/tag/v0.13.0-preview.29)于 **2026-12-14 18:27:53（Asia/Tokyo）**公开，包含 24 个应用包及 4 个元数据文件。GitHub 返回 `draft=false`、`prerelease=true`、`immutable=false`；本版仍是预发布，不把字节校验或构建来源证明解释为 GitHub 已启用不可变发布。
 
 ## 2. 本版新增能力
 
@@ -29,24 +29,39 @@
 | 验证层 | 已完成结果 |
 | --- | --- |
 | 更新原生逻辑 | 48 项 Rust 回归通过 |
-| 云同步原生逻辑 | 50 项 Rust 回归（含 4 项生产验收命令离线检查）通过；默认跳过的真实 workerd 联调单独执行 |
+| 云同步原生逻辑 | 56 项 Rust 回归（含 4 项生产验收命令离线检查与 5 项私有导出检查）通过；默认跳过的真实 workerd 联调单独执行 |
 | 客户端与财税业务 | TypeScript 检查、364 项 Node 回归通过 |
 | 构建与发布脚本 | 120 项 Python 回归通过 |
 | 本机服务 | 前端、网关构建及 HTTP/CSP、独立空存储、来源与 CSRF 检查通过；没有发送服务商请求 |
-| 私有云运行时 | 使用实际 workerd、SQLite Durable Objects 和私有 R2 的鉴权、越权、配额、幂等与并发测试 |
-| 原生端到云服务 | 使用虚构账套、附件和独立测试邀请码，验证上传、换机恢复、冲突与重启继续 |
+| 私有云运行时 | 13 项实际 workerd、SQLite Durable Objects 和私有 R2 测试，以及 19 项独立部署检查通过 |
+| 官网 | 54 项 Node 与 84 项 Python 检查通过；部署后源码身份、HTML、演示 CSP 和手册文件逐字节核验通过 |
+| 原生端到云服务 | 本机实际 workerd 联调与正式 HTTPS 云服务验收均通过；使用虚构账套、附件和独立测试邀请码 |
 
 故障注入覆盖真实 TCP 提交后丢响应、SQL ack 已提交而 metadata 清理失败、新 revision 不被旧回执清除、持久 attempt 重启、同步基准事务回滚、错误密钥、凭据库失败、恢复截断、恢复前后 head 变化、取消后保持暂停、空闲远端检查与真实子进程锁。具体数字和原始日志摘要由本批机器可读验收记录绑定。
 
-本地容器缺少完整 GTK/GLib 桌面依赖，因此完整 Tauri 安装、原生系统凭据库、Windows/macOS/Linux 包启动由对应平台作业继续验证。模拟凭据库不当作操作系统凭据库实测。
+跨平台验收发现并修正了测试服务器 accepted socket 继承非阻塞模式的问题；新增延迟请求头回归在 Linux 上也强制覆盖该行为。原生 HTTPS 同时使用公开根证书和系统信任库，兼容管理员已配置的代理证书，保留证书和域名校验。最终源码门禁与提交字节的对应关系见 [平台修正本地回执](release-verification/cloud-0.13.0-platform-fixes-local.json)。
+
+恢复密钥与财务导出共用私有持久文件写入器：Unix 创建即为 `0600`，文件完整写入并同步后才替换目标，再确认目录落盘；Windows 使用同目录的 write-through move。失败只清理临时文件，不删除已保存目标。写入在后台线程执行，保存成功才允许继续首次云端启用。五项针对性检查和最新源码门禁见 [私有导出回执](release-verification/cloud-0.13.0-private-export-local.json)。
+
+本地容器缺少完整 GTK/GLib 桌面依赖，完整 Tauri 原生测试和 Windows/macOS/Linux 包安装、启动已由对应平台作业通过。Windows x64/ARM64 完整原生测试各为 89 项通过、1 项另行执行的真实云服务检查默认跳过；macOS 两架构各为 97 项通过、1 项默认跳过。私有导出在真实 Windows 执行 write-through move，在真实 macOS 执行文件同步与目录 `fsync`；这些检查没有模拟突然断电。20 份安装/启动回执及真实窗口证据见[平台验收](release-verification/opsdeck-0.13.0-platforms.json)。模拟凭据库和命令行恢复验收不当作用户设备上操作系统凭据库及交互式恢复的完整实操证明。
 
 ## 4. 生产验证与交付
 
-私有云发布固定绑定 `opsdeck-cloud` Worker、`sync.opsdeck.flyfish.group` 和 `opsdeck-cloud-data` 私有桶；部署前检查资源所有权及公开访问关闭，拒绝覆盖其他域名服务。部署完成后验证 HTTPS 健康响应，随后使用单独 20 MiB 验收空间进行真实加密上传、另一设备恢复和冲突验证。验收不会使用经营者或客户真实账套。
+私有云发布固定绑定 `opsdeck-cloud` Worker、`sync.opsdeck.flyfish.group` 和 `opsdeck-cloud-data` 私有桶；部署前检查资源所有权及公开访问关闭，拒绝覆盖其他域名服务。[云服务第 3 批](https://github.com/flyfish-dev/opsdeck/actions/runs/49249822180)已经成功部署并读回精确源码 `98502ab`；现有私有桶和资料保留；[部署回执](release-verification/cloud-0.13.0-deployment.json)包含独立下载并核对的工作流产物摘要。
 
-完整发布仍要求 Windows x64/ARM64、macOS Intel/Apple Silicon、Linux x64/ARM64 的 24 个应用包全部构建和验证，通过后才公开独立发布批次。官网从完整发布目录读取版本，镜像逐个核验大小和 SHA-256。实际 Windows MSI 安装后的更新面板和云同步面板截图将用于本版手册，截图不包含邀请码或恢复密钥。
+正式云端验收于 2026-12-14 17:33—17:34（Asia/Tokyo）完成，使用独立 20 MiB 验收空间和虚构账套。65,549 字节附件经真实加密上传、另一设备下载解密后逐字节及 SHA-256 核对一致；空设备覆盖拦截、恢复前再核验、本机恢复点、并发冲突、明确保留本机版本和重启解锁后继续确认均通过。未认证及错误凭据请求均返回 401，测试保留 3 份历史快照，没有删除云端资料。见[原始生产验收回执](release-verification/cloud-0.13.0-production.json)。该命令使用内存凭据实现和明确的合成确认，不能当作操作系统凭据库或交互界面恢复实操的证明。
+
+[官网第 57 批](https://github.com/flyfish-dev/opsdeck/actions/runs/49246729565)成功部署 `1fe1b085` 对应的云同步介绍、公开 HTML、演示入口及手册资源，原始回执保留当时尚未切换的旧下载目录，见[初次官网部署记录](release-verification/cloud-website-0.13.0-initial-deployment.json)。经营者私有激活文件单独交付，不进入源码、日志或手册；恢复密钥在用户设备上生成。
+
+Windows x64/ARM64、macOS Intel/Apple Silicon、Linux x64/ARM64 的 24 个应用包已全部构建和验证，官网从完整发布目录读取独立发布批次，镜像逐个核验大小和 SHA-256。实际 Windows MSI 安装后的更新面板和云同步面板已加入本版手册，截图不包含邀请码或恢复密钥；云面板展示首次启用前的真实状态，不作为同步成功的证明。
+
+[官网第 59 批](https://github.com/flyfish-dev/opsdeck/actions/runs/49254482599)已部署桌面发布源码 `98502abf`；[镜像第 63 批](https://github.com/flyfish-dev/opsdeck/actions/runs/49255042450)已将目录推进到 `v0.13.0-preview.29`，28 个公开文件均通过整包大小与 SHA-256 检查，另取得 Linux AppImage 的真实边缘缓存 `HIT` 回执。独立从官网下载 Windows x64 安装程序，实收 5,943,217 字节，摘要与 GitHub 发布资产一致，完整下载及 Range 请求也命中缓存。18:34:42（Asia/Tokyo）实际打开官网下载页，确认 Windows x64、新版本、边缘链接及未签名说明，并保留原图，见[浏览器截图回执](release-verification/browser-download-0.13.0.json)。
+
+[原生更新验收第 1 批](https://github.com/flyfish-dev/opsdeck/actions/runs/49254464499)使用同一更新引擎及精确发布源码，以旧批次身份查询官网，识别新批次后从空缓存下载 Linux x64 AppImage，实收 85,903,864 字节，完整摘要为 `c8cbb493ef54e1d27b348489e5d717b82626977efecd53474be8977684243fa1`，最终状态为 `ready`。这证明实际检查和下载路径；没有启动安装器，也不把它当作用户现有系统已完成跨版本安装的证明。发布、镜像、原生更新和独立下载证据集中在[分发验收索引](release-verification/v0.13.0-preview.29-distribution.json)。
 
 官网与安装包继续使用 [opsdeck.flyfish.group](https://opsdeck.flyfish.group/)，完整手册位于 [/manual/](https://opsdeck.flyfish.group/manual/)。图文源、在线版、PDF 与自包含 HTML 共同维护。旧版未改界面的原始截图保留原版本出处，新功能截图绑定实际运行版本。
+
+最终图文手册包含 **21 章、37 张独立原图、42 处图片展示**；交付 PDF 为 **92 页、23 个目录书签**，中文字体和符号字体均子集嵌入并保留 ToUnicode。自包含 HTML 可离线阅读，图片原字节与源文件一致。34 张既有账务截图保留原来源，新增下载页、更新面板与云同步面板对应本次公开批次；22 张较早截图缺少最初捕获提交的历史情况已在图源记录中明确，没有补造来源。最终三个变化页面及完整页面图集已复核，图注和图片同页，无缺图、裁切或空白页。
 
 ## 5. 保留的业务范围与外部条件
 

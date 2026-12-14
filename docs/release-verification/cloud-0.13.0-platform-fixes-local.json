@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "applicationVersion": "0.13.0",
+  "sourceCommit": "1fe1b085ff040b97cf9009ab56cfe70c86761ebd",
+  "sourceBinding": "The tested platform-fix file bytes were compared to the subsequently created commit; the separate PDF-only generator change is not part of the desktop source.",
+  "recordedAt": "2026-12-14T08:46:28.540708+00:00",
+  "command": "npm run check:release",
+  "exitCode": 0,
+  "regressions": {
+    "nativeUpdater": 48,
+    "nativeCloud": 51,
+    "nodeBusinessAndClient": 364,
+    "pythonRelease": 120,
+    "pythonWebsite": 84
+  },
+  "nativeCloudSeparatelyExecutedWorkerdTest": "see cloud-0.13.0-local.json; not included in 51",
+  "typescript": "passed",
+  "frontendAndGatewayBuild": "passed",
+  "builtLocalServer": "passed",
+  "sourceGateLogSha256": "5746dbc64bd48f4861026ce7930395b1e9e5022593d85ad0e70aca75402e57c1",
+  "websiteTestsLogSha256": "5b9dd0e031d70295a11a14854435a252e33cc2a214b47c8a8f02f3497ec68f41",
+  "testedChangedFiles": {
+    "native-cloud/Cargo.toml": "46e1817097c5638ba0c75fcc825f037a74163ad1bc903494fd057adc72cf0fae",
+    "native-cloud/Cargo.lock": "c878c67c79d6a8eee354309735b9d6f932261df5ef3988b8474f5c2a956dc84a",
+    "native-updater/Cargo.toml": "4b7185b10ae9536692db0439b7cdaf888be49e428d4419401d8ed7519d1f96ff",
+    "native-updater/Cargo.lock": "d240e3ee8a53c37ec192c2a27bf152ab765fdd1da66f0f7599dc708641fdf52f",
+    "src-tauri/Cargo.toml": "558633d27b3c4bcf877ecd5d3d9b36981c960d214b03e223e0e11aa697718f7b",
+    "src-tauri/Cargo.lock": "8f4394ba41639e05311c09ae3786241c9b316c88b36cf55e91e76b817ca670b2",
+    "src-tauri/src/cloud_engine_failure_tests.rs": "aae80153b498ba32c7530e77a60d0eabf08a4e383db6179afe5ab290d93a1989",
+    "website/scripts/deploy-cloudflare.py": "84ca08b710f897dde40d9b04841471a87490a4957228121aae9df615af9b3ceb",
+    "website/scripts/tests/test_deploy_cloudflare.py": "78790c9e0ce09ad377b83eb9ce6820bed02a8242b75296397c1ea19dbaf23b58"
+  },
+  "productionCloudReceipt": {
+    "path": "cloud-0.13.0-production.json",
+    "sha256": "7f4462922b1180831bced393f6714ef098b816510547a40ea84eb1a3d8872a48",
+    "reportUnmodified": true
+  },
+  "systemTrustPolicy": "bundled roots plus native trust store; TLS certificate and hostname verification remain enabled",
+  "fullDesktopPlatformValidation": "recorded separately by workflow run 49246729456; pending when this local receipt was written"
+}

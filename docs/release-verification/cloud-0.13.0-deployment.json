@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "98502abfa9f7b24d573431b71e0005a0e34b65fa",
+  "workflow": {
+    "runId": 49249822180,
+    "number": 3,
+    "status": "completed",
+    "conclusion": "success",
+    "validateJobId": 151516770266,
+    "deployJobId": 151517335308
+  },
+  "preflight": {
+    "schemaVersion": 1,
+    "readOnly": true,
+    "sourceCommit": "98502abfa9f7b24d573431b71e0005a0e34b65fa",
+    "ownership": {
+      "zoneId": "86bd9af248814aa7d2eff5d45ce8bd46",
+      "domainAlreadyOwned": true,
+      "workerExists": true,
+      "sourceCommit": "1fe1b085ff040b97cf9009ab56cfe70c86761ebd"
+    },
+    "bucket": {
+      "exists": true,
+      "private": true,
+      "created": false
+    }
+  },
+  "deployment": {
+    "schemaVersion": 1,
+    "success": true,
+    "sourceCommit": "98502abfa9f7b24d573431b71e0005a0e34b65fa",
+    "worker": "opsdeck-cloud",
+    "url": "https://sync.opsdeck.flyfish.group/v1",
+    "bucket": "opsdeck-cloud-data",
+    "bucketCreated": false,
+    "artifactPlanSha256": "061bb37e22abe08b82f04c7783f163bb7643dfe4222f09684d9dd05bd99c3eff",
+    "health": "passed",
+    "publicDataAccess": "not_tested_by_health"
+  },
+  "productionCloudAcceptanceRepeated": false,
+  "protocolChanged": false,
+  "artifacts": [
+    {
+      "id": 16734050012,
+      "name": "opsdeck-native-cloud-roundtrip-49249822180-1",
+      "size_in_bytes": 408,
+      "url": "https://api.github.com/repos/flyfish-dev/opsdeck/actions/artifacts/16734050012",
+      "archive_download_url": "https://api.github.com/repos/flyfish-dev/opsdeck/actions/artifacts/16734050012/zip",
+      "expired": false,
+      "created_at": "2026-12-14T09:02:18Z",
+      "expires_at": "2027-01-13T09:02:17Z",
+      "updated_at": "2026-12-14T09:02:18Z",
+      "digest": "sha256:3f0819bab707096db7ebd787d05fe79a104262a8a083b5f92e6984a9869e9736",
+      "workflow_run": {
+        "id": 49249822180,
+        "repository_id": 1489540986,
+        "head_repository_id": 1489540986,
+        "head_branch": "main",
+        "head_sha": "98502abfa9f7b24d573431b71e0005a0e34b65fa"
+      }
+    },
+    {
+      "id": 16733272487,
+      "name": "opsdeck-cloud-input-49249822180-1",
+      "size_in_bytes": 24659,
+      "url": "https://api.github.com/repos/flyfish-dev/opsdeck/actions/artifacts/16733272487",
+      "archive_download_url": "https://api.github.com/repos/flyfish-dev/opsdeck/actions/artifacts/16733272487/zip",
+      "expired": false,
+      "created_at": "2026-12-14T09:02:44Z",
+      "expires_at": "2027-01-13T09:02:44Z",
+      "updated_at": "2026-12-14T09:02:44Z",
+      "digest": "sha256:b52ee109a2f6c37743e08e490a36b010f1470cef0ef9ee4443e8e67e140f7a1e",
+      "workflow_run": {
+        "id": 49249822180,
+        "repository_id": 1489540986,
+        "head_repository_id": 1489540986,
+        "head_branch": "main",
+        "head_sha": "98502abfa9f7b24d573431b71e0005a0e34b65fa"
+      }
+    },
+    {
+      "id": 16732104746,
+      "name": "opsdeck-cloud-result-49249822180-1",
+      "size_in_bytes": 792,
+      "url": "https://api.github.com/repos/flyfish-dev/opsdeck/actions/artifacts/16732104746",
+      "archive_download_url": "https://api.github.com/repos/flyfish-dev/opsdeck/actions/artifacts/16732104746/zip",
+      "expired": false,
+      "created_at": "2026-12-14T09:03:03Z",
+      "expires_at": "2027-01-13T09:03:02Z",
+      "updated_at": "2026-12-14T09:03:03Z",
+      "digest": "sha256:ae5a2f52ad9e1fd7287e9702f581fb0e5f53532ea9b0d892daed5c92d2be6cf5",
+      "workflow_run": {
+        "id": 49249822180,
+        "repository_id": 1489540986,
+        "head_repository_id": 1489540986,
+        "head_branch": "main",
+        "head_sha": "98502abfa9f7b24d573431b71e0005a0e34b65fa"
+      }
+    }
+  ],
+  "independentArtifactDownload": {
+    "artifactId": 16732104746,
+    "bytes": 792,
+    "sha256": "ae5a2f52ad9e1fd7287e9702f581fb0e5f53532ea9b0d892daed5c92d2be6cf5",
+    "githubDigestMatches": true,
+    "files": [
+      {
+        "name": "PREFLIGHT.json",
+        "sha256": "03ee1eaceead05ab32c45a45a0e2f5dc9e8c340366aaa4ed6cd88757494d7889",
+        "sourceCommit": "98502abfa9f7b24d573431b71e0005a0e34b65fa"
+      },
+      {
+        "name": "DEPLOYMENT_RESULT.json",
+        "sha256": "a621ba0bdce07132178d4c0172017dc441976284cbcd492c60ea175e5a3d3f46",
+        "sourceCommit": "98502abfa9f7b24d573431b71e0005a0e34b65fa"
+      }
+    ]
+  }
+}

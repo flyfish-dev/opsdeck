@@ -1,0 +1,459 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "1fe1b085ff040b97cf9009ab56cfe70c86761ebd",
+  "cloud": {
+    "runId": 49246729366,
+    "validateJobId": 151506412142,
+    "deployJobId": 151506967914,
+    "preflight": {
+      "schemaVersion": 1,
+      "readOnly": true,
+      "sourceCommit": "1fe1b085ff040b97cf9009ab56cfe70c86761ebd",
+      "ownership": {
+        "zoneId": "86bd9af248814aa7d2eff5d45ce8bd46",
+        "domainAlreadyOwned": true,
+        "workerExists": true,
+        "sourceCommit": "3f3343e64e2718e8832d68aba91594872f325a4f"
+      },
+      "bucket": {
+        "exists": true,
+        "private": true,
+        "created": false
+      }
+    },
+    "deployment": {
+      "schemaVersion": 1,
+      "success": true,
+      "sourceCommit": "1fe1b085ff040b97cf9009ab56cfe70c86761ebd",
+      "worker": "opsdeck-cloud",
+      "url": "https://sync.opsdeck.flyfish.group/v1",
+      "bucket": "opsdeck-cloud-data",
+      "bucketCreated": false,
+      "artifactPlanSha256": "cb67913f5b4ce52774133caa3dd8f5af8e88c7cf86bb2dda4bb1b52a969a2047",
+      "health": "passed",
+      "publicDataAccess": "not_tested_by_health"
+    },
+    "artifacts": [
+      {
+        "id": 16732665071,
+        "name": "opsdeck-cloud-input-49246729366-1",
+        "size_in_bytes": 24654,
+        "url": "https://api.github.com/repos/flyfish-dev/opsdeck/actions/artifacts/16732665071",
+        "archive_download_url": "https://api.github.com/repos/flyfish-dev/opsdeck/actions/artifacts/16732665071/zip",
+        "expired": false,
+        "created_at": "2026-12-14T08:44:07Z",
+        "expires_at": "2027-01-13T08:44:06Z",
+        "updated_at": "2026-12-14T08:44:07Z",
+        "digest": "sha256:2de3fb351633de1fbc166f29fb567785125f4202fd5793f89bb345e3ffc305e2",
+        "workflow_run": {
+          "id": 49246729366,
+          "repository_id": 1489540986,
+          "head_repository_id": 1489540986,
+          "head_branch": "main",
+          "head_sha": "1fe1b085ff040b97cf9009ab56cfe70c86761ebd"
+        }
+      },
+      {
+        "id": 16731961605,
+        "name": "opsdeck-native-cloud-roundtrip-49246729366-1",
+        "size_in_bytes": 408,
+        "url": "https://api.github.com/repos/flyfish-dev/opsdeck/actions/artifacts/16731961605",
+        "archive_download_url": "https://api.github.com/repos/flyfish-dev/opsdeck/actions/artifacts/16731961605/zip",
+        "expired": false,
+        "created_at": "2026-12-14T08:43:37Z",
+        "expires_at": "2027-01-13T08:43:36Z",
+        "updated_at": "2026-12-14T08:43:37Z",
+        "digest": "sha256:8df521c3ab96fc78bb8b54094cb06f8c3c69fba0f1dd5ed6c4d5c02eb02c1b32",
+        "workflow_run": {
+          "id": 49246729366,
+          "repository_id": 1489540986,
+          "head_repository_id": 1489540986,
+          "head_branch": "main",
+          "head_sha": "1fe1b085ff040b97cf9009ab56cfe70c86761ebd"
+        }
+      },
+      {
+        "id": 16730998878,
+        "name": "opsdeck-cloud-result-49246729366-1",
+        "size_in_bytes": 791,
+        "url": "https://api.github.com/repos/flyfish-dev/opsdeck/actions/artifacts/16730998878",
+        "archive_download_url": "https://api.github.com/repos/flyfish-dev/opsdeck/actions/artifacts/16730998878/zip",
+        "expired": false,
+        "created_at": "2026-12-14T08:44:20Z",
+        "expires_at": "2027-01-13T08:44:18Z",
+        "updated_at": "2026-12-14T08:44:20Z",
+        "digest": "sha256:bed50f84e2dfb4b67ff2d132e68316de0a39109e38ee2583a39b95eba640aa4f",
+        "workflow_run": {
+          "id": 49246729366,
+          "repository_id": 1489540986,
+          "head_repository_id": 1489540986,
+          "head_branch": "main",
+          "head_sha": "1fe1b085ff040b97cf9009ab56cfe70c86761ebd"
+        }
+      }
+    ]
+  },
+  "website": {
+    "runId": 49246729565,
+    "deployJobId": 151506412148,
+    "deployment": {
+      "schemaVersion": 1,
+      "success": true,
+      "worker": "opsdeck-web",
+      "url": "https://opsdeck.flyfish.group",
+      "sourceCommit": "1fe1b085ff040b97cf9009ab56cfe70c86761ebd",
+      "fallbackTag": "v0.11.3-preview.22",
+      "bucketCreated": false,
+      "accountId": "0602f2b38062606e1a22971acaccd4ee",
+      "artifactPlanSha256": "e757ca1b4c9f923ce2cfa1bccc31f637dc9738e467bce957c8fa7d2b11f539b9",
+      "httpsSourceCommitVerified": true,
+      "fallbackSha256Verified": true,
+      "htmlBytesVerified": true,
+      "htmlVerificationRepresentation": "xmlhttprequest",
+      "releaseCacheHitVerified": false,
+      "publicDemoHtmlBytesVerified": true,
+      "publicDemoNetworkBlockedByCsp": true,
+      "publicManualFiles": [
+        {
+          "path": "/manual/",
+          "size": 111236,
+          "sha256": "7897c7055b0070b202e49794ec82fae5146c9c9d5649424500070055ccd3b98d"
+        },
+        {
+          "path": "/manual/manual.css",
+          "size": 2387,
+          "sha256": "508f4c0315cbcb47b58a9fef0bf904969a0c11cd39988bc00dd6d7339bbbb47c"
+        },
+        {
+          "path": "/manual/manifest.json",
+          "size": 5656,
+          "sha256": "defb08c56014338a3fc0c5e9a5d6039aa580df49a3f26744021c60996eab9153"
+        },
+        {
+          "path": "/manual/images/18-voucher-review.jpg",
+          "size": 122326,
+          "sha256": "68911a1f4edccfb1b8c82da25c4e9177cf30c8a70ae24e840f6e1104b1ecfe08"
+        },
+        {
+          "path": "/manual/images/02-profit-report.jpg",
+          "size": 80876,
+          "sha256": "35fb2c6bb6de87f3f0d07f5b4f40fcdcf00ce82b1cff7a9b2cf24dc506f2a177"
+        },
+        {
+          "path": "/manual/images/03-download-page.jpg",
+          "size": 79905,
+          "sha256": "657036e7a36d080a4c051e10de79625a723a9b67b1ecf4bac491c50a5126f697"
+        },
+        {
+          "path": "/manual/images/04-profile-settings.jpg",
+          "size": 110961,
+          "sha256": "9489303a4394736e8bb2550a4d2172a18a8eb9ac69dc4aca08a7b75e12e0e481"
+        },
+        {
+          "path": "/manual/images/05-demo-workspace.jpg",
+          "size": 95038,
+          "sha256": "e32816a06c74529472cdd389f0c4b0bef7235c92d484e12d6a1ff57a910e7c63"
+        },
+        {
+          "path": "/manual/images/06-dashboard.jpg",
+          "size": 106111,
+          "sha256": "61abb0a2fc88fe47dae0ffd70b987ae192454f3256d8eabfa8b7a8c83d856a75"
+        },
+        {
+          "path": "/manual/images/07-contract-detail.jpg",
+          "size": 92102,
+          "sha256": "1a74d15c0846f5cbc4cf3ec619268208b799c6495e32655b8a79b27621889446"
+        },
+        {
+          "path": "/manual/images/08-sales-invoice-form.jpg",
+          "size": 118561,
+          "sha256": "ea319f1d4608fee5cce5161fa6f4af393179c03fe275d2c0795357ca0c435b88"
+        },
+        {
+          "path": "/manual/images/11-linked-transaction.jpg",
+          "size": 102874,
+          "sha256": "458c215aea76b5c8b9df30a0a9484c692f10b53f2c3eba145985eb1625563d7a"
+        },
+        {
+          "path": "/manual/images/10-purchase-invoice.jpg",
+          "size": 119400,
+          "sha256": "9915a87d7c9807639cc73893ff5eac51de721ccf069fe8f2284b46ed451808eb"
+        },
+        {
+          "path": "/manual/images/12-partial-payment.jpg",
+          "size": 103978,
+          "sha256": "ef190fd35d3d5c851384d1b57089effbb09f193b32fe424cde8b110028882cdb"
+        },
+        {
+          "path": "/manual/images/38-transaction-bulk-reconcile.jpg",
+          "size": 92916,
+          "sha256": "c3df811d54db732f25897c9f31edb8f8e2e9d4085450f604af86dcf2df4c0263"
+        },
+        {
+          "path": "/manual/images/13-late-invoice.jpg",
+          "size": 114089,
+          "sha256": "9d2e1af92024ba613a7df1253cd309e203ec59c22c59fff29c0d29b4c92c0ca2"
+        },
+        {
+          "path": "/manual/images/14-red-invoice.jpg",
+          "size": 119987,
+          "sha256": "b5e83705074493ee8a562b10e7f0439e18d589b4e11ecfa7fabb026c1265e427"
+        },
+        {
+          "path": "/manual/images/15-invoice-recycle-action.jpg",
+          "size": 120645,
+          "sha256": "7ab5aba9eada514de9144a977f7b8537cbd7008f8ca9dbfb9ce6f39418442c54"
+        },
+        {
+          "path": "/manual/images/16-invoice-recycle-restore.jpg",
+          "size": 97916,
+          "sha256": "2154b647a780554ab5a071d5c26c87f0e9bd8f7f06b08a2587bb9b3bf567c387"
+        },
+        {
+          "path": "/manual/images/17-link-correction.jpg",
+          "size": 113899,
+          "sha256": "3a9dba120b293d33a839a9ee74d9f0b2c8b2658e029ab2d9ad0ba0dcafde4508"
+        },
+        {
+          "path": "/manual/images/36-settlement-reversal-guard.jpg",
+          "size": 127379,
+          "sha256": "12d4cdafdf9b4b1b6ff707418a0be529a0b457c049a816e1efff635ea77ae283"
+        },
+        {
+          "path": "/manual/images/37-relink-after-reversal.jpg",
+          "size": 112409,
+          "sha256": "4cd8132d542d798e7130cface39c1a6dd6156f0d71768c5a67827ef1e34a821d"
+        },
+        {
+          "path": "/manual/images/19-voucher-detail.jpg",
+          "size": 106492,
+          "sha256": "23fa18805b52064ffa814ece897ef159ee2f23a7f4ed3b0dddc7756fa6c463b6"
+        },
+        {
+          "path": "/manual/images/39-voucher-bulk-post.jpg",
+          "size": 105866,
+          "sha256": "b76cad68d2b4bfaa63a01edaeea48a997398c40ef1a222f112c698d6efd302c2"
+        },
+        {
+          "path": "/manual/images/20-trial-balance.jpg",
+          "size": 104766,
+          "sha256": "e61a449a0d95acafba72978bd0ce4dd23e33306a8693d9284dda129b17cb6a73"
+        },
+        {
+          "path": "/manual/images/21-month-closing.jpg",
+          "size": 91780,
+          "sha256": "032c3238e60ea9afd54604566df94a4fc7d5b262cfafb1adfed2621cb4c1b3f3"
+        },
+        {
+          "path": "/manual/images/22-tax-adjustment.jpg",
+          "size": 120984,
+          "sha256": "069ced58ec8035c382d6339aaadbb4e76bbdde0f7e7658852abc74d9efc7018d"
+        },
+        {
+          "path": "/manual/images/23-tax-workpaper.jpg",
+          "size": 134257,
+          "sha256": "1e959d6fce13ae1507e9fc60aa5d8156c4392899e4a5a754a76d3bf022add3ab"
+        },
+        {
+          "path": "/manual/images/24-manual-receipt.jpg",
+          "size": 109141,
+          "sha256": "702836019db203a8450f7f43ab1f6c4009d0e6d307435d404bfcb4c3b45cfa51"
+        },
+        {
+          "path": "/manual/images/25-api-unavailable.jpg",
+          "size": 97949,
+          "sha256": "d1d2513dc658a495ab0d5ff1c38926f88f152155a8f2abb9dd514be26d7c9d63"
+        },
+        {
+          "path": "/manual/images/26-api-setup.jpg",
+          "size": 137276,
+          "sha256": "55031b0f975e93a0bb8404a6da035ddc0d1dd67a54e8fcf05addbb2c06e003cc"
+        },
+        {
+          "path": "/manual/images/29-annual-report.jpg",
+          "size": 86603,
+          "sha256": "94e4a5f44ed8260263f243f788221a30f36b00124f45781975a33a43f47145c6"
+        },
+        {
+          "path": "/manual/images/30-documents.jpg",
+          "size": 72173,
+          "sha256": "501f4385ef28b06fe172c5d1c30239a0fa95e45bfd1dc7f5b1897ca6ed1f3f32"
+        },
+        {
+          "path": "/manual/images/31-import-preview.jpg",
+          "size": 93327,
+          "sha256": "b21528135b12cf193bcccfd8ab6059950c923cfb5ee4fc414f0b232943272e40"
+        },
+        {
+          "path": "/manual/images/32-backup-export.jpg",
+          "size": 72669,
+          "sha256": "461dd8e59d7322e7ba8924705772268d58335a0c40b2c34fee7d07ab32e4f43b"
+        },
+        {
+          "path": "/manual/images/33-backup-restore.jpg",
+          "size": 75620,
+          "sha256": "198a1e380c7fe1b3af134f72ddb8b4b62463c90b20296098f131163622630cd9"
+        },
+        {
+          "path": "/manual/images/40-restore-checkpoint.jpg",
+          "size": 70821,
+          "sha256": "2ca08e53308c83367ed238e8704a89760cb2a91ab4147f36b89d350ab4f7fde2"
+        },
+        {
+          "path": "/manual/images/35-audit-log.jpg",
+          "size": 140031,
+          "sha256": "0d00a9bb11264bb2976af3588fc96adaa0baad1cc4efe3c132592f69c37eabb1"
+        }
+      ],
+      "publicManualBytesVerified": true,
+      "publicManualScreenshotCount": 35,
+      "publicManualSourceSha256": "4cd2bb203c9347728742fc6c53d339268a4f16030160b4c27b78f8fa4961a823"
+    },
+    "artifacts": [
+      {
+        "id": 16732281080,
+        "name": "opsdeck-website-deployment-49246729565-1",
+        "size_in_bytes": 3485667,
+        "url": "https://api.github.com/repos/flyfish-dev/opsdeck/actions/artifacts/16732281080",
+        "archive_download_url": "https://api.github.com/repos/flyfish-dev/opsdeck/actions/artifacts/16732281080/zip",
+        "expired": false,
+        "created_at": "2026-12-14T08:44:55Z",
+        "expires_at": "2027-01-13T08:44:54Z",
+        "updated_at": "2026-12-14T08:44:55Z",
+        "digest": "sha256:90e26d8b3806ef2d194606bd9593d76da50383c21bfcb6d03d5f03525d51e6bd",
+        "workflow_run": {
+          "id": 49246729565,
+          "repository_id": 1489540986,
+          "head_repository_id": 1489540986,
+          "head_branch": "main",
+          "head_sha": "1fe1b085ff040b97cf9009ab56cfe70c86761ebd"
+        }
+      },
+      {
+        "id": 16731549397,
+        "name": "opsdeck-website-deployment-result-49246729565-1",
+        "size_in_bytes": 2762,
+        "url": "https://api.github.com/repos/flyfish-dev/opsdeck/actions/artifacts/16731549397",
+        "archive_download_url": "https://api.github.com/repos/flyfish-dev/opsdeck/actions/artifacts/16731549397/zip",
+        "expired": false,
+        "created_at": "2026-12-14T08:45:12Z",
+        "expires_at": "2027-01-13T08:45:11Z",
+        "updated_at": "2026-12-14T08:45:12Z",
+        "digest": "sha256:16a15e2fceaa16608118123f4b724119104ecdca85fc96d2855c9ab233b99e5a",
+        "workflow_run": {
+          "id": 49246729565,
+          "repository_id": 1489540986,
+          "head_repository_id": 1489540986,
+          "head_branch": "main",
+          "head_sha": "1fe1b085ff040b97cf9009ab56cfe70c86761ebd"
+        }
+      }
+    ]
+  },
+  "notes": [
+    "GitHub artifact digests are API-reported until independently downloaded.",
+    "HTML retry count is not recorded in the deployment receipt.",
+    "Public release catalog is tracked independently from website/application source version."
+  ],
+  "independentPublicReadback": {
+    "website-source": {
+      "url": "https://opsdeck.flyfish.group/__deployment.json",
+      "finalUrl": "https://opsdeck.flyfish.group/__deployment.json",
+      "status": 200,
+      "bytes": 412,
+      "sha256": "904026ef199228e5140ae860e4605d8f1ad24cba3f3eaea50736dfd5e7199181",
+      "headers": {
+        "content-type": "application/json",
+        "cf-cache-status": "MISS",
+        "cache-control": "public, max-age=0, must-revalidate",
+        "etag": "\"011d59e6e4a3857b89fd79696d3bfc97\""
+      },
+      "value": {
+        "fallbackSha256": "f3709a4afc4fbac659847043fa51e7c77c6d1449f66b0e1dedc75f3ddb7c4db4",
+        "fallbackSourceCommit": "2a778c5c1036acc65e56330ceaac02958ff3810f",
+        "fallbackTag": "v0.11.3-preview.22",
+        "hostname": "opsdeck.flyfish.group",
+        "repository": "flyfish-dev/opsdeck",
+        "schemaVersion": 1,
+        "sourceCommit": "1fe1b085ff040b97cf9009ab56cfe70c86761ebd",
+        "version": "0.13.0",
+        "worker": "opsdeck-web"
+      }
+    },
+    "cloud-health": {
+      "url": "https://sync.opsdeck.flyfish.group/v1/health",
+      "finalUrl": "https://sync.opsdeck.flyfish.group/v1/health",
+      "status": 200,
+      "bytes": 40,
+      "sha256": "dc742e1be1b5ba5a9b190fcc34f42098150b5221930130ed8524ba14ef7934c5",
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store"
+      },
+      "value": {
+        "protocol": 1,
+        "service": "opsdeck-cloud"
+      }
+    },
+    "catalog": {
+      "url": "https://opsdeck.flyfish.group/api/releases/latest?channel=preview",
+      "finalUrl": "https://opsdeck.flyfish.group/api/releases/latest?channel=preview",
+      "status": 200,
+      "bytes": 39537,
+      "sha256": "f3709a4afc4fbac659847043fa51e7c77c6d1449f66b0e1dedc75f3ddb7c4db4",
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "cf-cache-status": "HIT",
+        "access-control-allow-origin": "*",
+        "age": "46",
+        "cache-control": "public, max-age=30, s-maxage=60, no-transform",
+        "etag": "\"sha256-f3709a4afc4fbac659847043fa51e7c77c6d1449f66b0e1dedc75f3ddb7c4db4\""
+      },
+      "catalog": {
+        "tag": "v0.11.3-preview.22",
+        "version": "0.11.3",
+        "channel": "preview",
+        "sourceCommit": "2a778c5c1036acc65e56330ceaac02958ff3810f",
+        "publishedAt": "2026-12-13T10:21:34Z",
+        "releaseUrl": "https://github.com/flyfish-dev/opsdeck/releases/tag/v0.11.3-preview.22"
+      },
+      "packagesCount": 24,
+      "metadataCount": 4,
+      "catalogAssetCount": 28
+    }
+  },
+  "observedAt": "2026-12-14T08:46:21.402011+00:00",
+  "independentlyDownloadedEvidence": [
+    {
+      "artifactId": 16730998878,
+      "zipBytes": 791,
+      "zipSha256": "bed50f84e2dfb4b67ff2d132e68316de0a39109e38ee2583a39b95eba640aa4f",
+      "apiDigestMatches": true,
+      "files": [
+        {
+          "name": "PREFLIGHT.json",
+          "sha256": "5902ed4a0d1f75348b94e2f91e01fd5e40607d3c75474e393990aa54a0b62d9b",
+          "sourceCommit": "1fe1b085ff040b97cf9009ab56cfe70c86761ebd"
+        },
+        {
+          "name": "DEPLOYMENT_RESULT.json",
+          "sha256": "f7c751573624815cf23dfd35c9f44f2a157b50d30565190529f38d52a4ef450e",
+          "sourceCommit": "1fe1b085ff040b97cf9009ab56cfe70c86761ebd"
+        }
+      ]
+    },
+    {
+      "artifactId": 16731549397,
+      "zipBytes": 2762,
+      "zipSha256": "16a15e2fceaa16608118123f4b724119104ecdca85fc96d2855c9ab233b99e5a",
+      "apiDigestMatches": true,
+      "files": [
+        {
+          "name": "DEPLOYMENT_RESULT.json",
+          "sha256": "762975715f0656b5ff3d4f22937755e2e69c27937535657eee067c8c8720c881",
+          "sourceCommit": "1fe1b085ff040b97cf9009ab56cfe70c86761ebd"
+        }
+      ]
+    }
+  ]
+}

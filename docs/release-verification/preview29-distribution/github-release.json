@@ -1,0 +1,450 @@
+{
+  "schemaVersion": 1,
+  "observedAt": "2026-12-14T09:30:14.379Z",
+  "repository": "flyfish-dev/opsdeck",
+  "release": {
+    "id": 481370413,
+    "tag": "v0.13.0-preview.29",
+    "url": "https://github.com/flyfish-dev/opsdeck/releases/tag/v0.13.0-preview.29",
+    "sourceCommit": "98502abfa9f7b24d573431b71e0005a0e34b65fa",
+    "draft": false,
+    "prerelease": true,
+    "githubImmutable": false,
+    "publishedAt": "2026-12-14T09:27:53Z",
+    "assetCount": 28,
+    "assets": [
+      {
+        "id": 878845926,
+        "name": "BUILD_PROVENANCE.sigstore.json",
+        "size": 15232,
+        "sha256": "063372f94d6cc3d4b129d3594c510c18e9f75e3e3e189c8121fb8f3175d5cc89",
+        "contentType": "application/json",
+        "state": "uploaded",
+        "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.13.0-preview.29/BUILD_PROVENANCE.sigstore.json"
+      },
+      {
+        "id": 878846064,
+        "name": "OpsDeck_0.13.0_linux_arm64_appimage.AppImage",
+        "size": 84335112,
+        "sha256": "ed7f233f030b0934a7d6b7edcbdc3fe7fc4c6a36c601c1fabd9eb2d8188f213e",
+        "contentType": "application/vnd.appimage",
+        "state": "uploaded",
+        "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.13.0-preview.29/OpsDeck_0.13.0_linux_arm64_appimage.AppImage"
+      },
+      {
+        "id": 878846567,
+        "name": "OpsDeck_0.13.0_linux_arm64_deb.deb",
+        "size": 11398630,
+        "sha256": "06b771807f871a6e62d0578b68d45a9e57913885bd6ef7617ee4b5be5723a558",
+        "contentType": "application/x-debian-package",
+        "state": "uploaded",
+        "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.13.0-preview.29/OpsDeck_0.13.0_linux_arm64_deb.deb"
+      },
+      {
+        "id": 878846722,
+        "name": "OpsDeck_0.13.0_linux_arm64_portable.tar.gz",
+        "size": 11055066,
+        "sha256": "56602236c22b150a37f60e5644cbdf9f23619e91c4870885548d91fd6955e6c1",
+        "contentType": "application/x-gtar",
+        "state": "uploaded",
+        "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.13.0-preview.29/OpsDeck_0.13.0_linux_arm64_portable.tar.gz"
+      },
+      {
+        "id": 878846904,
+        "name": "OpsDeck_0.13.0_linux_arm64_rpm.rpm",
+        "size": 11399054,
+        "sha256": "e02e3990c5742c1730481fb3228c665034eb4fe9c75e28084e6ef5aed77db2d5",
+        "contentType": "application/x-rpm",
+        "state": "uploaded",
+        "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.13.0-preview.29/OpsDeck_0.13.0_linux_arm64_rpm.rpm"
+      },
+      {
+        "id": 878847062,
+        "name": "OpsDeck_0.13.0_linux_arm64_standalone.bin",
+        "size": 32734312,
+        "sha256": "e34888f1dcc0dd00cf4c5f39966c0a73ffd341fb64914baef17f24c4c718c74b",
+        "contentType": "application/octet-stream",
+        "state": "uploaded",
+        "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.13.0-preview.29/OpsDeck_0.13.0_linux_arm64_standalone.bin"
+      },
+      {
+        "id": 878847202,
+        "name": "OpsDeck_0.13.0_linux_x64_appimage.AppImage",
+        "size": 85903864,
+        "sha256": "c8cbb493ef54e1d27b348489e5d717b82626977efecd53474be8977684243fa1",
+        "contentType": "application/vnd.appimage",
+        "state": "uploaded",
+        "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.13.0-preview.29/OpsDeck_0.13.0_linux_x64_appimage.AppImage"
+      },
+      {
+        "id": 878847428,
+        "name": "OpsDeck_0.13.0_linux_x64_deb.deb",
+        "size": 11084340,
+        "sha256": "562043bf63aed9d94178616191b552b40190647caa283aa0ddaafd6683672be9",
+        "contentType": "application/x-debian-package",
+        "state": "uploaded",
+        "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.13.0-preview.29/OpsDeck_0.13.0_linux_x64_deb.deb"
+      },
+      {
+        "id": 878847565,
+        "name": "OpsDeck_0.13.0_linux_x64_portable.tar.gz",
+        "size": 10826541,
+        "sha256": "4a042c25ba3bb7fb33c745bd68d8bb4cce2b2944de97f81d0578a13b01e3b255",
+        "contentType": "application/x-gtar",
+        "state": "uploaded",
+        "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.13.0-preview.29/OpsDeck_0.13.0_linux_x64_portable.tar.gz"
+      },
+      {
+        "id": 878847727,
+        "name": "OpsDeck_0.13.0_linux_x64_rpm.rpm",
+        "size": 11087650,
+        "sha256": "9b716313152edcd9e26d698598bbf33c9187a823cb3c8db8db1b6e3cd716d3b6",
+        "contentType": "application/x-rpm",
+        "state": "uploaded",
+        "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.13.0-preview.29/OpsDeck_0.13.0_linux_x64_rpm.rpm"
+      },
+      {
+        "id": 878847883,
+        "name": "OpsDeck_0.13.0_linux_x64_standalone.bin",
+        "size": 34203688,
+        "sha256": "c5f3f23cb5d975754786bd3bb5dbbd7a99dd3090d18de530381fb79bfa4869d2",
+        "contentType": "application/octet-stream",
+        "state": "uploaded",
+        "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.13.0-preview.29/OpsDeck_0.13.0_linux_x64_standalone.bin"
+      },
+      {
+        "id": 878848008,
+        "name": "OpsDeck_0.13.0_macos_arm64_app.zip",
+        "size": 8095177,
+        "sha256": "8db48d1dd52e5fb9d57d6fcdd0ab45d232a23f561b3f71e0e8e555366f8d116b",
+        "contentType": "application/zip",
+        "state": "uploaded",
+        "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.13.0-preview.29/OpsDeck_0.13.0_macos_arm64_app.zip"
+      },
+      {
+        "id": 878848128,
+        "name": "OpsDeck_0.13.0_macos_arm64_dmg.dmg",
+        "size": 8102740,
+        "sha256": "be91be431d5ada6fe0d4e0bb1771cbb859e552ccd0ccc20d97e539d317ef9270",
+        "contentType": "application/x-apple-diskimage",
+        "state": "uploaded",
+        "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.13.0-preview.29/OpsDeck_0.13.0_macos_arm64_dmg.dmg"
+      },
+      {
+        "id": 878848246,
+        "name": "OpsDeck_0.13.0_macos_x64_app.zip",
+        "size": 8659701,
+        "sha256": "fe0c83d78dc2d89380d956025948abb5ef090ff268ecc45fa7d991863a10ea57",
+        "contentType": "application/zip",
+        "state": "uploaded",
+        "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.13.0-preview.29/OpsDeck_0.13.0_macos_x64_app.zip"
+      },
+      {
+        "id": 878848374,
+        "name": "OpsDeck_0.13.0_macos_x64_dmg.dmg",
+        "size": 8660232,
+        "sha256": "02fe4cc32e57c7b0fc6a0b88c2feb2878915ef1cbaa4cdb65c3ea450a4059eb4",
+        "contentType": "application/x-apple-diskimage",
+        "state": "uploaded",
+        "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.13.0-preview.29/OpsDeck_0.13.0_macos_x64_dmg.dmg"
+      },
+      {
+        "id": 878848512,
+        "name": "OpsDeck_0.13.0_windows_arm64_msi.msi",
+        "size": 7749632,
+        "sha256": "44d38fff82e45dc2a2db8bd8aba021009c7561af31441045926540eb1325fe03",
+        "contentType": "application/x-msi",
+        "state": "uploaded",
+        "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.13.0-preview.29/OpsDeck_0.13.0_windows_arm64_msi.msi"
+      },
+      {
+        "id": 878848654,
+        "name": "OpsDeck_0.13.0_windows_arm64_msix.msix",
+        "size": 7643078,
+        "sha256": "bff5c5095ed2c7ca5054dfbdd08f57715700af454af337487e8e6a90e7fe1a20",
+        "contentType": "application/msix",
+        "state": "uploaded",
+        "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.13.0-preview.29/OpsDeck_0.13.0_windows_arm64_msix.msix"
+      },
+      {
+        "id": 878848743,
+        "name": "OpsDeck_0.13.0_windows_arm64_portable.zip",
+        "size": 7817329,
+        "sha256": "b4b4906f9034a29b673a729db0dd867498cd42d751545a585ed264b8abf0dd4e",
+        "contentType": "application/zip",
+        "state": "uploaded",
+        "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.13.0-preview.29/OpsDeck_0.13.0_windows_arm64_portable.zip"
+      },
+      {
+        "id": 878848852,
+        "name": "OpsDeck_0.13.0_windows_arm64_setup.exe",
+        "size": 5197305,
+        "sha256": "5764dba3336d0f34b848ce9439c257bb9b08cb21c46f7bbb8bb4c2d514ec41a3",
+        "contentType": "application/octet-stream",
+        "state": "uploaded",
+        "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.13.0-preview.29/OpsDeck_0.13.0_windows_arm64_setup.exe"
+      },
+      {
+        "id": 878848950,
+        "name": "OpsDeck_0.13.0_windows_arm64_standalone.exe",
+        "size": 18966016,
+        "sha256": "b694ad82cbc3ccd15e021ff2be07b7f4e3b1b07bba5139f005e1cd2d6ed8dc1b",
+        "contentType": "application/octet-stream",
+        "state": "uploaded",
+        "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.13.0-preview.29/OpsDeck_0.13.0_windows_arm64_standalone.exe"
+      },
+      {
+        "id": 878849139,
+        "name": "OpsDeck_0.13.0_windows_x64_msi.msi",
+        "size": 8302592,
+        "sha256": "4ba84f6314656c9c9ef8465efdd562011086b24a16019c7b91645f87d07c2e93",
+        "contentType": "application/x-msi",
+        "state": "uploaded",
+        "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.13.0-preview.29/OpsDeck_0.13.0_windows_x64_msi.msi"
+      },
+      {
+        "id": 878849315,
+        "name": "OpsDeck_0.13.0_windows_x64_msix.msix",
+        "size": 8205273,
+        "sha256": "2e5bf46e780bef4eb8e03ab39b325b90942621503eeb2e7a049447f86f5a44b7",
+        "contentType": "application/msix",
+        "state": "uploaded",
+        "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.13.0-preview.29/OpsDeck_0.13.0_windows_x64_msix.msix"
+      },
+      {
+        "id": 878849484,
+        "name": "OpsDeck_0.13.0_windows_x64_portable.zip",
+        "size": 8363989,
+        "sha256": "8c01ca0d5d90e73888edd880b9fff44c10790b67ef91f503780aba731eaae323",
+        "contentType": "application/zip",
+        "state": "uploaded",
+        "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.13.0-preview.29/OpsDeck_0.13.0_windows_x64_portable.zip"
+      },
+      {
+        "id": 878849657,
+        "name": "OpsDeck_0.13.0_windows_x64_setup.exe",
+        "size": 5943217,
+        "sha256": "8b89124bd6e2bd0f734d88074ee175c7129b0f978e2607ec3862476a1444ddd0",
+        "contentType": "application/octet-stream",
+        "state": "uploaded",
+        "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.13.0-preview.29/OpsDeck_0.13.0_windows_x64_setup.exe"
+      },
+      {
+        "id": 878849812,
+        "name": "OpsDeck_0.13.0_windows_x64_standalone.exe",
+        "size": 22365696,
+        "sha256": "6e7c58fe9dca17ad178d6ba3bcdce279347462095906ad4dc40a460e9a18542f",
+        "contentType": "application/octet-stream",
+        "state": "uploaded",
+        "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.13.0-preview.29/OpsDeck_0.13.0_windows_x64_standalone.exe"
+      },
+      {
+        "id": 878850017,
+        "name": "RELEASE_MANIFEST.json",
+        "size": 32151,
+        "sha256": "0b468fad703734f9d46a94265f68986228b16e712cecd1839c422dfe0c12095c",
+        "contentType": "application/json",
+        "state": "uploaded",
+        "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.13.0-preview.29/RELEASE_MANIFEST.json"
+      },
+      {
+        "id": 878850108,
+        "name": "RELEASE_NOTES.md",
+        "size": 19017,
+        "sha256": "20b5a92725c495ff323b8021da686b27e362e0285ee0cd0fdde6a0743ff51aab",
+        "contentType": "text/markdown; charset=utf-8",
+        "state": "uploaded",
+        "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.13.0-preview.29/RELEASE_NOTES.md"
+      },
+      {
+        "id": 878850227,
+        "name": "SHA256SUMS.txt",
+        "size": 2673,
+        "sha256": "f4af156bd3194db772a3f11a20b55be24c96fe172d8048bb3ae632f73a134eee",
+        "contentType": "text/plain; charset=utf-8",
+        "state": "uploaded",
+        "url": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.13.0-preview.29/SHA256SUMS.txt"
+      }
+    ]
+  },
+  "publisher": {
+    "runId": 49249822149,
+    "runNumber": 29,
+    "runAttempt": 1,
+    "sourceCommit": "98502abfa9f7b24d573431b71e0005a0e34b65fa",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/flyfish-dev/opsdeck/actions/runs/49249822149",
+    "publishJobId": 151530298733,
+    "downloadVerificationCount": 28,
+    "verificationScope": "The successful publisher job downloaded all 28 GitHub assets and compared complete byte lengths and SHA-256 before publication; API digests below were read independently.",
+    "workflow": {
+      "runId": 49249822149,
+      "runNumber": 29,
+      "name": "Build and verify complete OpsDeck release",
+      "path": ".github/workflows/full-release.yml",
+      "event": "push",
+      "sourceCommit": "98502abfa9f7b24d573431b71e0005a0e34b65fa",
+      "attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/flyfish-dev/opsdeck/actions/runs/49249822149",
+      "createdAt": "2026-12-14T09:01:21Z",
+      "updatedAt": "2026-12-14T09:28:10Z"
+    },
+    "jobs": [
+      {
+        "id": 151530298733,
+        "name": "publish",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@v7",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-python@v7",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Bind publication to the compiled release identity",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Download this run's six platform artifacts",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Validate the complete 24-package matrix",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Reinspect canonical Windows downloads and exact archived executable payloads",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Attest exact release bytes with GitHub build provenance",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Preserve and verify the signed provenance",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          },
+          {
+            "name": "Upload draft, download and verify, then publish immutable release",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10
+          },
+          {
+            "name": "Post Run actions/setup-python@v7",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 19
+          },
+          {
+            "name": "Post Run actions/checkout@v7",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 20
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 21
+          }
+        ]
+      },
+      {
+        "id": 151532385247,
+        "name": "dispatch-native-download-verification",
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@v7",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-python@v7",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Bind verification to this published release",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Dispatch independent official-native download acceptance",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Post Run actions/setup-python@v7",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          },
+          {
+            "name": "Post Run actions/checkout@v7",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11
+          }
+        ]
+      }
+    ]
+  },
+  "tagResolution": {
+    "tag": "v0.13.0-preview.29",
+    "commit": "98502abfa9f7b24d573431b71e0005a0e34b65fa",
+    "matchesPublishedSource": true
+  },
+  "limits": [
+    "GitHub reports immutable=false. The successful script checks fixed tag and asset identities; this receipt does not assert server-enforced GitHub immutable releases.",
+    "The listed API digests are independently read metadata. All 28 complete GitHub byte downloads were verified by the publisher workflow, while this audit independently downloaded one Windows installer and retained workflow evidence for the separate native-engine AppImage download."
+  ]
+}

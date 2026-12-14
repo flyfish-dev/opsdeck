@@ -323,7 +323,37 @@ mod windows {
 #[cfg(target_os = "macos")]
 mod macos {
     use super::*;
-    use std::{ffi::c_void, os::unix::ffi::OsStrExt, ptr};
+    use std::{
+        ffi::{c_char, c_void, CString},
+        os::unix::ffi::OsStrExt,
+        ptr,
+    };
+
+    const QUARANTINE_ATTRIBUTE: &[u8] = b"com.apple.quarantine\0";
+    // This is explicitly OpsDeck provenance, not an Apple trust/signature attribute.
+    // Modern macOS no longer persists all URL fields in its quarantine dictionary.
+    const ORIGIN_ATTRIBUTE: &[u8] = b"com.wybaby168.indiebiz.download-origin\0";
+    const XATTR_NOFOLLOW: i32 = 0x0001;
+    const MAX_ATTRIBUTE_BYTES: usize = 16 * 1024;
+
+    extern "C" {
+        fn getxattr(
+            path: *const c_char,
+            name: *const c_char,
+            value: *mut c_void,
+            size: usize,
+            position: u32,
+            options: i32,
+        ) -> isize;
+        fn setxattr(
+            path: *const c_char,
+            name: *const c_char,
+            value: *const c_void,
+            size: usize,
+            position: u32,
+            options: i32,
+        ) -> i32;
+    }
 
     type CfRef = *const c_void;
     type Retain = unsafe extern "C" fn(CfRef, CfRef) -> CfRef;
@@ -363,13 +393,6 @@ mod macos {
             encoding: u32,
             external: u8,
         ) -> CfRef;
-        fn CFURLCreateWithBytes(
-            allocator: CfRef,
-            bytes: *const u8,
-            length: isize,
-            encoding: u32,
-            base: CfRef,
-        ) -> CfRef;
         fn CFURLCreateFromFileSystemRepresentation(
             allocator: CfRef,
             bytes: *const u8,
@@ -401,6 +424,8 @@ mod macos {
         fn CFDictionaryGetValue(dictionary: CfRef, key: CfRef) -> CfRef;
         fn CFAbsoluteTimeGetCurrent() -> f64;
         fn CFDateCreate(allocator: CfRef, time: f64) -> CfRef;
+        fn CFDateGetTypeID() -> usize;
+        fn CFDateGetAbsoluteTime(date: CfRef) -> f64;
         fn CFErrorGetCode(error: CfRef) -> isize;
     }
     #[link(name = "CoreServices", kind = "framework")]
@@ -441,17 +466,6 @@ mod macos {
             )
         })
     }
-    fn url(value: &str) -> Result<Cf, String> {
-        Cf::new(unsafe {
-            CFURLCreateWithBytes(
-                ptr::null(),
-                value.as_ptr(),
-                value.len() as isize,
-                0x0800_0100,
-                ptr::null(),
-            )
-        })
-    }
     fn file_url(path: &Path) -> Result<Cf, String> {
         let value = path.as_os_str().as_bytes();
         Cf::new(unsafe {
@@ -473,13 +487,96 @@ mod macos {
         format!("macOS 下载来源隔离属性{action}失败（系统代码 {code:?}）；不会启动，安装包已保留。")
     }
 
+    fn attribute(path: &CString, name: &[u8]) -> Result<Vec<u8>, String> {
+        // Public getxattr API, no shell and no symlink following. A fresh read of the
+        // real attribute is independent of CFURL's in-memory resource-property cache.
+        let size = unsafe {
+            getxattr(
+                path.as_ptr(),
+                name.as_ptr().cast(),
+                ptr::null_mut(),
+                0,
+                0,
+                XATTR_NOFOLLOW,
+            )
+        };
+        if size < 0 {
+            return Err(format!(
+                "macOS 下载属性读取失败；不会启动，安装包已保留：{}",
+                std::io::Error::last_os_error()
+            ));
+        }
+        if size == 0 || size as usize > MAX_ATTRIBUTE_BYTES {
+            return Err("macOS 下载属性为空或异常过大；不会启动，安装包已保留。".into());
+        }
+        let mut bytes = vec![0; size as usize];
+        let read = unsafe {
+            getxattr(
+                path.as_ptr(),
+                name.as_ptr().cast(),
+                bytes.as_mut_ptr().cast(),
+                bytes.len(),
+                0,
+                XATTR_NOFOLLOW,
+            )
+        };
+        if read != size {
+            return Err("macOS 下载属性未能完整读回；不会启动，安装包已保留。".into());
+        }
+        Ok(bytes)
+    }
+
+    fn origin_receipt(source_url: &str) -> Vec<u8> {
+        // Both fields have already passed validate_source's strict ASCII URL grammar.
+        // This versioned text format has no OS trust meaning and is never executed.
+        format!("OpsDeck download origin v1\nsource={source_url}\norigin={ORIGIN_PAGE}\n")
+            .into_bytes()
+    }
+
+    fn store_origin(path: &Path, source_url: &str) -> Result<(), String> {
+        let file = CString::new(path.as_os_str().as_bytes())
+            .map_err(|_| "macOS 安装包路径包含空字节。")?;
+        let expected = origin_receipt(source_url);
+        if unsafe {
+            setxattr(
+                file.as_ptr(),
+                ORIGIN_ATTRIBUTE.as_ptr().cast(),
+                expected.as_ptr().cast(),
+                expected.len(),
+                0,
+                XATTR_NOFOLLOW,
+            )
+        } != 0
+        {
+            return Err(format!(
+                "macOS 官网来源记录写入失败；不会启动，安装包已保留：{}",
+                std::io::Error::last_os_error()
+            ));
+        }
+        fs::File::open(path)
+            .and_then(|file| file.sync_all())
+            .map_err(|e| format!("macOS 下载属性未能落盘；不会启动，安装包已保留：{e}"))?;
+        if attribute(&file, ORIGIN_ATTRIBUTE)? != expected {
+            return Err("macOS 官网来源记录读回不一致；不会启动，安装包已保留。".into());
+        }
+        // Require a real system quarantine xattr as well as our exact provenance.
+        // Its private wire format is intentionally left to CoreServices, not guessed.
+        attribute(&file, QUARANTINE_ATTRIBUTE)?;
+        Ok(())
+    }
+
     pub(super) fn mark_origin(path: &Path, source_url: &str) -> Result<(), String> {
+        validate_source(path, source_url, InstallerPlatform::Macos)?;
+        ensure_regular_installer(path)?;
         let target = file_url(path)?;
         let agent = string("OpsDeck")?;
         let identifier = string("com.wybaby168.indiebiz")?;
-        let data_url = url(source_url)?;
-        let origin_url = url(ORIGIN_PAGE)?;
-        let timestamp = Cf::new(unsafe { CFDateCreate(ptr::null(), CFAbsoluteTimeGetCurrent()) })?;
+        // These URL-valued fields use CFString, not CFURL (as in Chromium's public
+        // quarantine_mac.mm implementation). They still inform local OS policy.
+        let data_url = string(source_url)?;
+        let origin_url = string(ORIGIN_PAGE)?;
+        let marked_at = unsafe { CFAbsoluteTimeGetCurrent() };
+        let timestamp = Cf::new(unsafe { CFDateCreate(ptr::null(), marked_at) })?;
         // These documented CoreServices keys let the OS encode com.apple.quarantine.
         // Do not guess its private raw xattr format or enable quarantine for all exports.
         let keys = unsafe {
@@ -525,7 +622,10 @@ mod macos {
             return Err(failure(error, "写入"));
         }
         // CFURLSetResourcePropertyForKey can silently ignore unsupported properties.
-        // A fresh, uncached URL must read the stored dictionary and both source URLs.
+        // A fresh, uncached URL must read the actual persisted quarantine identity.
+        // macOS 12.4+ no longer persists the extended type/URL information: Chromium
+        // documents this in components/services/quarantine/quarantine_mac.mm. Keep
+        // sending those fields, but verify exact URLs in our own durable xattr.
         let check_url = file_url(path)?;
         unsafe {
             CFURLClearResourcePropertyCache(check_url.0);
@@ -546,17 +646,41 @@ mod macos {
         if unsafe { CFGetTypeID(actual.0) != CFDictionaryGetTypeID() } {
             return Err("macOS 未保存可核验的下载来源隔离属性；不会启动，安装包已保留。".into());
         }
-        for (key, expected) in [
-            unsafe { (kLSQuarantineTypeKey, kLSQuarantineTypeWebDownload) },
-            unsafe { (kLSQuarantineDataURLKey, data_url.0) },
-            unsafe { (kLSQuarantineOriginURLKey, origin_url.0) },
-        ] {
-            let stored = unsafe { CFDictionaryGetValue(actual.0, key) };
-            if stored.is_null() || unsafe { CFEqual(stored, expected) } == 0 {
-                return Err("macOS 下载来源隔离属性核验不一致；不会启动，安装包已保留。".into());
-            }
+        let stored_agent = unsafe { CFDictionaryGetValue(actual.0, kLSQuarantineAgentNameKey) };
+        if stored_agent.is_null() || unsafe { CFEqual(stored_agent, agent.0) } == 0 {
+            return Err("macOS 系统隔离标记的下载应用读回不一致；不会启动，安装包已保留。".into());
         }
+        let stored_time = unsafe { CFDictionaryGetValue(actual.0, kLSQuarantineTimeStampKey) };
+        if stored_time.is_null() || unsafe { CFGetTypeID(stored_time) != CFDateGetTypeID() } {
+            return Err("macOS 系统隔离标记缺少有效时间；不会启动，安装包已保留。".into());
+        }
+        let actual_time = unsafe { CFDateGetAbsoluteTime(stored_time) };
+        // An existing quarantine mark can retain its original download timestamp on
+        // retry. It must still be a valid, non-future system timestamp.
+        if !actual_time.is_finite() || actual_time <= 0.0 || actual_time > marked_at + 2.0 {
+            return Err("macOS 系统隔离标记的时间读回不一致；不会启动，安装包已保留。".into());
+        }
+        store_origin(path, source_url)?;
         Ok(())
+    }
+
+    #[cfg(test)]
+    #[test]
+    fn a_source_receipt_alone_cannot_substitute_for_system_quarantine() {
+        let temp = super::tests::Temp::new();
+        let path = temp.0.join("OpsDeck_0.12.0_macos_arm64_dmg.dmg");
+        let source = format!("{DOWNLOAD_PREFIX}v0.12.0/OpsDeck_0.12.0_macos_arm64_dmg.dmg");
+        fs::write(&path, b"fixture, never executed").unwrap();
+        // store_origin must fail even if its exact private receipt was saved, because
+        // a real com.apple.quarantine attribute has not been created by CoreServices.
+        assert!(store_origin(&path, &source).is_err());
+        let file = CString::new(path.as_os_str().as_bytes()).unwrap();
+        assert_eq!(
+            attribute(&file, ORIGIN_ATTRIBUTE).unwrap(),
+            origin_receipt(&source)
+        );
+        assert!(attribute(&file, QUARANTINE_ATTRIBUTE).is_err());
+        assert_eq!(fs::read(path).unwrap(), b"fixture, never executed");
     }
 
     pub(super) fn open(path: &Path, source_url: &str) -> Result<(), String> {
@@ -583,9 +707,9 @@ mod tests {
         sync::atomic::{AtomicU64, Ordering},
     };
 
-    struct Temp(PathBuf);
+    pub(super) struct Temp(pub(super) PathBuf);
     impl Temp {
-        fn new() -> Self {
+        pub(super) fn new() -> Self {
             static NEXT: AtomicU64 = AtomicU64::new(0);
             let path = std::env::temp_dir().canonicalize().unwrap().join(format!(
                 "opsdeck-handoff-{}-{}",

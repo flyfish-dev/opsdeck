@@ -486,6 +486,10 @@ mod tests {
         fn new() -> Self {
             let root = std::env::temp_dir().join(format!("opsdeck-update-backup-test-{}", Uuid::new_v4()));
             fs::create_dir(&root).unwrap();
+            // macOS exposes its temp directory via /var -> /private/var. Production
+            // already canonicalizes app_data_dir before SQLITE_OPEN_NOFOLLOW; test
+            // helpers which read the original fixture directly must do the same.
+            let root = root.canonicalize().unwrap();
             fs::create_dir(root.join("files")).unwrap();
             let writer = Connection::open(root.join("app.sqlite3")).unwrap();
             writer.execute_batch("PRAGMA journal_mode=WAL; PRAGMA wal_autocheckpoint=0;
@@ -645,9 +649,15 @@ mod tests {
         for (key, revision, tag) in [("../main", 7, "v0.11.4"), ("main", -1, "v0.11.4"), ("main", i64::MAX, "v0.11.4"), ("main", 7, "../../outside"), ("main", 7, "v0.11.4-preview.0")] {
             assert!(create_update_backup(&fixture.root, key, revision, tag).is_err());
         }
-        for name in ["../outside", "/outside", "nested/../../outside", "nested\\outside", "file:stream"] {
+        for name in ["../outside", "/outside", "nested/../../outside", "nested\\..\\..\\outside", "C:\\outside", "\\\\server\\share\\outside", "file:stream"] {
             assert!(validate_relative(Path::new(name)).is_err());
         }
+        // A backslash is a forbidden filename character on Unix, but is Windows'
+        // normal directory separator. Keep rejecting traversal on both platforms.
+        #[cfg(not(windows))]
+        assert!(validate_relative(Path::new("nested\\outside")).is_err());
+        #[cfg(windows)]
+        assert_eq!(relative_name(Path::new("nested\\outside")).unwrap(), "nested/outside");
         assert!(!fixture.root.join("update-backups").exists());
     }
 

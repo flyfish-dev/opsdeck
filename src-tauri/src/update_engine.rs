@@ -973,6 +973,9 @@ impl Engine {
                 };
                 inner.status.sequence += 1;
                 engine.save_locked(&inner)?;
+                // status() also reads this mutex. Release the file lock before
+                // making a terminal state visible to either polling or events.
+                drop(operation_lock);
                 (
                     inner.status.clone(),
                     comparison == "newer"
@@ -985,7 +988,6 @@ impl Engine {
                         }),
                 )
             };
-            drop(operation_lock);
             engine.emit(updated.clone());
             if automatic_download {
                 if let Some(release) = updated.release {
@@ -1026,6 +1028,7 @@ impl Engine {
             inner.status.preferences.channel = input.channel;
             inner.status.sequence += 1;
             self.save_locked(&inner)?;
+            drop(_operation_lock);
             inner.status.clone()
         };
         self.emit(status.clone());
@@ -1055,6 +1058,7 @@ impl Engine {
             inner.status.preferences.skipped_release_tag = tag;
             inner.status.sequence += 1;
             self.save_locked(&inner)?;
+            drop(_operation_lock);
             inner.status.clone()
         };
         self.emit(status.clone());
@@ -1150,6 +1154,7 @@ impl Engine {
             });
             if let Err(error) = self.save_locked(&inner) {
                 drop(inner);
+                drop(operation_lock);
                 self.fail(&id, error.clone());
                 return Err(error);
             }

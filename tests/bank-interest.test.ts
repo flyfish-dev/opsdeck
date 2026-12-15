@@ -2,13 +2,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { applyAction, bankInterestIncomeMinor, calculateAnnualPit, calculateTax, createEmptyState, deriveReport, validateState } from '../src/core';
+import { applyAction, bankInterestIncomeMinor, calculateAnnualPit, calculateTax, createEmptyState, deriveReport, validateState, voucherBusinessPurpose } from '../src/core';
 import type { PlatformAction, PlatformState, Transaction } from '../src/core/types';
 import { decodeBackup, encodeBackup } from '../src/platform/backup';
 import { financialReportCsv } from '../src/platform/exports';
 import { transactionRows } from '../src/platform/imports';
 import { profitReportRows } from '../src/platform/report-presentation';
 import { Transactions } from '../src/workspace/Transactions';
+import { Accounting } from '../src/workspace/Accounting';
 import type { PageProps } from '../src/workspace/types';
 import { bookContext, fillPitTemplate, validatePitPayload } from '../server/forms.mjs';
 
@@ -55,6 +56,17 @@ test('0.93 deposit interest is recognized only after posting, credits financial 
   assert.equal(values.get('营业收入'), 0); assert.equal(values.get('财务费用'), -93); assert.equal(values.get('三、本期利润'), 93);
   const csv = financialReportCsv(state, 'profit', '2026-11');
   assert(csv.includes("\"　财务费用\",\"'-0.93\"")); assert(csv.includes('"　营业收入","0.00"')); assert(csv.includes('"三、本期利润","0.93"'));
+});
+
+test('generated deposit-interest vouchers show an incoming interest explanation in the list and shared detail helper', () => {
+  const state = act(interest(), { type: 'generate_vouchers', period: '2026-11' });
+  const voucher = state.vouchers.find(item => item.sourceType === 'transaction')!;
+  const props = { state, services: {}, onAction: async () => {}, busy: false, notify: () => {}, period: '2026-11',
+    setPeriod: () => {}, navigate: () => {} } as unknown as PageProps;
+  const html = renderToStaticMarkup(createElement(Accounting, props));
+  assert(html.includes('银行存款结息，冲减财务费用'));
+  assert(!html.includes('付款并确认成本费用'));
+  assert.equal(voucherBusinessPurpose(state, voucher), '银行存款结息，冲减财务费用');
 });
 
 test('PIT presentation restores gross finance costs without adding interest to net income twice', () => {

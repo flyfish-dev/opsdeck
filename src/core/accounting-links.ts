@@ -55,6 +55,7 @@ export function voucherBusinessPurpose(state: PlatformState, voucher: Voucher): 
   }
   if (voucher.sourceType === 'transaction') {
     const transaction = state.transactions.find(item => item.id === voucher.sourceId);
+    if (transaction?.kind === 'bank_interest') return '银行存款结息，冲减财务费用';
     const hasBusinessIncome = voucher.lines.some(line => ['5001', '5051'].includes(line.accountCode));
     const hasExpense = voucher.lines.some(line => ['5401', '5601', '5602', '5603'].includes(line.accountCode));
     if (hasBusinessIncome) return '收款并确认未开票收入';

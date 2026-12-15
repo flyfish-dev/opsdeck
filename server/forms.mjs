@@ -1,5 +1,6 @@
 import { validateState, calculateTax, calculateAnnualPit, parseMoney, rateMinor, validDate } from '../src/core/index.ts';
 import { hashJson } from './workflow.mjs';
+import { activeFilingEvidence, filingEvidenceScope } from '../src/core/filing-evidence.ts';
 
 export function gate(condition, code, message) {
   if (!condition) throw Object.assign(new Error(message), { code, statusCode: 409 });
@@ -40,6 +41,9 @@ export function bookContext({ book, filingId, taxKind }, config, now = new Date(
   gate(calculation.endDate < chinaDate(now), 'PERIOD_NOT_ENDED', '所属期尚未结束，不能发起正式申报。');
   gate(hashJson(calculation.lines) === hashJson(filing.calculation.lines), 'STALE_CALCULATION', '底稿金额与重新计算的账本不一致，请重新生成底稿。');
   if (taxKind) {
+    const scope = filingEvidenceScope({ taxpayerId: book.profile.creditCode, taxKind, period: filing.period });
+    const existingProof = book.filings.flatMap(item => activeFilingEvidence(item)).find(item => filingEvidenceScope(item) === scope);
+    gate(!existingProof, 'OFFICIAL_EVIDENCE_REQUIRES_REVIEW', '此纳税主体、税种及所属期已有官方证明。请在税务底稿中核对原申报和缴款记录，不能因本地状态尚未更新而重复自动申报。');
     gate(['vat_small', 'pit_business_a'].includes(taxKind), 'UNSUPPORTED_TAX_KIND', '此事项需要在官方系统办理并登记凭证。');
     gate(filing.kind === 'periodic', 'WRONG_RETURN_TYPE', '年度 B 表不能通过预缴 A 表接口提交。');
     if (taxKind === 'vat_small') gate(calculation.startDate >= '2026-01-01' && calculation.endDate < '2027-01-01', 'VAT_FORM_VERSION', '本版 API 映射覆盖 2026 所属期。2027 所属期适用新申报表，须更新映射和服务商联调后才能提交。');
@@ -93,7 +97,7 @@ export function fillPitTemplate(context, template, identity, config) {
   payload.aggOrgId = config.tenantId; payload.accountId = config.accountId;
   Object.assign(payload, pitRange(context));
   payload.yjns.rylb = []; payload.yjns.sfrysb = '0';
-  table.zsfs = '1'; table.srze = Number(yuan(c.ytdRevenueMinor)); table.cbfy = Number(yuan(c.ytdExpenseMinor)); table.mbyqndks = 0;
+  table.zsfs = '1'; table.srze = Number(yuan(c.pitRevenueMinor ?? c.ytdRevenueMinor)); table.cbfy = Number(yuan(c.pitExpenseMinor ?? c.ytdExpenseMinor)); table.mbyqndks = 0;
   // Deduction choice is preserved from an approved template; exact deduction amount is separately reviewed.
   row.tzzjcfy = Number(yuan(c.ownerDeductionMinor)); row.ynssde = Number(yuan(c.taxableIncomeMinor)); row.ybtse = Number(yuan(c.pitDueMinor));
   // As of the provider's October 2026 change, omitting jmse lets it calculate the individual-business relief.
@@ -124,8 +128,8 @@ export function validatePitPayload(payload, context, identity, config) {
   gate(!payload.yjns.rylb?.length, 'PERSONNEL_REPORT_DISABLED', '不能在申报包中夹带未复核的人员报送。');
   const table = payload.yjns.yjnssb;
   exact(table.zsfs, '1', '查账据实预缴征收方式');
-  exact(amount(table.srze, '累计收入总额'), c.ytdRevenueMinor, '累计收入总额');
-  exact(amount(table.cbfy, '累计成本费用'), c.ytdExpenseMinor, '累计成本费用');
+  exact(amount(table.srze, '累计收入总额'), c.pitRevenueMinor ?? c.ytdRevenueMinor, '累计收入总额');
+  exact(amount(table.cbfy, '累计成本费用'), c.pitExpenseMinor ?? c.ytdExpenseMinor, '累计成本费用');
   gate(context.book.profile.pitAdjustmentMinor === 0, 'PIT_ADJUSTMENT_MAPPING', '本版未映射查账纳税调整各明细，不将调整额藏入成本费用。请使用官方申报流程。');
   gate(Array.isArray(table.tzzxxlb) && table.tzzxxlb.length === 1, 'INVESTOR_SCOPE', '经营所得必须包含且只包含该已登记投资者。');
   const row = table.tzzxxlb[0];

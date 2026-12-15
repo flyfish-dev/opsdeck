@@ -1,4 +1,4 @@
-import type { PlatformState } from '../core/types';
+import type { PlatformState, FilingEvidenceDocumentType, FilingEvidenceReferenceType } from '../core/types';
 
 /** These types cross the local gateway boundary. They never contain API credentials. */
 export type TaxEnvironment = 'production' | 'sandbox';
@@ -79,7 +79,7 @@ export interface TaxEvent {
 }
 export interface TaxReceipt {
   id: string;
-  kind: 'declaration' | 'payment' | 'cancellation' | 'tax_certificate';
+  kind: 'declaration' | 'payment' | 'cancellation' | 'tax_certificate' | 'official_evidence';
   source: 'provider' | 'official_manual';
   reference: string;
   obtainedAt: string;
@@ -109,6 +109,28 @@ export interface TaxFeedback {
   raw: Record<string, unknown>;
 }
 export interface TaxEvidenceFile { name: string; sha256: string; base64: string; mime: string; }
+/** An independently retained document; does not imply provider filing or payment success. */
+export interface TaxManualEvidence {
+  kind: 'declaration' | 'payment';
+  taxKind: TaxKind;
+  period: string;
+  taxpayerId: string;
+  documentType: FilingEvidenceDocumentType;
+  referenceType: FilingEvidenceReferenceType;
+  reference: string;
+  noReferenceReason: string;
+  occurredOn: string;
+  officialDueMinor: number | null;
+  note: string;
+  scopeConfirmed: boolean;
+  noPaymentRequired?: boolean;
+  paidMinor?: number;
+  principalMinor?: number | null;
+  replacesReceiptId?: string;
+  correctionReason?: string;
+  confirmation: string;
+  evidence: TaxEvidenceFile;
+}
 export interface TaxCertificateFile extends TaxEvidenceFile {
   id: string;
   byteLength: number;
@@ -219,5 +241,6 @@ export interface TaxGatewayClient {
   cancelDraft?(id: string, reason: string): Promise<TaxJob>;
   downloadEvidence(id: string): Promise<void>;
   recordManualResolution?(id: string, input: TaxManualResolution): Promise<TaxJob>;
+  recordManualEvidence?(id: string, input: TaxManualEvidence): Promise<TaxJob>;
   recordFollowUp?(id: string, input: { kind: TaxFollowUp['kind']; note: string; externalReference?: string; evidence?: TaxFollowUp['evidence']; followUpId?: string }): Promise<TaxJob>;
 }

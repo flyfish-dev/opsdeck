@@ -1,5 +1,5 @@
 import { parseMoney, validDate } from '../core/money';
-import { transactionDirection } from '../core/policy';
+import { TRANSACTION_KINDS, transactionDirection } from '../core/policy';
 import type { PlatformAction, Transaction, TransactionKind } from '../core/types';
 import { sha256 } from './backup';
 
@@ -36,12 +36,14 @@ export function parseCsv(text: string): string[][] {
   return result;
 }
 const kindNames: Record<string, TransactionKind> = {
+  '银行存款利息收入':'bank_interest','银行存款结息':'bank_interest','经营账户存款结息':'bank_interest',
+  '利息':'unclassified','利息收入':'unclassified','存款利息':'unclassified','银行利息':'unclassified','结息':'unclassified','结息收入':'unclassified','理财收益':'unclassified','个人储蓄利息':'unclassified',
   '营业收入':'business_income','经营收款':'business_income','收入':'unclassified','收款':'unclassified','income':'unclassified',
   '经营支出':'business_expense','经营费用':'business_expense','经营付款':'business_expense','支出':'unclassified','付款':'unclassified','expense':'unclassified','待确认往来':'unclassified',
   '客户预付款':'customer_advance','预收款':'customer_advance','经营者投入':'owner_contribution','业主投入':'owner_contribution',
   '业主提款':'owner_draw','借入款项':'loan_received','归还借款':'loan_repaid','缴纳税款':'tax_payment','客户退款':'customer_refund','供应商退款':'supplier_refund',
 };
-const validKinds = ['unclassified','business_income','business_expense','customer_advance','owner_contribution','owner_draw','loan_received','loan_repaid','tax_payment','customer_refund','supplier_refund'];
+const validKinds = TRANSACTION_KINDS.map(kind=>kind.value);
 function normalizeDate(s: string): string {
   const trimmed=s.trim().replace(/^(\d{4})[-/.年](\d{1,2})[-/.月](\d{1,2})日?/, '$1-$2-$3');
   let m=/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](?:[01]?\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,9})?)?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)?)?$/.exec(trimmed);
@@ -68,7 +70,7 @@ export function transactionRows(table: string[][], sourceHash: string): { rows: 
     const rowNo=i+1;const date=normalizeDate(cells[dateCol]??'');
     if(!validDate(date))throw new Error(`第${rowNo}行日期无效，未导入任何数据。`);
     const rawKind=(cells[kindCol]??'').trim();
-    let kind=kindNames[rawKind]??(validKinds.includes(rawKind)?rawKind as TransactionKind:undefined);
+    let kind=kindNames[rawKind]??(validKinds.some(kind=>kind===rawKind)?rawKind as TransactionKind:undefined);
     let amountMinor=0,direction='';
     try {
       const incoming=incomeCol>=0&&cells[incomeCol]?parseMoney(cells[incomeCol]):0;
@@ -83,6 +85,8 @@ export function transactionRows(table: string[][], sourceHash: string): { rows: 
     kind=kind??'unclassified';
     if(direction&&kind!=='unclassified'&&transactionDirection(kind)!==(direction==='银行流入'?'in':'out'))throw new Error(`第${rowNo}行银行收支方向与业务类型不一致，请核对金额正负及收入、支出列。未导入任何数据。`);
     if(kind==='unclassified')warnings.add('银行流入/流出不能决定业务性质，相关行保留为待确认往来。请逐笔分类后再生成凭证、结账或申报。');
+    if(['利息','利息收入','存款利息','银行利息','结息','结息收入','理财收益','个人储蓄利息'].includes(rawKind))warnings.add('利息或理财字样不能确认业务性质。请先区分本账套经营账户的普通存款结息、个人储蓄和投资收益，再逐笔分类。');
+    if(kind==='bank_interest')warnings.add('已按明确的银行存款结息类型保留，请核对属于本账套经营账户的普通存款利息，不包含个人储蓄、理财或出借资金利息。');
     if(counterpartyCol<0||!cells[counterpartyCol])throw new Error(`第${rowNo}行缺少交易对象，请补充后导入。`);
     rows.push({date,kind,amountMinor,counterparty:cells[counterpartyCol],description:cells[descriptionCol]??'',bankReference:cells[refCol]?.trim()||`csv:${sourceHash}:${i}`,category:`导入待核对${direction?' · '+direction:''}`,reconciled:false,taxTreatment:'standard_1',attachmentIds:[]});
   }

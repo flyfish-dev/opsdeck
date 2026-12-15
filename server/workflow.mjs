@@ -1,5 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { parsePitTaxCertificates } from './certificates.mjs';
+import { normalizeOfficialEvidence, activeOfficialReceipts, sameOfficialDocument, assertOfficialEvidenceNotReused } from './official-evidence.mjs';
+import { taxOfficialEvidenceIssues } from '../src/tax/evidence-consistency.ts';
 
 /** Durable filing states. A transport acknowledgement is never tax-bureau success. */
 export const TAX_KINDS = Object.freeze(['vat_small', 'pit_business_a', 'pit_business_b', 'pit_business_c', 'stamp', 'financial_statements']);
@@ -93,6 +95,22 @@ function manualReceipt(job, kind, evidence, reference, reason, at) {
   const data = { evidence, reason, recordedSource: 'official_manual' };
   const sha256 = hashJson(data);
   if (!job.receipts.some(item => item.kind === kind && item.sha256 === sha256 && item.reference === reference)) job.receipts.push({ id: randomUUID(), kind, source: 'official_manual', reference, obtainedAt: at, sha256, data });
+}
+function applyManualEvidence(job, input, at) {
+  const data = normalizeOfficialEvidence(input, job, validateEvidenceFile);
+  const entries = job.receipts.filter(item => item.kind === 'official_evidence');
+  const active = activeOfficialReceipts(job);
+  const same = active.find(item => hashJson(item.data) === hashJson(data));
+  if (same) return '这份证明已保存；本次未重复登记金额，申报与缴款结论保持不变。';
+  const prior = data.replacesReceiptId ? active.find(item => item.id === data.replacesReceiptId) : undefined;
+  requireThat(!data.replacesReceiptId || prior && prior.data.kind === data.kind, 'OFFICIAL_CORRECTION_INVALID', '请选择同一事项当前有效的记录补充或更正；历史记录不能被覆盖或重复更正。');
+  const lineage = new Set();
+  for (let item = prior; item; item = entries.find(entry => entry.id === item.data.replacesReceiptId)) lineage.add(item.id);
+  requireThat(!entries.some(item => !lineage.has(item.id) && sameOfficialDocument(item.data, data)), 'OFFICIAL_EVIDENCE_DUPLICATE', '此原件或编号已有记录。请从原记录补充或更正，避免重复累计缴款。');
+  requireThat(entries.length < 80 && entries.reduce((sum, item) => sum + item.data.evidence.base64.length, 0) + data.evidence.base64.length <= 48_000_000,
+    'OFFICIAL_EVIDENCE_LIMIT', '本任务的官方证明已达数量或容量限制，请先导出原件备份。');
+  job.receipts.push({ id: randomUUID(), kind: 'official_evidence', source: 'official_manual', reference: data.reference, obtainedAt: at, sha256: hashJson(data), data });
+  return data.replacesReceiptId ? '已追加补充或更正证明，原件与历史均保留；原申报及缴款结论不变。' : '已独立保存官方证明；未推断申报成功、税款结清或发起扣款，待核实事项继续保留。';
 }
 function applyManualResolution(job, input, at) {
   requireThat(object(input), 'INVALID_MANUAL_RESOLUTION', '人工核验结果格式无效。');
@@ -208,6 +226,14 @@ function sameProductionFiling(left, right) {
 export function assertNoDuplicateSubmission(jobs, candidate) {
   assertNoDuplicateChannelSubmission(jobs, candidate);
   for (const other of jobs) {
+    const unverifiedOfficial = activeOfficialReceipts(other).length > 0 && !FINAL_SUCCESS.has(other.status)
+      && other.status !== 'archived' && other.feedback?.outcome !== 'cancelled';
+    const samePitYear = other.environment === 'production' && candidate.environment === 'production'
+      && other.taxpayerId.trim().toUpperCase() === candidate.taxpayerId.trim().toUpperCase()
+      && other.taxKind === 'pit_business_a' && candidate.taxKind === 'pit_business_a' && other.period.slice(0, 4) === candidate.period.slice(0, 4);
+    if (other.id !== candidate.id && unverifiedOfficial && (sameProductionFiling(other, candidate) || samePitYear)) {
+      fail('OFFICIAL_EVIDENCE_REQUIRES_REVIEW', `已有官方证明记录（${other.id}）尚未完成结果核验。请先查清原申报及本金，不能重复申报或遗漏累计预缴。`);
+    }
     if (other.id !== candidate.id && blocksSubmission(other) && sameProductionFiling(other, candidate)) {
       fail('DUPLICATE_SUBMISSION', `该纳税主体、税种和所属期已有申报任务（${other.id}）。更换服务商账户或接入通道不能重复申报，请恢复原任务的绑定查询原任务，或登记经核验的正式办理结果。`);
     }
@@ -309,6 +335,7 @@ export function transitionJob(original, event, options = {}) {
       break;
     case 'begin_submit':
       requireThat(job.status === 'reviewed', 'INVALID_TRANSITION', '必须先复核申报表；受理中或结果未知的任务不能重复提交。');
+      requireThat(activeOfficialReceipts(job).length === 0, 'OFFICIAL_EVIDENCE_REQUIRES_REVIEW', '此任务已有官方证明。请先核对原申报结果，不能因为本地尚未提交而重复申报。');
       assertSnapshot(job, event);
       requireThat(event.confirmation === job.taxpayerId, 'CONFIRMATION_REQUIRED', '请输入本次申报主体的完整纳税人识别号确认提交。');
       job.status = 'submitting'; job.attempts += 1; job.submittedAt = at;
@@ -358,6 +385,9 @@ export function transitionJob(original, event, options = {}) {
     case 'manual_resolution':
       message = applyManualResolution(job, event.resolution, at); auditDetails = { recordedSource: 'official_manual', outcome: event.resolution.outcome };
       break;
+    case 'manual_evidence':
+      message = applyManualEvidence(job, event.evidence, at); auditDetails = { recordedSource: 'official_manual', kind: event.evidence.kind, factsOnly: true };
+      break;
     case 'query_error':
       requireThat(!['draft', 'reviewed', 'cancelled', 'archived'].includes(job.status), 'INVALID_TRANSITION', '此任务无需查询申报结果。');
       job.lastError = String(event.message || '暂时无法查询申报结果，已保留原有状态。'); message = job.lastError;
@@ -365,6 +395,8 @@ export function transitionJob(original, event, options = {}) {
     case 'archive': {
       const cancelled = job.status === 'cancelled' && job.feedback?.outcome === 'cancelled';
       requireThat(FINAL_SUCCESS.has(job.status) || cancelled, 'ARCHIVE_BLOCKED', '需先取得真实申报成功或正式作废结果。');
+      const evidenceIssues = taxOfficialEvidenceIssues(job);
+      requireThat(evidenceIssues.length === 0, 'OFFICIAL_EVIDENCE_UNRESOLVED', evidenceIssues.join(' '));
       const kind = cancelled ? 'cancellation' : 'declaration';
       requireThat(job.receipts.some(item => item.kind === kind && ['provider', 'official_manual'].includes(item.source)) && job.feedback && (cancelled || FINAL_SUCCESS.has(job.feedback.outcome)), 'ARCHIVE_BLOCKED', '缺少可核验的官方结果及原始凭证。');
       requireThat(job.payment.status === 'not_required' || (job.payment.status === 'paid' && job.receipts.some(item => item.kind === 'payment' && ['provider', 'official_manual'].includes(item.source))), 'ARCHIVE_BLOCKED', '仍需确认缴款结果或税局明确无需缴款后才能归档。');
@@ -423,6 +455,21 @@ export function validateJob(job) {
   for (const field of ['createdAt', 'updatedAt']) timestamp(job[field]);
   requireThat(Array.isArray(job.receipts) && Array.isArray(job.events) && job.events.length > 0 && Array.isArray(job.followUps), 'INVALID_STORE', '申报审计记录缺失。');
   for (const item of job.receipts) requireThat(object(item) && object(item.data) && item.sha256 === hashJson(item.data) && ['provider', 'official_manual'].includes(item.source), 'INVALID_STORE', '申报凭证摘要校验失败。');
+  const officialSeen = new Map(), officialReplaced = new Set();
+  for (const item of job.receipts.filter(receipt => receipt.kind === 'official_evidence')) {
+    text(item.id, '官方证明记录编号', 100); timestamp(item.obtainedAt);
+    requireThat(item.source === 'official_manual' && !officialSeen.has(item.id), 'INVALID_STORE', '独立官方证明的来源或编号无效。');
+    const normalized = normalizeOfficialEvidence({ ...item.data, confirmation: job.taxpayerId }, job, validateEvidenceFile);
+    requireThat(hashJson(normalized) === item.sha256 && item.reference === normalized.reference, 'INVALID_STORE', '独立官方证明的内容或编号不一致。');
+    if (normalized.replacesReceiptId) {
+      const previous = officialSeen.get(normalized.replacesReceiptId);
+      requireThat(previous && !officialReplaced.has(previous.id) && previous.data.kind === normalized.kind, 'INVALID_STORE', '独立官方证明的补充或更正链不完整。');
+      officialReplaced.add(previous.id);
+    }
+    officialSeen.set(item.id, item);
+  }
+  const activeOfficial = activeOfficialReceipts(job);
+  for (let index = 0; index < activeOfficial.length; index++) requireThat(!activeOfficial.slice(index + 1).some(item => sameOfficialDocument(activeOfficial[index].data, item.data)), 'INVALID_STORE', '同一官方证明存在重复有效记录。');
   let prior = '';
   for (const entry of job.events) {
     requireThat(object(entry) && entry.from === prior && JOB_STATUSES.includes(entry.to) && typeof entry.message === 'string', 'INVALID_STORE', '申报审计状态链不完整。');
@@ -440,6 +487,7 @@ export function validateTaxStoreState(state) {
   revision(state.revision); timestamp(state.createdAt); timestamp(state.updatedAt);
   const ids = new Set();
   for (const job of state.jobs) { validateJob(job); requireThat(!ids.has(job.id), 'INVALID_STORE', '申报任务编号重复。'); ids.add(job.id); }
+  for (const job of state.jobs) for (const item of activeOfficialReceipts(job)) assertOfficialEvidenceNotReused(state.jobs, job, item.data);
   const active = state.jobs.filter(blocksSubmission);
   // Keep the v1 persisted-store invariant. Older stores may already contain
   // conflicting filings under different accounts; they must remain readable

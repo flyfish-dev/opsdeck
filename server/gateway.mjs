@@ -190,6 +190,7 @@ export async function createTaxGateway({ config = readTaxConfig(), provider, pro
   }
   async function cancelDraft(id, reason) { await getJob(id, false); return change(id, { type: 'cancel_draft', reason }); }
   async function recordManualResolution(id, resolution) { await getJob(id); return change(id, { type: 'manual_resolution', resolution }); }
+  async function recordManualEvidence(id, evidence) { await getJob(id, false); return change(id, { type: 'manual_evidence', evidence }); }
   async function recordFollowUp(id, input) { await getJob(id, false); return change(id, { type: 'follow_up', kind: input.kind, note: input.note,
     externalReference: input.externalReference, evidence: input.evidence, followUpId: input.followUpId }); }
   async function evidence(id) {
@@ -206,7 +207,7 @@ export async function createTaxGateway({ config = readTaxConfig(), provider, pro
       diagnosticsCurrent: Boolean(recent),
       lastDiagnostics: lastDiagnostics ? structuredClone(lastDiagnostics) : null };
   };
-  const service = { status, diagnose, listJobs, discover, prepare, review, submit, refresh, archive, fetchTaxCertificates, taxCertificateFile, cancelDraft, recordFollowUp, recordManualResolution, evidence, getJob };
+  const service = { status, diagnose, listJobs, discover, prepare, review, submit, refresh, archive, fetchTaxCertificates, taxCertificateFile, cancelDraft, recordFollowUp, recordManualResolution, recordManualEvidence, evidence, getJob };
   function authorizeRequest(req, write) {
     const host = req.headers.host || '';
     gate(host === `127.0.0.1:${config.port}` || host === `localhost:${config.port}`, 'INVALID_HOST', '本机报税网关仅允许 localhost 同源访问。');
@@ -247,12 +248,12 @@ export async function createTaxGateway({ config = readTaxConfig(), provider, pro
         else if (route === 'discover') respond(200, await discover(input));
         else if (route === 'jobs/prepare') respond(200, await prepare(input));
         else {
-          const match = /^jobs\/([a-zA-Z0-9-]+)\/(review|submit|refresh|archive|cancel|follow-up|resolve|tax-certificates)$/.exec(route);
+          const match = /^jobs\/([a-zA-Z0-9-]+)\/(review|submit|refresh|archive|cancel|follow-up|resolve|official-evidence|tax-certificates)$/.exec(route);
           if (!match) respond(404, { error: { code: 'NOT_FOUND', message: '接口不存在。' } });
           else {
             const [ , id, action ] = match;
             const result = action === 'review' ? await review(id, input) : action === 'submit' ? await submit(id, input) : action === 'refresh' ? await refresh(id)
-              : action === 'archive' ? await archive(id) : action === 'tax-certificates' ? await fetchTaxCertificates(id) : action === 'cancel' ? await cancelDraft(id, input.reason) : action === 'resolve' ? await recordManualResolution(id, input) : await recordFollowUp(id, input);
+              : action === 'archive' ? await archive(id) : action === 'tax-certificates' ? await fetchTaxCertificates(id) : action === 'cancel' ? await cancelDraft(id, input.reason) : action === 'resolve' ? await recordManualResolution(id, input) : action === 'official-evidence' ? await recordManualEvidence(id, input) : await recordFollowUp(id, input);
             respond(200, result);
           }
         }

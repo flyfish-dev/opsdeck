@@ -74,6 +74,7 @@ export function createTaxGatewayClient(): TaxGatewayClient {
     cancelDraft: (id, reason) => request(`jobs/${encodeURIComponent(id)}/cancel`, { reason }),
     recordFollowUp: (id, input) => request(`jobs/${encodeURIComponent(id)}/follow-up`, input),
     recordManualResolution: (id, input) => request(`jobs/${encodeURIComponent(id)}/resolve`, input),
+    recordManualEvidence: (id, input) => request(`jobs/${encodeURIComponent(id)}/official-evidence`, input),
     async downloadEvidence(id) {
       const record = await request<{ job: TaxJob }>(`jobs/${encodeURIComponent(id)}/evidence`);
       await downloadBytes(new TextEncoder().encode(JSON.stringify(record, null, 2)), `OpsDeck-税务证据-${record.job.period}-${id.slice(0, 8)}.json`, 'application/json');

@@ -77,6 +77,63 @@ function harness(book: PlatformState, job: TaxJob) {
   return { state, dependencies, sync: () => syncTaxJobToBook(state.job.id, dependencies) };
 }
 
+function withOfficialProof(job: TaxJob, changes: Record<string, unknown> = {}): TaxJob {
+  const bytes = new TextEncoder().encode('TEST FIXTURE ONLY: additional independent official document');
+  return transitionJob(job, { type: 'manual_evidence', evidence: {
+    kind: 'payment', taxpayerId: job.taxpayerId, taxKind: job.taxKind, period: job.period,
+    documentType: 'tax_certificate_table', referenceType: 'certificate_number', reference: 'TEST-ADDITIONAL-CERTIFICATE', noReferenceReason: '',
+    occurredOn: '2026-10-15', scopeConfirmed: true, paidMinor: job.payment.paidMinor, principalMinor: job.payment.paidMinor,
+    officialDueMinor: null, confirmation: job.taxpayerId, note: '测试：独立原件补充，不修改原办理结果或银行流水。',
+    evidence: { name: 'fixture-extra.json', mime: 'application/json', base64: toBase64(bytes), sha256: digest(bytes) }, ...changes,
+  } }, { now: AT }) as TaxJob;
+}
+
+test('independent differences or unknown tax principal block book sync before any writes', async () => {
+  const { book, job } = fixture();
+  for (const changes of [
+    { paidMinor: job.payment.paidMinor! + 4, principalMinor: job.payment.paidMinor! + 4 },
+    { principalMinor: null },
+    { scopeConfirmed: false, principalMinor: null },
+  ]) {
+    const updated = withOfficialProof(job, changes), h = harness(book, updated);
+    await assert.rejects(h.sync, /新增官方证明仍需核实/);
+    assert.equal(h.state.writes.length, 0); assert.equal(h.state.commits, 0); assert.equal(h.state.book, book);
+    assert.equal(updated.status, job.status); assert.deepEqual(updated.payment, job.payment); assert.deepEqual(updated.feedback, job.feedback);
+  }
+});
+
+test('matching corrections permit re-sync while the original book and provider paid facts remain unchanged', async () => {
+  const { book, job } = fixture(), h = harness(book, job);
+  await h.sync(); const before = h.state.book, paid = before.apiTaxRecords![0].paidMinor;
+  h.state.job = withOfficialProof(job, { paidMinor: job.payment.paidMinor! + 4, principalMinor: null });
+  h.state.writes.length = 0;
+  await assert.rejects(h.sync, /新增官方证明仍需核实/);
+  assert.equal(h.state.writes.length, 0); assert.equal(h.state.book, before); assert.equal(h.state.book.apiTaxRecords![0].paidMinor, paid);
+  const disputed = h.state.job.receipts.at(-1)!;
+  h.state.job = withOfficialProof(h.state.job, { replacesReceiptId: disputed.id, correctionReason: '测试按完整原件核对，修正誊写并确认税款本金与原结果一致。' });
+  await h.sync();
+  assert.equal(h.state.book.apiTaxRecords![0].paidMinor, paid); assert.equal(h.state.book.financialRevision, before.financialRevision);
+  assert.deepEqual(h.state.book.transactions, before.transactions); assert.deepEqual(h.state.book.vouchers, before.vouchers);
+  assert.equal(h.state.job.receipts.find(item => item.id === disputed.id)!.data.paidMinor, job.payment.paidMinor! + 4);
+  assert.deepEqual(h.state.job.payment, job.payment);
+});
+
+test('independent proof hashes and correction links are checked before re-syncing older success', async t => {
+  const cases: Record<string, (job: TaxJob) => void> = {
+    'outer hash': job => { job.receipts.at(-1)!.sha256 = '0'.repeat(64); },
+    'original bytes': job => { (job.receipts.at(-1)!.data.evidence as { base64: string }).base64 = toBase64(new TextEncoder().encode('DAMAGED FIXTURE')); },
+    'noncanonical original': job => { (job.receipts.at(-1)!.data.evidence as { base64: string }).base64 += '\n'; },
+    'self-replacing proof': job => { job.receipts.at(-1)!.data.replacesReceiptId = job.receipts.at(-1)!.id; },
+    'different taxpayer': job => { job.receipts.at(-1)!.data.taxpayerId = 'OTHER-TEST-TAXPAYER'; },
+  };
+  for (const [name, damage] of Object.entries(cases)) await t.test(name, async () => {
+    const { book, job } = fixture(), updated = withOfficialProof(job); damage(updated);
+    if (name !== 'outer hash') updated.receipts.at(-1)!.sha256 = hashJson(updated.receipts.at(-1)!.data);
+    const h = harness(book, updated); await assert.rejects(h.sync, /校验失败|更正链|主体/);
+    assert.equal(h.state.writes.length, 0); assert.equal(h.state.commits, 0); assert.equal(h.state.book, book);
+  });
+});
+
 test('sync appends the actual certificate and request provenance without changing paid facts or financial revision', async () => {
   const { book, job } = fixture(), h = harness(book, { ...job, receipts: job.receipts.filter(item => item.kind !== 'tax_certificate') });
   await h.sync(); const before = structuredClone(h.state.book); h.state.job = job;

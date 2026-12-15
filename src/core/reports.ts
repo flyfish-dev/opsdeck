@@ -2,8 +2,24 @@ import type {PlatformState, FinancialReport, TrialBalanceLine, CheckItem, Dashbo
 import {ACCOUNTS,transactionDirection} from './policy';
 import {periodRange, inPeriod} from './money';
 import {invoiceIdentityKey,matchingUnlinkedInvoices,settlementReversalHistoryChecks} from './accounting-links';
+import {activeBankPaymentEvidence,transactionBooksEvidence} from './tax-payment-links';
 export function isClosing(state: PlatformState, voucher: PlatformState['vouchers'][number]):boolean {
  return voucher.sourceType==='closing'||(voucher.sourceType==='reversal'&&state.vouchers.find(x=>x.id===voucher.reversalOf)?.sourceType==='closing');
+}
+/** Posted operating-account deposit interest, including dated reversals, for PIT presentation only. */
+export function bankInterestIncomeMinor(state:PlatformState,period:string):number {
+ const {startDate,endDate}=periodRange(period);
+ const interestIds=new Set(state.transactions.filter(t=>t.kind==='bank_interest').map(t=>t.id));
+ const vouchers=new Map(state.vouchers.map(v=>[v.id,v]));let total=0;
+ for(const voucher of state.vouchers){
+  if(voucher.status!=='posted'||voucher.date<startDate||voucher.date>endDate)continue;
+  let source:PlatformState['vouchers'][number]|undefined=voucher;const visited=new Set<string>();
+  while(source?.sourceType==='reversal'){
+   if(visited.has(source.id)){source=undefined;break;}visited.add(source.id);source=vouchers.get(source.reversalOf);
+  }
+  if(source?.sourceType==='transaction'&&interestIds.has(source.sourceId))total+=voucher.lines.filter(l=>l.accountCode==='5603').reduce((sum,l)=>sum+l.creditMinor-l.debitMinor,0);
+ }
+ return total;
 }
 export function deriveReport(state:PlatformState,period:string):FinancialReport {
  const {startDate,endDate}=periodRange(period);const posted=state.vouchers.filter(v=>v.status==='posted'&&v.date<=endDate).sort((a,b)=>a.date.localeCompare(b.date)||a.number.localeCompare(b.number));
@@ -70,6 +86,7 @@ export function checkPeriod(state:PlatformState,period:string):CheckItem[]{
   if(i.status==='confirmed'&&!i.replacesUnbilledTransactionId&&!state.vouchers.some(v=>v.sourceType==='invoice'&&v.sourceId===i.id))checks.push({code:'MISSING_INVOICE_VOUCHER',severity:'error',title:'发票尚未生成凭证',detail:i.number,entityId:i.id,module:'accounting'});
  }
  for(const f of state.filings.filter(f=>['paid','archived'].includes(f.status)&&f.paidMinor>0&&f.paidAt&&inPeriod(f.paidAt.slice(0,10),period))){if(!state.transactions.some(t=>t.filingId===f.id))checks.push({code:'TAX_PAYMENT_NOT_BOOKED',severity:'error',title:'已缴税款尚未关联银行流水',detail:`${f.period} 申报已登记缴款，请在收支流水录入或关联实际税款付款。`,entityId:f.id,module:'ledger'});}
+ for(const {filing,evidence} of activeBankPaymentEvidence(state).filter(item=>inPeriod(item.evidence.occurredOn,period))){if(!state.transactions.some(t=>transactionBooksEvidence(state,t,evidence)))checks.push({code:'FILING_EVIDENCE_PAYMENT_NOT_BOOKED',severity:'error',title:'官方缴款证明尚未关联银行流水',detail:`${filing.period} 已核实实际税款本金，请依据银行扣款登记流水并选择这份独立官方证明；登记证明本身不会改变银行余额。`,entityId:filing.id,module:'ledger'});}
  checks.push(...deriveReport(state,period).warnings.filter(w=>w.severity==='error'));
  return checks;
 }

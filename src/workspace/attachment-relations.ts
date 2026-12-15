@@ -11,6 +11,9 @@ export function attachmentRelations(state: PlatformState, id: string): string[] 
     ...state.filings.filter(f => f.receiptAttachmentIds.includes(id) || f.paymentAttachmentIds.includes(id)).map(f => `申报回执 · ${f.period}`),
     ...(state.annualReports ?? []).filter(r => r.receiptAttachmentIds.includes(id)).map(r => `工商年报 · ${r.year}`),
   ];
+  for (const filing of state.filings) for (const proof of filing.officialEvidence ?? []) {
+    if (proof.attachmentIds.includes(id)) relations.push(`官方${proof.kind === 'payment' ? '缴款证明' : '申报证明'} · ${filing.period} · ${taxKinds[proof.taxKind] ?? proof.taxKind}`);
+  }
   for (const record of state.apiTaxRecords ?? []) {
     const suffix = `${record.period} · ${taxKinds[record.taxKind] ?? record.taxKind}`;
     if (record.receiptAttachmentIds.includes(id)) relations.push(`API 申报回执 · ${suffix}`);

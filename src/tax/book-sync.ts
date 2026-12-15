@@ -4,6 +4,7 @@ import { fromBase64, sha256, toBase64 } from '../platform/backup';
 import { assertWorkspaceUnchanged, captureWorkspace, type WorkspaceKey } from '../platform/storage';
 import { canonicalEvidenceJson } from './client';
 import type { TaxCertificateFile, TaxEvidenceFile, TaxJob, TaxReceipt } from './types';
+import { taxOfficialEvidenceIssues } from './evidence-consistency';
 
 interface TaxBookSyncDependencies {
   currentWorkspace(): { key: WorkspaceKey; document: PlatformState };
@@ -79,6 +80,18 @@ export async function syncTaxJobToBook(id: string, dependencies: TaxBookSyncDepe
   const job = structuredClone(await dependencies.getJob(id));
   assertCurrent();
   if (job.id !== id || before.demo || job.environment !== 'production' || job.sourceBookId !== before.id || job.taxpayerId !== before.profile.creditCode.toUpperCase()) throw new Error('只有当前真实账套对应的生产申报回执可以同步。');
+  for (const receipt of job.receipts.filter(item => item.kind === 'official_evidence')) {
+    const bytes = new TextEncoder().encode(canonicalEvidenceJson(receipt.data));
+    if (bytes.length > MAX_ATTACHMENT_BYTES || await sha256(bytes) !== receipt.sha256) throw new Error('独立官方证明的完整性校验失败，未同步任何账务记录。');
+    const original = receipt.data.evidence as TaxEvidenceFile | undefined;
+    if (!original || typeof original.base64 !== 'string' || original.base64.length > 8_400_000) throw new Error('独立官方证明原件缺失或超限，未同步。');
+    let originalBytes: Uint8Array;
+    try { originalBytes = fromBase64(original.base64); }
+    catch { throw new Error('独立官方证明原件编码校验失败，未同步。'); }
+    if (!originalBytes.length || originalBytes.length > 6_000_000 || toBase64(originalBytes) !== original.base64 || await sha256(originalBytes) !== original.sha256) throw new Error('独立官方证明原件摘要校验失败，未同步。');
+  }
+  const evidenceIssues = taxOfficialEvidenceIssues(job);
+  if (evidenceIssues.length) throw new Error(`新增官方证明仍需核实，本次未更新账套。${evidenceIssues.join(' ')}`);
   const existing = before.apiTaxRecords?.find(record => record.jobId === job.id);
   if (existing && (existing.taxKind !== job.taxKind || existing.period !== job.period || existing.sourceFilingId !== job.sourceFilingId
     || existing.sourceFinancialRevision !== job.financialRevision || existing.taxpayerId !== job.taxpayerId || existing.sourceBookId !== job.sourceBookId)) {

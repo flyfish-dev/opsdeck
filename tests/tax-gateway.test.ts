@@ -131,7 +131,7 @@ function mockProvider() {
 }
 async function harness(t: Context, options: { config?: Record<string, unknown>; book?: PlatformState; http?: boolean } = {}) {
   const directory = await mkdtemp(path.join(tmpdir(), 'opsdeck-gateway-test-'));
-  const durable = await openTaxStore({ directory });
+  let durable = await openTaxStore({ directory });
   const clock = { value: new Date(AT) }, fault = { state: '', remaining: 0 };
   const store = { read: () => durable.read(), async transact(mutator: (draft: any) => unknown, revision?: number) {
     return durable.transact(async (draft: any) => {
@@ -161,7 +161,13 @@ async function harness(t: Context, options: { config?: Record<string, unknown>; 
   }
   const config = { ...CONFIG, dataDirectory: directory, ...options.config, port };
   gateway = await createTaxGateway({ config, provider: wire.provider, store, now: () => new Date(clock.value) });
-  return { ...wire, gateway, service: gateway.service, config, book, durable, store, fault, clock, directory, port };
+  return { ...wire, get gateway() { return gateway; }, get service() { return gateway.service; }, config, book,
+    get durable() { return durable; }, store, fault, clock, directory, port,
+    async restart() {
+      await gateway.close(); await durable.close();
+      durable = await openTaxStore({ directory });
+      gateway = await createTaxGateway({ config, provider: wire.provider, store, now: () => new Date(clock.value) });
+    } };
 }
 async function ready(h: Awaited<ReturnType<typeof harness>>, book = h.book) {
   const prepared = await h.service.prepare(preparation(book));
@@ -711,6 +717,66 @@ test('loopback writes require the current CSRF token and valid JSON before touch
   const unsupported = await http(h, '/api/tax/status', { method: 'PUT' });
   assert.equal(unsupported.status, 405); assert.equal(unsupported.body.error.code, 'METHOD_NOT_ALLOWED');
   assert.equal((await h.durable.read()).jobs.length, 0); assert.equal(h.calls.length, 0);
+});
+
+async function seededOfficialEvidence(h: Awaited<ReturnType<typeof harness>>) {
+  let job = createJob({ environment: 'production', tenantId: CONFIG.tenantId, taxpayerId: TAXPAYER_ID, taxpayerName: NAME,
+    taxKind: 'pit_business_a', period: PERIOD, sourceBookId: h.book.id, sourceFilingId: h.book.filings.at(-1)!.id,
+    financialRevision: h.book.financialRevision, snapshot: { fixtureOnly: true }, payload: { fixtureOnly: true }, expectedTaxMinor: 10000 }, { now: AT });
+  job = transitionJob(job, { type: 'review', financialRevision: job.financialRevision, formHash: job.formHash, acknowledged: true }, { now: AT });
+  job = transitionJob(job, { type: 'begin_submit', financialRevision: job.financialRevision, formHash: job.formHash, confirmation: TAXPAYER_ID }, { now: AT });
+  job = transitionJob(job, { type: 'transport_unknown', message: '仅测试夹具：未知任务，未实际发送服务商请求' }, { now: AT });
+  await h.durable.transact(state => { state.jobs.push(job); });
+  const bytes = Buffer.from(JSON.stringify({ fixtureOnly: true, notAnOfficialDocument: true, label: 'HTTP tax certificate fixture' }));
+  const evidence = { kind: 'payment', taxKind: job.taxKind, period: job.period, taxpayerId: job.taxpayerId,
+    documentType: 'tax_certificate_table', referenceType: 'certificate_number', reference: 'TEST-HTTP-CERTIFICATE', noReferenceReason: '',
+    occurredOn: '2026-12-08', officialDueMinor: null, paidMinor: 10004, principalMinor: null, scopeConfirmed: true,
+    note: '虚构完税证明测试：保留实际金额，本金和申报结果仍待核实，不提供或编造申报编号。', confirmation: job.taxpayerId,
+    evidence: { name: 'synthetic-http-certificate.json', mime: 'application/json', base64: bytes.toString('base64'),
+      sha256: createHash('sha256').update(bytes).digest('hex') } };
+  return { job, evidence };
+}
+
+test('loopback HTTP retains a certificate with unknown principal, leaves filing/payment untouched, and recovers it after restart', async t => {
+  const h = await harness(t, { http: true }), { job, evidence } = await seededOfficialEvidence(h);
+  const csrf = (await http(h, '/api/tax/session')).body.csrfToken;
+  const saved = await http(h, `/api/tax/jobs/${job.id}/official-evidence`, { method: 'POST', csrf, body: evidence });
+  assert.equal(saved.status, 200); assert.equal(saved.body.status, job.status); assert.equal(saved.body.externalReference, '');
+  assert.deepEqual(saved.body.payment, job.payment); assert.deepEqual(saved.body.feedback, job.feedback);
+  assert.equal(saved.body.receipts.length, 1); assert.equal(saved.body.receipts[0].kind, 'official_evidence');
+  assert.equal(saved.body.receipts[0].data.paidMinor, 10004); assert.equal(saved.body.receipts[0].data.principalMinor, null);
+  assert.equal(saved.body.receipts[0].data.referenceType, 'certificate_number');
+  assert.deepEqual(saved.body.receipts[0].data.evidence, evidence.evidence);
+  assert.equal(saved.body.expectedTaxMinor, 10000); assert.equal(saved.body.events.at(-1).details.factsOnly, true);
+  const stored = await h.durable.read(); assert.deepEqual(stored.jobs[0], saved.body);
+  assert.deepEqual(h.calls, [], 'saving documentary facts must not authenticate, submit, query or pay through the provider');
+
+  await h.restart();
+  const restored = await http(h, `/api/tax/jobs/${job.id}/evidence`);
+  assert.equal(restored.status, 200); assert.deepEqual(restored.body.job, saved.body);
+  assert.deepEqual(await h.durable.read(), stored, 'reopening the durable store recovers the original bytes and unchanged tax facts');
+  const nextCsrf = (await http(h, '/api/tax/session')).body.csrfToken; assert.notEqual(nextCsrf, csrf);
+  const expired = await http(h, `/api/tax/jobs/${job.id}/official-evidence`, { method: 'POST', csrf, body: evidence });
+  assert.equal(expired.status, 409); assert.equal(expired.body.error.code, 'SESSION_EXPIRED');
+  assert.deepEqual(await h.durable.read(), stored); assert.deepEqual(h.calls, []);
+});
+
+test('loopback official evidence rejects missing CSRF, cross-origin, another taxpayer and a corrupt original atomically', async t => {
+  const h = await harness(t, { http: true }), { job, evidence } = await seededOfficialEvidence(h);
+  const csrf = (await http(h, '/api/tax/session')).body.csrfToken, before = await h.durable.read();
+  const attempts = [
+    { options: { body: evidence }, code: 'SESSION_EXPIRED' },
+    { options: { csrf: 'expired-session', body: evidence }, code: 'SESSION_EXPIRED' },
+    { options: { csrf, body: evidence, headers: { origin: 'https://other.invalid' } }, code: 'CROSS_ORIGIN' },
+    { options: { csrf, body: { ...evidence, taxpayerId: '111111111111111111', confirmation: '111111111111111111' } }, code: 'OFFICIAL_EVIDENCE_SCOPE' },
+    { options: { csrf, body: { ...evidence, evidence: { ...evidence.evidence, sha256: '0'.repeat(64) } } }, code: 'INVALID_EVIDENCE' },
+  ];
+  for (const { options, code } of attempts) {
+    const denied = await http(h, `/api/tax/jobs/${job.id}/official-evidence`, { method: 'POST', ...options });
+    assert.equal(denied.status, 409); assert.equal(denied.body.error.code, code);
+    assert.deepEqual(await h.durable.read(), before, `${code} must not change jobs, receipts, audit history or the store revision`);
+  }
+  assert.deepEqual(h.calls, []);
 });
 
 function previousAccountPitTask() {

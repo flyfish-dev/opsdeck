@@ -1,6 +1,9 @@
 import type {Account, PolicySource, TransactionKind} from './types';
-export const POLICY_AS_OF='2026-12-09';
+export const POLICY_AS_OF='2026-12-15';
 export const POLICY_SOURCES: PolicySource[]=[
+ {id:'bank-interest-accounting',title:'小企业会计准则附录：存款利息冲减财务费用',url:'https://kjs.mof.gov.cn/zhengcefabu/201111/P020111118325852734144.pdf',effectiveFrom:'2013-01-01'},
+ {id:'vat-deposit-interest',title:'中华人民共和国增值税法第六条：存款利息不属于应税交易',url:'https://tianjin.chinatax.gov.cn/11200000000/0300/030004/03000418/p20241226144544917.shtml',effectiveFrom:'2026-01-01'},
+ {id:'pit-income-scope',title:'个体工商户个人所得税计税办法：经营相关利息计入收入总额',url:'https://fgk.chinatax.gov.cn/zcfgk/c100011/c5196330/content.html',effectiveFrom:'2015-01-01'},
  {id:'pit-annual-2026',title:'经营所得个人所得税年度申报办税指南',url:'https://shanxi.chinatax.gov.cn/web/bszn/sx-11400-11-782',effectiveFrom:'2019-01-01'},
  {id:'pit-bands',title:'经营所得五级超额累进税率',url:'https://jiangsu.chinatax.gov.cn/art/2024/3/15/art_8353_453334.html',effectiveFrom:'2019-01-01'},
  {id:'vat-2026-10',title:'财政部 税务总局公告2026年第10号：增值税起征点',url:'https://fgk.chinatax.gov.cn/zcfgk/c102416/c5247434/content.html',effectiveFrom:'2026-01-01',effectiveTo:'2027-12-31'},
@@ -46,6 +49,7 @@ export const ACCOUNTS: Account[]=[
 export const TRANSACTION_KINDS: {value:TransactionKind;label:string;direction:'in'|'out'|'unknown'}[]=[
  {value:'unclassified',label:'待确认往来',direction:'unknown'},
  {value:'business_income',label:'经营收款',direction:'in'}, {value:'business_expense',label:'经营付款',direction:'out'},
+  {value:'bank_interest',label:'银行存款利息收入',direction:'in'},
  {value:'customer_advance',label:'客户预收款',direction:'in'}, {value:'owner_contribution',label:'业主投入',direction:'in'},
  {value:'owner_draw',label:'业主提款',direction:'out'}, {value:'loan_received',label:'借款到账',direction:'in'},
  {value:'loan_repaid',label:'归还借款',direction:'out'}, {value:'tax_payment',label:'缴纳税款',direction:'out'},

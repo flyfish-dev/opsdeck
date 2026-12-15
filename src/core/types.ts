@@ -31,11 +31,11 @@ export interface Invoice {
   /** Local recycle-bin marker. A deleted record retains its original fields and attachments. */
   deletedAt?: string; deletionReason?: string;
 }
-export type TransactionKind = 'unclassified' | 'business_income' | 'business_expense' | 'customer_advance' | 'owner_contribution' | 'owner_draw' | 'loan_received' | 'loan_repaid' | 'tax_payment' | 'customer_refund' | 'supplier_refund';
+export type TransactionKind = 'unclassified' | 'business_income' | 'business_expense' | 'bank_interest' | 'customer_advance' | 'owner_contribution' | 'owner_draw' | 'loan_received' | 'loan_repaid' | 'tax_payment' | 'customer_refund' | 'supplier_refund';
 export interface Transaction {
   id: string; date: string; kind: TransactionKind; amountMinor: Minor; counterparty: string;
   description: string; category: string; bankReference: string; invoiceId: string;
-  contractId: string; filingId: string; apiJobId?: string; taxTreatment: TaxTreatment; exemptionReason: string;
+  contractId: string; filingId: string; apiJobId?: string; filingEvidenceId?: string; taxTreatment: TaxTreatment; exemptionReason: string;
   attachmentIds: string[]; reconciled: boolean; createdAt: string; updatedAt: string;
 }
 export interface Account { code: string; name: string; category: 'asset'|'liability'|'equity'|'income'|'expense'; normalBalance: 'debit'|'credit'; }
@@ -62,15 +62,36 @@ export interface TaxCalculation {
   vatReliefAdjustmentMinor: Minor; adjustmentRequired: boolean; adjustmentLines: VoucherLine[];
   cityTaxMinor: Minor; educationMinor: Minor; localEducationMinor: Minor; surchargeMinor: Minor;
   ytdRevenueMinor: Minor; ytdExpenseMinor: Minor; ownerDeductionMinor: Minor;
+  /** Optional only for older v9 filing snapshots. Fresh calculations keep book and PIT presentation separate. */
+  ytdBankInterestMinor?: Minor; pitRevenueMinor?: Minor; pitExpenseMinor?: Minor;
   taxableIncomeMinor: Minor; pitBeforeReliefMinor: Minor; pitReliefMinor: Minor; pitMinor: Minor;
   pitPrepaidMinor: Minor; knownPitPaidMinor: Minor; pitDueMinor: Minor; pitOverpaidMinor: Minor; stampMinor: Minor; totalDueMinor: Minor; lines: TaxLine[]; sources: PolicySource[];
 }
 export type FilingStatus = 'draft'|'reviewed'|'exported'|'submitted'|'paid'|'archived';
+export type FilingOfficialEvidenceTaxKind = 'vat_small'|'pit_business_a'|'pit_business_b'|'pit_business_c'|'stamp'|'financial_statements';
+export type FilingOfficialEvidenceDocumentType = 'declaration_receipt'|'declaration_form'|'declaration_query'|'tax_payment'|'tax_certificate_table'|'tax_certificate_document'|'tax_record'|'other_official';
+export type FilingOfficialEvidenceReferenceType = 'declaration_number'|'query_reference'|'payment_number'|'certificate_number'|'tax_record_number'|'other_official_number'|'none';
+export type FilingEvidenceDocumentType = FilingOfficialEvidenceDocumentType;
+export type FilingEvidenceReferenceType = FilingOfficialEvidenceReferenceType;
+export interface FilingOfficialEvidenceBase {
+  id: string; recordedAt: string; taxpayerId: string; period: string; taxKind: FilingOfficialEvidenceTaxKind;
+  documentType: FilingOfficialEvidenceDocumentType; referenceType: FilingOfficialEvidenceReferenceType;
+  reference: string; noReferenceReason: string; attachmentIds: string[]; occurredOn: string;
+  /** True only after checking the original for this one taxpayer, tax kind and filing period. */
+  scopeConfirmed: boolean; officialDueMinor: Minor|null; note: string;
+  replacesEvidenceId?: string; correctionReason?: string;
+}
+export interface FilingDeclarationEvidence extends FilingOfficialEvidenceBase { kind: 'declaration'; noPaymentRequired: boolean; }
+export interface FilingPaymentEvidence extends FilingOfficialEvidenceBase { kind: 'payment'; paidMinor: Minor; principalMinor: Minor|null; }
+export type FilingOfficialEvidence = FilingDeclarationEvidence|FilingPaymentEvidence;
+export type FilingOfficialEvidenceInput = Omit<FilingDeclarationEvidence,'id'|'recordedAt'|'taxpayerId'|'period'>|Omit<FilingPaymentEvidence,'id'|'recordedAt'|'taxpayerId'|'period'>;
 export interface Filing {
   id: string; period: string; kind: 'periodic'|'annual_pit'; status: FilingStatus; calculation: TaxCalculation; sourceRevision: number;
   externalReference: string; receiptAttachmentIds: string[]; paymentReference: string;
   paymentAttachmentIds: string[]; paidMinor: Minor; notes: string;
   createdAt: string; reviewedAt: string; exportedAt: string; submittedAt: string; paidAt: string; archivedAt: string;
+  /** Independent official facts; their presence never implies that this aggregate filing was submitted or paid. */
+  officialEvidence?: FilingOfficialEvidence[];
 }
 /** A production provider result, recorded per tax kind without changing an aggregate manual filing. */
 export interface ApiTaxRecord {
@@ -126,6 +147,7 @@ export type PlatformAction =
  | {type:'post_voucher'; id: string}
  | {type:'reverse_voucher'; id: string; date: string; reason: string}
  | {type:'generate_filing'; period: string; kind?: 'periodic'|'annual_pit'}
+ | {type:'record_filing_evidence'; id: string; evidence: FilingOfficialEvidenceInput}
  | {type:'review_filing'; id: string}
  | {type:'export_filing'; id: string}
  | {type:'submit_filing'; id: string; externalReference: string; receiptAttachmentIds: string[]; submittedAt?: string}

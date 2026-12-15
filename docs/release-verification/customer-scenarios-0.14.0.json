@@ -1,0 +1,223 @@
+{
+  "schemaVersion": 1,
+  "version": "0.14.0",
+  "applicationSourceCommit": "1e4e27be357316af4704fbf00c5dcc3455cfe7c4",
+  "verifiedDate": "2026-12-15",
+  "dateTimezone": "Asia/Tokyo",
+  "result": "passed_with_explicit_scope",
+  "subject": {
+    "name": "青禾工作室（虚构练习）",
+    "synthetic": true,
+    "demo": true
+  },
+  "release": {
+    "sequence": 31,
+    "statusAtRecord": "building",
+    "publicationVerified": false
+  },
+  "sourceValidation": {
+    "command": "npm run check:release",
+    "sourceCommit": "1e4e27be357316af4704fbf00c5dcc3455cfe7c4",
+    "evidenceId": "final-source-gate",
+    "results": {
+      "nodeBusinessClientGatewayPassed": 432,
+      "nodeFailed": 0,
+      "pythonReleasePassed": 120,
+      "nativeUpdaterPassed": 48,
+      "nativeCloudPassed": 56,
+      "nativeCloudIgnored": 1,
+      "typescript": "passed",
+      "frontendAndGatewayBuild": "passed",
+      "builtHttpAndSecurityGuards": "passed"
+    },
+    "ignoredNativeCloudTest": {
+      "name": "cloud_engine::tests::real_workerd_roundtrip",
+      "reason": "Requires the real isolated workerd/R2/Durable Object bridge; this default run did not execute it."
+    },
+    "builtGatewaySmoke": {
+      "isolatedEmptyStore": true,
+      "submissionEnabled": false,
+      "providerRequestsSent": 0
+    },
+    "proofOnlyHttpAcceptance": {
+      "transport": "real loopback HTTP with synthetic provider injection",
+      "passed": true,
+      "providerRequestsDuringEvidenceSave": 0,
+      "checks": [
+        "Valid CSRF stores 10004 minor units with unknown principal without changing the unknown job or original payment.",
+        "Store and gateway restart retain the original; the previous session token is rejected.",
+        "Missing CSRF, cross-origin, another taxpayer and corrupt original are rejected without partial writes."
+      ]
+    }
+  },
+  "websiteUi": {
+    "url": "https://opsdeck.flyfish.group/demo/",
+    "fullScenarioExecution": {
+      "sourceCommit": "b84ecc0a53407169e0efda1fa6d8866c71376a93",
+      "deploymentRun": 49511125819,
+      "deploymentUrl": "https://github.com/flyfish-dev/opsdeck/actions/runs/49511125819"
+    },
+    "finalReverification": {
+      "sourceCommit": "1e4e27be357316af4704fbf00c5dcc3455cfe7c4",
+      "deploymentRun": 49512984703,
+      "deploymentUrl": "https://github.com/flyfish-dev/opsdeck/actions/runs/49512984703",
+      "captureTimeRangeUtc": [
+        "2026-12-15T09:59:21Z",
+        "2026-12-15T10:00:54Z"
+      ],
+      "checks": [
+        "Bank-interest voucher purpose reads 银行存款结息，冲减财务费用.",
+        "Reference hints follow declaration/query/payment document types.",
+        "Restored proof history, actual amounts, originals and four-fen difference remain visible."
+      ]
+    },
+    "scenarios": {
+      "bankInterest": {
+        "result": "passed",
+        "amountMinor": 93,
+        "voucherStatus": "posted",
+        "postCaptureActions": [
+          "save transaction",
+          "generate voucher",
+          "review voucher",
+          "post voucher"
+        ],
+        "voucherLines": [
+          {
+            "accountCode": "1002",
+            "debitMinor": 93,
+            "creditMinor": 0
+          },
+          {
+            "accountCode": "5603",
+            "debitMinor": 0,
+            "creditMinor": 93
+          }
+        ]
+      },
+      "certificateBeforeDeclaration": {
+        "result": "passed",
+        "taxKind": "pit_business_a",
+        "period": "2026-10",
+        "originalEstimateMinor": 10000,
+        "referenceType": "none",
+        "officialReference": "",
+        "paidMinor": 10004,
+        "principalMinor": null,
+        "officialDueMinor": null,
+        "saved": true,
+        "observedNextStep": "待补申报证明"
+      },
+      "supplementAndDeclaration": {
+        "result": "passed",
+        "proofHistoryCount": 3,
+        "activeProofCount": 2,
+        "paidMinor": 10004,
+        "principalMinor": 10004,
+        "officialDueMinor": 10000,
+        "differenceMinor": 4,
+        "overpaidMinor": 4,
+        "originalUnknownPrincipalRetained": true,
+        "syntheticDeclarationEvidenceConfirmed": true,
+        "complete": false,
+        "observedProgress": "缴款或金额待核对",
+        "legacyFilingStatus": "reviewed",
+        "legacyFilingPaidMinor": 0,
+        "legacyDeclarationReference": ""
+      },
+      "backupRoundTrip": {
+        "result": "passed",
+        "fileName": "customer-scenarios-ui-backup.ibiz9",
+        "sha256": "ff898da31bb8fb0f517c1d7d35fc31fdea72a425a03648d647d4a690834fc0eb",
+        "exportSourceCommit": "b84ecc0a53407169e0efda1fa6d8866c71376a93",
+        "exportedRevision": 46,
+        "reloadThenRestoreSameExport": true,
+        "browserRestoreObservedRevision": 47,
+        "observedRestoredCounts": {
+          "transactions": 2,
+          "vouchers": 4,
+          "attachments": 3
+        },
+        "verifiedOriginalBlobCount": 3,
+        "verification": "Existing decodeBackup result checked bytes and hashes.",
+        "finalRestoredViewSourceCommit": "1e4e27be357316af4704fbf00c5dcc3455cfe7c4"
+      }
+    },
+    "captureInterpretation": {
+      "formCaptures": [
+        "43-bank-interest-form.jpg",
+        "44-payment-proof-form.jpg"
+      ],
+      "formImagesProveSaveOrPosting": false,
+      "postCaptureOperationsVerifiedSeparately": true,
+      "savedStateEvidenceIds": [
+        "export-roundtrip-summary",
+        "final-restored-proof-dom"
+      ],
+      "note": "Filled forms were captured before save. Later persisted states, the parsed export and restored DOM establish completion of the synthetic operations."
+    },
+    "demoPaymentBoundary": {
+      "verifiedFilingPaymentsExcludedFromFormalPrepayment": true,
+      "independentProofProgressStillVisible": true,
+      "bankTaxPaymentSourceSelectionExcludedInDemo": false,
+      "formalPrepaymentAndBankLinksCoveredByBusinessRegression": true,
+      "basis": "verifiedFilingPayments returns no production cumulative-payment facts when state.demo=true. activeBankPaymentEvidence does not exclude demo books: it requires scopeConfirmed and verified principal equal to the whole paid amount. Eligible demo payment evidence can therefore be used to practice bank links. The browser acceptance did not execute that link; formal-book behavior is covered by existing business regression cases.",
+      "eligibleBankPaymentLinksAvailableForDemoPractice": true,
+      "bankPaymentLinkExecutedInBrowserAcceptance": false
+    }
+  },
+  "evidence": {
+    "pathBase": "repository root; ../ paths refer to retained validation-workspace artifacts, not embedded customer material",
+    "artifacts": [
+      {
+        "id": "final-source-gate",
+        "path": "../validation-20261215/source-final-ux.log",
+        "bytes": 59479,
+        "sha256": "72dc89b3a13ee084960e37b3d1f4be3423e8fd527d45b4939fc703c12c1b48d5"
+      },
+      {
+        "id": "export-roundtrip-summary",
+        "path": "../ui-acceptance/export-roundtrip-verification.json",
+        "bytes": 1197,
+        "sha256": "cab7c4fc0e29f3f2b598995feef94ae00a4dfa9beb0765007937ac6189d0fae5"
+      },
+      {
+        "id": "final-restored-proof-dom",
+        "path": "../ui-acceptance/final-proof-restore-dom.txt",
+        "bytes": 18177,
+        "sha256": "c1b78ffe28a3ead4a16dc3b0eb858a5f3096ab974a9b70db9eb5c8d1f0088c0a"
+      },
+      {
+        "id": "initial-capture-manifest",
+        "path": "../ui-acceptance/initial-captures.json",
+        "bytes": 1884,
+        "sha256": "25c6b2f3f104d0645c8bf1dc457fc4f8b517f2107b86c4ddcfff0102acdd720c"
+      },
+      {
+        "id": "final-capture-manifest",
+        "path": "../ui-acceptance/final-captures.json",
+        "bytes": 1189,
+        "sha256": "7076d5ee56b24984fdae0fe5c01a6075dfe58dfd37df9d5a90b84e6c87aaae0d"
+      }
+    ]
+  },
+  "scope": {
+    "customerBookChanged": false,
+    "realOfficialFilingPerformed": false,
+    "realTaxPaymentOrRefundPerformed": false,
+    "productionTaxApiCalled": false,
+    "cloudUploadOrRestorePerformedInThisScenario": false,
+    "releasePublicationEstablishedByThisRecord": false,
+    "customerImagesPrivateChatsAttachmentContentsOrTokensIncluded": false
+  },
+  "finalPublication": {
+    "tag": "v0.14.0-preview.31",
+    "sourceCommit": "1e4e27be357316af4704fbf00c5dcc3455cfe7c4",
+    "publishedAt": "2026-12-15T10:24:29Z",
+    "releaseUrl": "https://github.com/flyfish-dev/opsdeck/releases/tag/v0.14.0-preview.31",
+    "publicationVerified": true,
+    "publicationEvidence": "opsdeck-0.14.0-publication.json",
+    "distributionEvidence": "opsdeck-0.14.0-distribution.json",
+    "historicalStatusRetained": true
+  }
+}

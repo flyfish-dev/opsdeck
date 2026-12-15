@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "kind": "native-updater-evidence-verification",
+  "result": "passed",
+  "verifiedAt": "2026-12-15T10:32:14.304747+00:00",
+  "repository": "flyfish-dev/opsdeck",
+  "version": "0.14.0",
+  "channel": "preview",
+  "tag": "v0.14.0-preview.31",
+  "sourceCommit": "1e4e27be357316af4704fbf00c5dcc3455cfe7c4",
+  "sourceTree": "9506c19b055eb7bddf4ee31b880c22041b4de749",
+  "publisherRunId": 49512984995,
+  "publisherRunNumber": 31,
+  "nativeRunId": 49518224616,
+  "nativeRunNumber": 2,
+  "nativeRunAttempt": 1,
+  "nativeRunHeadCommit": "1e4e27be357316af4704fbf00c5dcc3455cfe7c4",
+  "nativeRunConclusion": "success",
+  "nativeRunUrl": "https://github.com/flyfish-dev/opsdeck/actions/runs/49518224616",
+  "artifactId": 16868666069,
+  "artifactName": "native-updater-official-49518224616-1",
+  "archiveSha256": "6d60187fe8133fb04c1a0a7c364a737f21f05bc4c2403cfe2cb4e19d87a81f25",
+  "githubArtifactDigestMatched": true,
+  "releaseId": 483032306,
+  "nativeEngineReady": true,
+  "downloadPhase": "ready",
+  "downloadedBytes": 85924344,
+  "downloadedSha256": "1a39a77fe8cee3ff30d52c2dea9f205af4bdb091b833e903ce22c2e15223fefa",
+  "packageName": "OpsDeck_0.14.0_linux_x64_appimage.AppImage",
+  "fullFileSizeAndSha256Rechecked": true,
+  "officialOrigin": "https://opsdeck.flyfish.group",
+  "freshEmptyCache": true,
+  "mode": "simulated-old-client",
+  "simulatedCurrent": {
+    "channel": "preview",
+    "releaseTag": "v0.11.3-preview.22",
+    "runId": "49095968864",
+    "runNumber": 22,
+    "sourceCommit": "2a778c5c1036acc65e56330ceaac02958ff3810f",
+    "version": "0.11.3"
+  },
+  "verifierHarnessVersion": "0.13.0",
+  "applicationReleaseVersion": "0.14.0",
+  "catalogAttempts": 24,
+  "startedAt": "2026-12-15T10:25:29.381166312+00:00",
+  "completedAt": "2026-12-15T10:31:18.485362834+00:00",
+  "elapsedSeconds": 349,
+  "downloadElapsedSeconds": 3,
+  "installerLaunched": false,
+  "osUpgradeVerified": false,
+  "files": [
+    {
+      "name": "native-updater-release-context.json",
+      "bytes": 509,
+      "sha256": "19664565d5cb454cae2cadc5308f82d5ed688f8569d4ea00907721a293d7c9d0"
+    },
+    {
+      "name": "native-updater-official.json",
+      "bytes": 1995,
+      "sha256": "9d5e6134785272bb8f2406888094c301c6930b008813d8d73a5e4115e7d0240a"
+    }
+  ],
+  "limits": [
+    "The native Rust Engine used the explicitly declared simulated v0.11.3-preview.22 client identity and downloaded a real Linux x64 AppImage from the official origin into a fresh cache.",
+    "The reveal callback independently re-read and hashed the completed file. It did not launch an installer, open the downloaded executable, or perform an operating-system upgrade.",
+    "The verifier harness crate remains version 0.13.0; the verified application release is 0.14.0."
+  ]
+}

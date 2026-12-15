@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 1,
+  "kind": "published-release-verification",
+  "result": "passed",
+  "verifiedAt": "2026-12-15T10:27:37.937994+00:00",
+  "repository": "flyfish-dev/opsdeck",
+  "version": "0.14.0",
+  "channel": "preview",
+  "tag": "v0.14.0-preview.31",
+  "sourceCommit": "1e4e27be357316af4704fbf00c5dcc3455cfe7c4",
+  "sourceTree": "9506c19b055eb7bddf4ee31b880c22041b4de749",
+  "runId": 49512984995,
+  "runNumber": 31,
+  "runAttempt": 1,
+  "releaseId": 483032306,
+  "releaseUrl": "https://github.com/flyfish-dev/opsdeck/releases/tag/v0.14.0-preview.31",
+  "publishedAt": "2026-12-15T10:24:29Z",
+  "draft": false,
+  "prerelease": true,
+  "githubImmutable": false,
+  "successfulJobs": 9,
+  "packages": 24,
+  "metadataFiles": 4,
+  "githubAssets": 28,
+  "sha256sumsEntries": 26,
+  "signedSubjects": 27,
+  "publisherWholeAssetDownloadsVerified": 28,
+  "metadataFilesDownloadedAndVerifiedLocally": 4,
+  "packageMetadataMatchedGitHubDigests": 24,
+  "provenanceCryptographicallyVerifiedInPublisher": true,
+  "distribution": [
+    {
+      "platform": "windows",
+      "architecture": "x64",
+      "notarization": "not-applicable",
+      "notes": [
+        "Authenticode: indiebiz-manager.exe=NotSigned; OpsDeck_0.14.0_x64_en-US.msi=NotSigned; OpsDeck_0.14.0_x64-setup.exe=NotSigned; OpsDeck_0.14.0.0_x64_preview.msix=NotSigned",
+        "Microsoft Store certification and trusted clean-machine installer acceptance have not been performed. Unsigned MSIX is an engineering/Store-validation artifact, not a customer sideload package."
+      ],
+      "ready": false,
+      "signing": "unsigned"
+    },
+    {
+      "platform": "windows",
+      "architecture": "arm64",
+      "notarization": "not-applicable",
+      "notes": [
+        "Authenticode: indiebiz-manager.exe=NotSigned; OpsDeck_0.14.0_arm64_en-US.msi=NotSigned; OpsDeck_0.14.0_arm64-setup.exe=NotSigned; OpsDeck_0.14.0.0_arm64_preview.msix=NotSigned",
+        "Microsoft Store certification and trusted clean-machine installer acceptance have not been performed. Unsigned MSIX is an engineering/Store-validation artifact, not a customer sideload package."
+      ],
+      "ready": false,
+      "signing": "unsigned"
+    },
+    {
+      "platform": "macos",
+      "architecture": "x64",
+      "notarization": "not-notarized",
+      "notes": [
+        "Ad-hoc signature verifies integrity only. Developer ID signing, Apple notarization and stapling remain required for the trusted public channel."
+      ],
+      "ready": false,
+      "signing": "self-signed"
+    },
+    {
+      "platform": "macos",
+      "architecture": "arm64",
+      "notarization": "not-notarized",
+      "notes": [
+        "Ad-hoc signature verifies integrity only. Developer ID signing, Apple notarization and stapling remain required for the trusted public channel."
+      ],
+      "ready": false,
+      "signing": "self-signed"
+    },
+    {
+      "platform": "linux",
+      "architecture": "x64",
+      "notarization": "not-applicable",
+      "notes": [
+        "Linux checks run on Ubuntu 24.04 of this architecture. RPM runtime compatibility requires target-distribution acceptance.",
+        "The release pipeline must attach and verify GitHub/Sigstore build provenance before publication. No persistent private signing key is exported."
+      ],
+      "ready": true,
+      "signing": "not-applicable"
+    },
+    {
+      "platform": "linux",
+      "architecture": "arm64",
+      "notarization": "not-applicable",
+      "notes": [
+        "Linux checks run on Ubuntu 24.04 of this architecture. RPM runtime compatibility requires target-distribution acceptance.",
+        "The release pipeline must attach and verify GitHub/Sigstore build provenance before publication. No persistent private signing key is exported."
+      ],
+      "ready": true,
+      "signing": "not-applicable"
+    }
+  ],
+  "evidence": {
+    "github-release.json": {
+      "sha256": "1fe6c37d89aca3a2fffbe0c68903e8c4d4e9a34ce2b9aaacf91d6506a38a8699",
+      "bytes": 77516
+    },
+    "publisher-workflow.json": {
+      "sha256": "e2376bf5057a6ed62bfa39010bef235eda89df398a2d68e189599b14f960a49e",
+      "bytes": 39815
+    },
+    "tag-verification.json": {
+      "sha256": "aad68d40b5ec549658ac1f6faa2f37ae732e1d6e89370ad824dc93fc180a2b23",
+      "bytes": 473
+    },
+    "metadata-download.json": {
+      "sha256": "dbf4be5519decbcd3dc24b806e8ab4b6e1b9c90953b1a2df01ea10f5e1fc0f23",
+      "bytes": 1191
+    },
+    "metadata-verification.json": {
+      "sha256": "14a9afd5374fc0162a615110958fd0cb090a9157b32659084aea0330b74bba95",
+      "bytes": 33292
+    },
+    "provenance-verification.json": {
+      "sha256": "1ca587444e9c16b640d7147d6c367e9653789c2c6a97b12482a8bb72e92c1935",
+      "bytes": 6277
+    }
+  },
+  "limits": [
+    "The channel is preview. Windows installers are unsigned and macOS bundles are ad-hoc signed without notarization; distribution readiness remains false on those systems.",
+    "GitHub API immutable is false; GitHub-enforced immutability is not claimed. The publisher script verifies versioned assets and does not overwrite an already published release.",
+    "All twenty-eight complete asset-body downloads were verified by the official publisher workflow. This local independent audit downloaded four metadata files and compared twenty-four package hashes and sizes to GitHub digests.",
+    "Website mirror and native updater acceptance are tracked separately."
+  ]
+}

@@ -1,0 +1,155 @@
+{
+  "status": "passed",
+  "pages": 103,
+  "chapters": 21,
+  "bookmarks": 23,
+  "unique_screenshots": 42,
+  "image_placements": 47,
+  "blank_pages": [],
+  "outside_page_text": [],
+  "replacement_glyph_count": 0,
+  "fonts": [
+    {
+      "name": "AAAAAA+Droid-Sans-Fallback",
+      "type": "TrueType",
+      "embedded": true,
+      "bytes": 30884,
+      "toUnicode": true
+    },
+    {
+      "name": "AAAAAB+Droid-Sans-Fallback",
+      "type": "TrueType",
+      "embedded": true,
+      "bytes": 41816,
+      "toUnicode": true
+    },
+    {
+      "name": "AAAAAC+Droid-Sans-Fallback",
+      "type": "TrueType",
+      "embedded": true,
+      "bytes": 45744,
+      "toUnicode": true
+    },
+    {
+      "name": "AAAAAD+Droid-Sans-Fallback",
+      "type": "TrueType",
+      "embedded": true,
+      "bytes": 21832,
+      "toUnicode": true
+    },
+    {
+      "name": "AAAAAA+DejaVuSans",
+      "type": "TrueType",
+      "embedded": true,
+      "bytes": 35720,
+      "toUnicode": true
+    }
+  ],
+  "embedded_attachments": [
+    "OpsDeck-font-notices.txt"
+  ],
+  "html_original_image_bytes_match": true,
+  "html_zoom_links_same_original": true,
+  "screenshot_metadata_records_checked": 84,
+  "changed_page_hits": [
+    {
+      "page": 1,
+      "matches": [
+        "适用版本"
+      ]
+    },
+    {
+      "page": 5,
+      "matches": [
+        "官网下载页显示v0.14.0-preview.31"
+      ]
+    },
+    {
+      "page": 8,
+      "matches": [
+        "当前构建较新"
+      ]
+    },
+    {
+      "page": 9,
+      "matches": [
+        "当前构建较新"
+      ]
+    },
+    {
+      "page": 30,
+      "matches": [
+        "8.5 银行存款结息"
+      ]
+    },
+    {
+      "page": 60,
+      "matches": [
+        "13.5",
+        "14.1 只有完税证明"
+      ]
+    },
+    {
+      "page": 64,
+      "matches": [
+        "14.2 多缴"
+      ]
+    },
+    {
+      "page": 66,
+      "matches": [
+        "14.3 后来"
+      ]
+    },
+    {
+      "page": 68,
+      "matches": [
+        "14.5 核实"
+      ]
+    }
+  ],
+  "contacts": [
+    "contact-1.jpg",
+    "contact-2.jpg",
+    "contact-3.jpg",
+    "contact-4.jpg",
+    "contact-5.jpg"
+  ],
+  "files": {
+    "OpsDeck-0.14.0-Illustrated-User-Guide.pdf": {
+      "bytes": 5854823,
+      "sha256": "c16f71210fa9e66996e53577bb0a878990bc60b8354b2ecce3b28c27df60a77b"
+    },
+    "OpsDeck-0.14.0-Illustrated-User-Guide.html": {
+      "bytes": 13395216,
+      "sha256": "cab34b7a3312da4597d8521d523653873049f95ead0e533fe80326fb29dcb6c2"
+    }
+  },
+  "manual_source_sha256": "f56b7fec04ca0465fedb15e9ab15756d83d3d7e3a30d8bffecd99f9c9302b2be",
+  "website_manifest_image_count": 42,
+  "visual_review": {
+    "status": "passed",
+    "all_pages_seen_as_overview": 103,
+    "contact_sheets_reviewed": 5,
+    "pages_reviewed_at_readable_scale": [
+      1,
+      5,
+      9,
+      32,
+      60,
+      63,
+      66,
+      67,
+      68,
+      97
+    ],
+    "final_semantic_corrections_rechecked_pages": [
+      60,
+      66,
+      68
+    ],
+    "fonts_and_amounts": "CJK and monetary amounts readable",
+    "images_and_captions": "Same page, no observed clipping",
+    "review_scope": "Final manual reviewed; after independent semantic audit, corrected demo-bank-link, zero-due historical archive and whole-principal link conditions were regenerated and inspected at readable scale. Page count and image placement count remained unchanged."
+  }
+}

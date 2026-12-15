@@ -1,0 +1,234 @@
+{
+  "schemaVersion": 1,
+  "kind": "platform-native-evidence-verification",
+  "result": "passed",
+  "verifiedAt": "2026-12-15T10:22:13.123343+00:00",
+  "repository": "flyfish-dev/opsdeck",
+  "version": "0.14.0",
+  "channel": "preview",
+  "tag": "v0.14.0-preview.31",
+  "sourceCommit": "1e4e27be357316af4704fbf00c5dcc3455cfe7c4",
+  "sourceTree": "9506c19b055eb7bddf4ee31b880c22041b4de749",
+  "runId": 49512984995,
+  "runNumber": 31,
+  "runAttempt": 1,
+  "nativeBuildArchitectures": 6,
+  "windowsCompatibilityEnvironments": 1,
+  "successfulPlatformJobs": 7,
+  "nativeStartupLaunches": 20,
+  "originalWindowsPngsActuallyReviewed": 18,
+  "archiveDigestsVerified": 13,
+  "allStartupIdentitiesMatch": true,
+  "allStartupSqliteIntegrity": "ok",
+  "allStartupUpdaterAndCloudReady": true,
+  "pathsRelativeTo": "release-0.14.0-final",
+  "jobs": [
+    {
+      "id": 152432517395,
+      "name": "windows / build (x64)",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/flyfish-dev/opsdeck/actions/runs/49512984995/job/152432517395",
+      "startedAt": "2026-12-15T09:56:30Z",
+      "completedAt": "2026-12-15T10:06:51Z"
+    },
+    {
+      "id": 152432517760,
+      "name": "macos / build (macos-15-intel, x64, x86_64-apple-darwin)",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/flyfish-dev/opsdeck/actions/runs/49512984995/job/152432517760",
+      "startedAt": "2026-12-15T09:56:31Z",
+      "completedAt": "2026-12-15T10:20:57Z"
+    },
+    {
+      "id": 152432517879,
+      "name": "windows / build (arm64)",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/flyfish-dev/opsdeck/actions/runs/49512984995/job/152432517879",
+      "startedAt": "2026-12-15T09:56:31Z",
+      "completedAt": "2026-12-15T10:10:16Z"
+    },
+    {
+      "id": 152432517896,
+      "name": "macos / build (macos-15, arm64, aarch64-apple-darwin)",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/flyfish-dev/opsdeck/actions/runs/49512984995/job/152432517896",
+      "startedAt": "2026-12-15T09:56:33Z",
+      "completedAt": "2026-12-15T10:08:24Z"
+    },
+    {
+      "id": 152432518021,
+      "name": "linux / build (ubuntu-24.04-arm, arm64, aarch64-unknown-linux-gnu)",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/flyfish-dev/opsdeck/actions/runs/49512984995/job/152432518021",
+      "startedAt": "2026-12-15T09:56:33Z",
+      "completedAt": "2026-12-15T10:07:20Z"
+    },
+    {
+      "id": 152432518210,
+      "name": "linux / build (ubuntu-24.04, x64, x86_64-unknown-linux-gnu)",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/flyfish-dev/opsdeck/actions/runs/49512984995/job/152432518210",
+      "startedAt": "2026-12-15T09:56:30Z",
+      "completedAt": "2026-12-15T10:05:34Z"
+    },
+    {
+      "id": 152441238171,
+      "name": "windows / x64 packages on Windows 11 ARM64 emulation",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/flyfish-dev/opsdeck/actions/runs/49512984995/job/152441238171",
+      "startedAt": "2026-12-15T10:10:19Z",
+      "completedAt": "2026-12-15T10:12:12Z"
+    }
+  ],
+  "platforms": [
+    {
+      "platform": "linux",
+      "architecture": "x64",
+      "startupLaunchCount": 3,
+      "artifactId": 16865946955,
+      "archiveSha256": "395ed934de1dcfe9ba77c07016a9de2f8d9a3edd35b7e602dd50dd803510d7e5",
+      "receipts": [
+        {
+          "file": "platforms/linux-x64/appimage-extract-and-run.json",
+          "label": "AppImage extract-and-run",
+          "sha256": "7d571443a8dca07404da154e64a0ba24dec3530c571e5c8eb4a976b20260d7c5"
+        },
+        {
+          "file": "platforms/linux-x64/extracted-portable-binary.json",
+          "label": "Extracted portable binary",
+          "sha256": "f8e49279054ca2a5b8d4cb689c93b247101023efcdf861360a308616bff8ae87"
+        },
+        {
+          "file": "platforms/linux-x64/installed-deb.json",
+          "label": "Installed DEB",
+          "sha256": "fb20bd72bae8f017c7964f6f4a0126d5c17758a75f8ed230d52734852c4c38df"
+        }
+      ],
+      "verification": {
+        "path": "platforms/linux-x64/artifact-verification.json",
+        "sha256": "ecc4d6dda9a24248738108cdd02d232f40f8d668b49b36fc60f1eebf15d401ea"
+      }
+    },
+    {
+      "platform": "linux",
+      "architecture": "arm64",
+      "startupLaunchCount": 3,
+      "artifactId": 16865981844,
+      "archiveSha256": "f9cfc2015ff09a62fb050a6cc61710d00d8f5a40d4780bc855c4921f7ea93222",
+      "receipts": [
+        {
+          "file": "platforms/linux-arm64/appimage-extract-and-run.json",
+          "label": "AppImage extract-and-run",
+          "sha256": "1f747ff080613c7fc0f43893686bef8d0fba9297421e74a49646c589ac280a08"
+        },
+        {
+          "file": "platforms/linux-arm64/extracted-portable-binary.json",
+          "label": "Extracted portable binary",
+          "sha256": "73d474bad78f02ec9b6059b87f23cae43b6e782c67e085e7eee0865c801a0b5e"
+        },
+        {
+          "file": "platforms/linux-arm64/installed-deb.json",
+          "label": "Installed DEB",
+          "sha256": "ce12ffbbcadce7adf1a0de53c562b534c2452535938000017256b699bfc8ae58"
+        }
+      ],
+      "verification": {
+        "path": "platforms/linux-arm64/artifact-verification.json",
+        "sha256": "1d9af44daa05d4061fb06c601a4c20699bf4d8ba046a6ac995343d0ae2e80c03"
+      }
+    },
+    {
+      "platform": "macos",
+      "architecture": "x64",
+      "startupLaunchCount": 1,
+      "artifactId": 16867656140,
+      "archiveSha256": "22687b3e602e883b24a06d2899e0dddff235ee289894e5ce70cde15e13993012",
+      "receipts": [
+        {
+          "file": "platforms/macos-x64/extracted-app-zip.json",
+          "label": "Extracted APP ZIP",
+          "sha256": "185de8f540e29bddc960766a9f98d8a76837a2a0126f22f27bf8f6f49637645d"
+        }
+      ],
+      "verification": {
+        "path": "platforms/macos-x64/artifact-verification.json",
+        "sha256": "e6a97651d1d9d8fb43a703bd2550b385bcdafb584edfe7aed487e9656eace11a"
+      }
+    },
+    {
+      "platform": "macos",
+      "architecture": "arm64",
+      "startupLaunchCount": 1,
+      "artifactId": 16866298544,
+      "archiveSha256": "387178e600bfde55285a952dd84e9a64ed1e81a5462d71424284049fc2dc8f9f",
+      "receipts": [
+        {
+          "file": "platforms/macos-arm64/extracted-app-zip.json",
+          "label": "Extracted APP ZIP",
+          "sha256": "b2483118606bd153d5d5195521f5d9f0cd077620d4b63310e1387656a5e66504"
+        }
+      ],
+      "verification": {
+        "path": "platforms/macos-arm64/artifact-verification.json",
+        "sha256": "0314a9880ee44a3c58f3320795adc00fdc66f01ffc7b2160c3138ad7cd8489b3"
+      }
+    },
+    {
+      "platform": "windows",
+      "environment": "x64",
+      "appArchitecture": "x86_64",
+      "host": "Windows-2025Server-10.0.26100-SP0",
+      "startupLaunchCount": 4,
+      "originalPngsActuallyReviewed": 6,
+      "metadata": {
+        "path": "windows/x64/capture-metadata.json",
+        "sha256": "d0e2a8abead56984a63dad6015df283fac007a2fb954936758b988b9d1374fce"
+      }
+    },
+    {
+      "platform": "windows",
+      "environment": "arm64",
+      "appArchitecture": "aarch64",
+      "host": "Windows-11-10.0.26200-SP0",
+      "startupLaunchCount": 4,
+      "originalPngsActuallyReviewed": 6,
+      "metadata": {
+        "path": "windows/arm64/capture-metadata.json",
+        "sha256": "4c0ecc0698485cd3e164e634e7dd6d7bf2a3300926ef5eb4c6dba23b357ee8df"
+      }
+    },
+    {
+      "platform": "windows",
+      "environment": "x64-on-windows11-arm",
+      "appArchitecture": "x86_64",
+      "host": "Windows-11-10.0.26200-SP0",
+      "startupLaunchCount": 4,
+      "originalPngsActuallyReviewed": 6,
+      "metadata": {
+        "path": "windows/x64-on-windows11-arm/capture-metadata.json",
+        "sha256": "c836a8c959289ed51f21da6d0751320e73ea7f1d86d3d183067789d11aa6726e"
+      }
+    }
+  ],
+  "windowsSummary": {
+    "path": "windows/windows-evidence-summary.json",
+    "sha256": "90cc8a60da8739bbe15c9a265cebe9f8d43a18e6323bd85525000662c40a794a"
+  },
+  "visualCaveats": [
+    "All three original cloud panel PNGs show an English native required-field tooltip, Please fill out this field., above the empty invitation input. The images remain unchanged; no tooltip-free original candidate exists in these artifacts.",
+    "The update panels show current-build-newer because the tested candidate had not yet replaced the published preview channel. These captures show panel state and identity, not completion of a download or update installation."
+  ],
+  "limits": [
+    "Platform evidence covers twenty launches: four Windows package paths in each of three environments, three Linux paths in each of two architectures, and the extracted app ZIP on each macOS architecture. It does not claim runtime installation of every one of the twenty-four distributable package files.",
+    "Windows x64 compatibility was exercised on Windows 11 ARM emulation; this is not a physical Intel/AMD Windows desktop certification.",
+    "The unconfigured cloud panel evidence does not involve credentials or enrollment, and these CI screenshots do not exercise the new customer business workflows.",
+    "GitHub release publication, provenance, website mirror downloads and the separate native updater acceptance are recorded in their own reports."
+  ]
+}

@@ -1,0 +1,226 @@
+{
+  "schemaVersion": 1,
+  "repository": "flyfish-dev/opsdeck",
+  "version": "0.14.0",
+  "releaseTag": "v0.14.0-preview.31",
+  "sourceCommit": "1e4e27be357316af4704fbf00c5dcc3455cfe7c4",
+  "sourceTree": "9506c19b055eb7bddf4ee31b880c22041b4de749",
+  "workflowFile": "full-release.yml",
+  "workflowRunId": 49512984995,
+  "runNumber": 31,
+  "runAttempt": 1,
+  "jobId": 152432517395,
+  "workflowRunUrl": "https://github.com/flyfish-dev/opsdeck/actions/runs/49512984995",
+  "workflowJobUrl": "https://github.com/flyfish-dev/opsdeck/actions/runs/49512984995/job/152432517395",
+  "host": "Windows-2025Server-10.0.26100-SP0",
+  "architecture": "x86_64",
+  "startup": {
+    "schemaVersion": 1,
+    "processId": 10144,
+    "version": "0.14.0",
+    "architecture": "x86_64",
+    "operatingSystem": "windows",
+    "stage": "frontend-ready",
+    "recordedAt": "2026-12-15T10:05:45.520164700+00:00",
+    "buildIdentity": {
+      "version": "0.14.0",
+      "channel": "preview",
+      "releaseTag": "v0.14.0-preview.31",
+      "sourceCommit": "1e4e27be357316af4704fbf00c5dcc3455cfe7c4",
+      "runId": "49512984995",
+      "runNumber": 31
+    },
+    "updaterReady": true,
+    "cloudReady": true,
+    "host": "Windows-2025Server-10.0.26100-SP0",
+    "label": "Installed MSI",
+    "launcherProcessId": 10144,
+    "executableSha256": "07295b76c65699d5346f56871372e1ff9213f4b8e3c0a4ade1c8cedbcfba082a",
+    "sqliteIntegrity": "ok",
+    "buildIdentityVerified": true,
+    "visibleWindow": true
+  },
+  "installerPayload": {
+    "architecture": "x64",
+    "bundleType": "msi",
+    "markerOffset": 17554410,
+    "allowedMarkerChange": "UNK->MSI",
+    "standaloneSha256": "c4d48bff4f344eb66fd3c07369a66a2f3b59016cb953a491f2530abf09866190",
+    "expectedInstalledSha256": "07295b76c65699d5346f56871372e1ff9213f4b8e3c0a4ade1c8cedbcfba082a",
+    "installedSha256": "07295b76c65699d5346f56871372e1ff9213f4b8e3c0a4ade1c8cedbcfba082a",
+    "size": 22377984,
+    "allOtherBytesIdentical": true
+  },
+  "clientArtifact": {
+    "artifactId": 16867080503,
+    "name": "windows-client-evidence-x64",
+    "archiveDigest": "sha256:2d6afbaf7fc201d0f8cfc9dac0ee3284da196b761df053c54b77e935f24241a2",
+    "archiveSize": 579702,
+    "expired": false,
+    "createdAt": "2026-12-15T10:06:44Z",
+    "updatedAt": "2026-12-15T10:06:44Z",
+    "workflowRun": {
+      "id": 49512984995,
+      "repository_id": 1489540986,
+      "head_repository_id": 1489540986,
+      "head_branch": "main",
+      "head_sha": "1e4e27be357316af4704fbf00c5dcc3455cfe7c4"
+    },
+    "jobId": 152432517395,
+    "verifiedArchiveSha256": "2d6afbaf7fc201d0f8cfc9dac0ee3284da196b761df053c54b77e935f24241a2",
+    "fileCount": 37
+  },
+  "receiptFiles": {
+    "installed-msi.json": {
+      "sha256": "fee6d548947acfdfa32fe3721d576027e41e2e0b233904e83a411f3358f99e68",
+      "sourceArtifactId": 16867080503
+    },
+    "installed-msi.window.json": {
+      "sha256": "47317407b024f0b322a02782492f996e6bfd0e2cdbc3e2619fbd2d223f6c303c",
+      "sourceArtifactId": 16867080503
+    },
+    "msi-payload.json": {
+      "sha256": "3403c1963799b8ba9c01739fc3d07053bdbc208737082810fcb945ab3274999e",
+      "sourceArtifactId": 16867080503
+    }
+  },
+  "panels": [
+    {
+      "panel": "updates",
+      "sourceArtifactId": 16865916794,
+      "sourceArtifactName": "windows-updates-evidence-x64",
+      "archiveSha256": "bf8c99fe6ce0b5a3f34bdd3f9e4b88816995daadf59ed81cad5e03d0224ffd22",
+      "recordedAt": "2026-12-15T10:06:10.5562447+00:00",
+      "processId": 10144,
+      "width": 1008,
+      "height": 704,
+      "uiAutomation": {
+        "processId": 10144,
+        "shortcut": "Ctrl+Shift+U",
+        "shortcutSent": true,
+        "foregroundVerifiedBeforeInput": true,
+        "panelHeadingObserved": true,
+        "checkButtonObserved": true,
+        "panelTextVerified": true,
+        "screenshotSaved": true,
+        "verification": "UIAutomation-name-observation",
+        "recordedAt": "2026-12-15T10:06:10.5562447+00:00"
+      },
+      "window": {
+        "fiveContentHitTestsPassed": true,
+        "height": 704,
+        "foregroundVerified": true,
+        "processId": 10144,
+        "width": 1008,
+        "titleBarActivationClick": false,
+        "foregroundProcessId": 10144,
+        "windowInsideWorkArea": true
+      },
+      "files": {
+        "installed-msi-updates.png": {
+          "sha256": "34a3fb4046249d286ea6f319222d50ed5b04b538d5865a430c67719374997b1f",
+          "bytes": 82898
+        },
+        "installed-msi-updates.panel.json": {
+          "sha256": "4b4c62b95862dc03ab1feead51fa1bfc61e2829c9a65035e49ac58aaaebf2f14",
+          "bytes": 355
+        },
+        "installed-msi-updates.window.json": {
+          "sha256": "80e71e33ae72f0c31546f110b19f2961fa919438c9b2fba51e167545534adecb",
+          "bytes": 236
+        }
+      },
+      "visualReview": {
+        "accepted": true,
+        "visibleHeading": "应用与更新",
+        "visibleText": [
+          "当前构建较新",
+          "当前版本 0.14.0 · 预发布 · Windows x64",
+          "当前发行批次 v0.14.0-preview.31",
+          "检查更新",
+          "所选通道中的版本早于当前构建，不提供自动降级。"
+        ],
+        "description": "A real OpsDeck window shows the update panel, matching version and preview tag, with the check button and update preferences. No download/install action is evidenced by this screenshot.",
+        "caveats": [
+          "The current-build-newer state is expected while this candidate release has not yet replaced the published channel. This is panel visibility evidence, not a successful update-install result."
+        ]
+      }
+    },
+    {
+      "panel": "cloud",
+      "sourceArtifactId": 16866945683,
+      "sourceArtifactName": "windows-cloud-evidence-x64",
+      "archiveSha256": "d2aba66c7d2de8cad5f27e7e11a6484ecc2c95840f41e1c8dbfdbc1229c139c0",
+      "recordedAt": "2026-12-15T10:06:13.4715594+00:00",
+      "processId": 10144,
+      "width": 1008,
+      "height": 704,
+      "uiAutomation": {
+        "processId": 10144,
+        "shortcut": "Escape then Ctrl+Shift+K",
+        "foregroundVerifiedBeforeInput": true,
+        "updatePanelCloseRequested": true,
+        "cloudShortcutSent": true,
+        "panelHeadingObserved": true,
+        "unconfiguredStateObserved": true,
+        "invitationInputObserved": true,
+        "generateButtonObserved": true,
+        "generateButtonDisabledObserved": true,
+        "panelTextVerified": true,
+        "credentialsEntered": false,
+        "enrollmentAttempted": false,
+        "screenshotSaved": true,
+        "verification": "UIAutomation-name-and-disabled-state-observation",
+        "recordedAt": "2026-12-15T10:06:13.4715594+00:00"
+      },
+      "window": {
+        "height": 704,
+        "foregroundVerified": true,
+        "foregroundProcessId": 10144,
+        "fiveContentHitTestsPassed": true,
+        "titleBarActivationClick": false,
+        "width": 1008,
+        "windowInsideWorkArea": true,
+        "processId": 10144
+      },
+      "files": {
+        "installed-msi-cloud.png": {
+          "sha256": "f0ed31a9f8789f2747c21e3a224060ec4b92408eb8aef3929882499d8b93b620",
+          "bytes": 82383
+        },
+        "installed-msi-cloud.panel.json": {
+          "sha256": "b88663b2f818eec170c0a39ba46e586d4741f1403c3efab8f35401469ddf6634",
+          "bytes": 614
+        },
+        "installed-msi-cloud.window.json": {
+          "sha256": "6c5e00be038d17b81acf1100549120a9aca199656195b7ab26bca257df0c53f1",
+          "bytes": 236
+        }
+      },
+      "visualReview": {
+        "accepted": true,
+        "visibleHeading": "云端同步与恢复",
+        "visibleText": [
+          "尚未启用云同步",
+          "连接你的私有云空间",
+          "首次启用",
+          "已有恢复密钥",
+          "开通邀请码",
+          "生成恢复密钥"
+        ],
+        "description": "A real OpsDeck window shows cloud synchronization disabled, an empty invitation field, and a disabled generate-recovery-key button. No invitation, recovery key, personal data, or credentials are visible.",
+        "caveats": [
+          "An English native required-field tooltip, Please fill out this field., is visible over the empty invitation field. The screenshot is kept unchanged.",
+          "The receipt states credentialsEntered=false and enrollmentAttempted=false. This is unconfigured panel evidence, not a cloud enrollment or synchronization result."
+        ]
+      }
+    }
+  ],
+  "reviewedAt": "2026-12-15T10:10:00.559587+00:00",
+  "reviewMethod": "Downloaded original GitHub Actions artifact archives through the authenticated connector; verified archive SHA-256 against API digest and matching final run/source. Compared duplicate panel bytes across dedicated and client archives. Inspected both original PNGs with the image viewer; no transformations, crops, or overlays were applied.",
+  "scopeLimitations": [
+    "These native Windows CI images cover application launch and update/cloud panels only. They do not demonstrate the newly added customer business workflows end to end.",
+    "No preview.30 files are included.",
+    "No signed download URLs or credentials are included."
+  ]
+}

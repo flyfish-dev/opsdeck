@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 1,
+  "kind": "published-release-website-and-mirror-verification",
+  "result": "passed",
+  "releaseTag": "v0.14.0-preview.31",
+  "applicationSourceCommit": "1e4e27be357316af4704fbf00c5dcc3455cfe7c4",
+  "website": {
+    "sourceCommit": "1e4e27be357316af4704fbf00c5dcc3455cfe7c4",
+    "success": true,
+    "worker": "opsdeck-web",
+    "url": "https://opsdeck.flyfish.group",
+    "fallbackTag": "v0.14.0-preview.31",
+    "fallbackSha256Verified": true,
+    "htmlBytesVerified": true,
+    "httpsSourceCommitVerified": true,
+    "publicDemoHtmlBytesVerified": true,
+    "publicDemoNetworkBlockedByCsp": true,
+    "publicManualBytesVerified": true,
+    "publicManualScreenshotCount": 37,
+    "publicManualSourceSha256": "66e06fb428c31d1aa03cf52c2b605a3294309b9f7a266010533efc4b24ce9f24",
+    "releaseCacheHitVerified": false,
+    "runId": 49518245373,
+    "runUrl": "https://github.com/flyfish-dev/opsdeck/actions/runs/49518245373",
+    "artifact": {
+      "artifactId": 16867866436,
+      "runId": 49518245373,
+      "archiveSha256": "fa30df2e23fb0a796d1241b51f5e4a753a536af36b4fe034b9ac2bed232973d7",
+      "archiveBytes": 2876,
+      "verified": true,
+      "members": [
+        "DEPLOYMENT_RESULT.json"
+      ]
+    },
+    "scope": "Post-release catalog is verified. The previous 37-image manual was still deployed at this point; refreshed 42-image manual is verified by the final documentation deployment."
+  },
+  "mirror": {
+    "runId": 49518716797,
+    "runUrl": "https://github.com/flyfish-dev/opsdeck/actions/runs/49518716797",
+    "artifact": {
+      "artifactId": 16868366454,
+      "runId": 49518716797,
+      "archiveSha256": "89429d2b303fd18f83bf0059c2ee24ec0227e3986498f9f6a730ab55f98c9139",
+      "archiveBytes": 915,
+      "verified": true,
+      "members": [
+        "opsdeck-download-acceptance.json",
+        "opsdeck-mirror-result.json"
+      ]
+    },
+    "mirrorResult": {
+      "tag": "v0.14.0-preview.31",
+      "sourceCommit": "1e4e27be357316af4704fbf00c5dcc3455cfe7c4",
+      "channel": "preview",
+      "assetCount": 28,
+      "catalogSha256": "56456d6be058bf19e9044a659574423f795f750b0be2c52755ff0707e9ce3c0c",
+      "latestAdvanced": true,
+      "releaseUrl": "https://github.com/flyfish-dev/opsdeck/releases/tag/v0.14.0-preview.31"
+    },
+    "downloadAcceptance": {
+      "origin": "https://opsdeck.flyfish.group",
+      "tag": "v0.14.0-preview.31",
+      "sourceCommit": "1e4e27be357316af4704fbf00c5dcc3455cfe7c4",
+      "verifiedAssets": 28,
+      "cacheEvidence": {
+        "asset": "OpsDeck_0.14.0_linux_x64_appimage.AppImage",
+        "size": 85924344,
+        "sha256": "1a39a77fe8cee3ff30d52c2dea9f205af4bdb091b833e903ce22c2e15223fefa",
+        "cacheStatus": "HIT",
+        "cloudflareRay": "a6a4c6653e2cb4ba-IAD",
+        "etag": "\"sha256-1a39a77fe8cee3ff30d52c2dea9f205af4bdb091b833e903ce22c2e15223fefa\""
+      }
+    }
+  },
+  "browser": {
+    "capturedAt": "2026-12-15T10:31:23.143Z",
+    "url": "https://opsdeck.flyfish.group/download?platform=windows&arch=x64",
+    "links": {
+      "edge": "/downloads/v0.14.0-preview.31/OpsDeck_0.14.0_windows_x64_setup.exe",
+      "github": "https://github.com/flyfish-dev/opsdeck/releases/download/v0.14.0-preview.31/OpsDeck_0.14.0_windows_x64_setup.exe",
+      "release": "https://github.com/flyfish-dev/opsdeck/releases/tag/v0.14.0-preview.31"
+    },
+    "tabId": "1077406689",
+    "downloadClicked": false,
+    "pageModified": false,
+    "credentialsEntered": false,
+    "sha256": "c2d5b301df483b285a6896131151952a7483179a021a502d70f10fa5b2ba8843",
+    "bytes": 79883,
+    "width": 1348,
+    "height": 926,
+    "sourceCommit": "1e4e27be357316af4704fbf00c5dcc3455cfe7c4",
+    "websiteRunId": 49518245373
+  },
+  "limits": [
+    "The browser capture checked visible version, platform and real download links; it did not click the installer. Whole-file downloads were performed by the mirror acceptance workflow.",
+    "The published desktop application source is fixed at 1e4e27be. Documentation-only commits and website deployments do not change the released package identity."
+  ],
+  "nativeUpdater": {
+    "result": "passed",
+    "nativeRunId": 49518224616,
+    "nativeRunUrl": "https://github.com/flyfish-dev/opsdeck/actions/runs/49518224616",
+    "artifactId": 16868666069,
+    "archiveSha256": "6d60187fe8133fb04c1a0a7c364a737f21f05bc4c2403cfe2cb4e19d87a81f25",
+    "downloadedBytes": 85924344,
+    "downloadedSha256": "1a39a77fe8cee3ff30d52c2dea9f205af4bdb091b833e903ce22c2e15223fefa",
+    "packageName": "OpsDeck_0.14.0_linux_x64_appimage.AppImage",
+    "downloadPhase": "ready",
+    "fullFileSizeAndSha256Rechecked": true,
+    "mode": "simulated-old-client",
+    "installerLaunched": false,
+    "osUpgradeVerified": false,
+    "evidence": "opsdeck-0.14.0-native-updater.json"
+  }
+}
